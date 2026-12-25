@@ -44,7 +44,7 @@ document.getElementById("forgotBtn").onclick=function(){
  var email=document.getElementById("liEmail").value.trim();
  if(!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)){veraxToast("Enter your <b>email</b> above first, then tap Forgot password.");return}
  VeraxAuth.resetPassword(email).then(function(){
-  veraxToast("Password reset email sent to <b>"+email+"</b>.");
+  veraxToast("If an account exists for that email, a <b>password reset link</b> is on its way.");
  }).catch(function(err){veraxToast(err.message||"Could not send reset email.")});};
 document.querySelectorAll("[data-social]").forEach(function(b){b.onclick=function(){veraxToast("<b>"+b.dataset.social+" sign-in</b> is not enabled yet — please use email and password.")}});
 document.getElementById("loginForm").addEventListener("submit",function(e){e.preventDefault();

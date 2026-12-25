@@ -282,7 +282,8 @@ function syncWishUI(){$$("[data-wish]").forEach(function(b){var on=window.veraxW
 
 /* ---------------- injected UI: toast, drawer, search, quick view ---------------- */
 var toastEl=document.createElement("div");toastEl.className="toast";document.body.appendChild(toastEl);
-var toastT;window.veraxToast=function(html){toastEl.innerHTML=html;toastEl.classList.add("show");clearTimeout(toastT);toastT=setTimeout(function(){toastEl.classList.remove("show")},3600)};
+window.veraxEsc=function(s){return String(s==null?"":s).replace(/[&<>"']/g,function(c){return{"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]})};
+var toastT;window.veraxToast=function(html){/* escape everything, allow only <b> */toastEl.innerHTML=window.veraxEsc(html).replace(/&lt;(\/?)b&gt;/g,"<$1b>");toastEl.classList.add("show");clearTimeout(toastT);toastT=setTimeout(function(){toastEl.classList.remove("show")},3600)};
 
 var scrim=document.createElement("div");scrim.className="scrim";document.body.appendChild(scrim);
 var drawer=document.createElement("aside");drawer.className="drawer";drawer.setAttribute("aria-label","Shopping cart");
@@ -300,9 +301,9 @@ function syncCartUI(){
  var body=$("#drawerBody"),foot=$("#drawerFoot");if(!body)return;
  if(!cart.length){body.innerHTML='<div class="empty"><h3>Your cart is empty</h3><p>Time, however, is not. Explore the collections.</p><br><a class="btn small" href="collections.html">Explore Collections</a></div>';foot.innerHTML="";return}
  body.innerHTML=cart.map(function(i){
-  return '<div class="cart-line"><div class="thumb">'+window.veraxWatchSVG(i)+'</div><div style="flex:1"><h4>'+i.name+'</h4><div class="meta">'+(i.ref?"REF "+i.ref+" · ":"")+i.meta+'</div>'+
-  '<div style="display:flex;justify-content:space-between;align-items:center;margin-top:10px"><span class="qty"><button data-dec="'+i.key+'">−</button><span>'+i.qty+'</span><button data-inc="'+i.key+'">+</button></span><b class="gold">'+money(i.price*i.qty)+'</b></div>'+
-  '<button class="icon-btn danger" data-remove="'+i.key+'" style="margin-top:10px">Remove</button></div></div>';
+  return '<div class="cart-line"><div class="thumb">'+window.veraxWatchSVG(i)+'</div><div style="flex:1"><h4>'+window.veraxEsc(i.name)+'</h4><div class="meta">'+(i.ref?"REF "+window.veraxEsc(i.ref)+" · ":"")+window.veraxEsc(i.meta)+'</div>'+
+  '<div style="display:flex;justify-content:space-between;align-items:center;margin-top:10px"><span class="qty"><button data-dec="'+window.veraxEsc(i.key)+'">−</button><span>'+i.qty+'</span><button data-inc="'+window.veraxEsc(i.key)+'">+</button></span><b class="gold">'+money(i.price*i.qty)+'</b></div>'+
+  '<button class="icon-btn danger" data-remove="'+window.veraxEsc(i.key)+'" style="margin-top:10px">Remove</button></div></div>';
  }).join("");
  foot.innerHTML='<div class="summary-row"><span>Subtotal</span><span>'+money(window.veraxCart.total())+'</span></div>'+
  '<p class="muted" style="font-size:12.5px;margin:6px 0 18px">Complimentary insured delivery worldwide. Duties calculated at checkout.</p>'+

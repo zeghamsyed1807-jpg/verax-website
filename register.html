@@ -23,8 +23,8 @@
 <p class="lead" style="margin-bottom:32px">Private previews, order tracking and saved Custom Studio configurations.</p>
 <form id="registerForm" novalidate>
 <div class="field"><label>Full Name</label><input class="input" id="rgName" required placeholder="Your full name" autocomplete="name"><div class="error-msg">This field is required.</div></div><div class="field"><label>Email</label><input class="input" id="rgEmail" type="email" required placeholder="you@example.com" autocomplete="email"><div class="error-msg">Please enter a valid email address.</div></div>
-<div class="field"><label>Password</label><div class="pw-wrap"><input class="input" id="rgPw" type="password" required data-min="8" placeholder="Minimum 8 characters" autocomplete="new-password"><button class="pw-toggle" type="button" data-show="#rgPw">Show</button></div>
-<div class="strength"><i id="strengthBar"></i></div><div class="hint" id="strengthHint">Use 8+ characters with letters, numbers and a symbol.</div><div class="error-msg">Password must be at least 8 characters.</div></div>
+<div class="field"><label>Password</label><div class="pw-wrap"><input class="input" id="rgPw" type="password" required data-min="10" placeholder="Minimum 10 characters" autocomplete="new-password"><button class="pw-toggle" type="button" data-show="#rgPw">Show</button></div>
+<div class="strength"><i id="strengthBar"></i></div><div class="hint" id="strengthHint">Use 10+ characters with upper/lowercase, a number and a symbol.</div><div class="error-msg">Password must be at least 10 characters with upper/lowercase, a number and a symbol.</div></div>
 <div class="field"><label>Confirm Password</label><input class="input" id="rgPw2" type="password" required data-match="#rgPw" placeholder="Repeat your password" autocomplete="new-password"><div class="error-msg">Passwords do not match.</div></div>
 <div class="field"><label class="check"><input type="checkbox" id="rgTerms" required> I agree to the Terms of Sale and Privacy Policy.</label><div class="error-msg">Please accept the terms to continue.</div></div>
 <button class="btn block" type="submit">Create Account</button>
@@ -45,7 +45,7 @@
 document.querySelectorAll("[data-show]").forEach(function(b){b.onclick=function(){var i=document.querySelector(b.dataset.show);var show=i.type==="password";i.type=show?"text":"password";b.textContent=show?"Hide":"Show"}});
 var pw=document.getElementById("rgPw");
 pw.addEventListener("input",function(){var v=pw.value,s=0;
- if(v.length>=8)s++; if(v.length>=12)s++; if(/[A-Z]/.test(v)&&/[a-z]/.test(v))s++; if(/\d/.test(v))s++; if(/[^A-Za-z0-9]/.test(v))s++;
+ if(v.length>=10)s++; if(v.length>=14)s++; if(/[A-Z]/.test(v)&&/[a-z]/.test(v))s++; if(/\d/.test(v))s++; if(/[^A-Za-z0-9]/.test(v))s++;
  document.getElementById("strengthBar").style.width=(s*20)+"%";
  document.getElementById("strengthHint").textContent=["Very weak","Weak","Fair","Good","Strong","Excellent"][s]+" password.";});
 document.getElementById("registerForm").addEventListener("submit",function(e){e.preventDefault();

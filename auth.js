@@ -91,24 +91,151 @@
     return session;
   }
 
+
+  /* ---------- security hardening (2026-12-25) ---------- */
+  function escHtml(s){return String(s==null?"":s).replace(/[&<>"']/g,function(c){
+    return {"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c];});}
+
+  /* Strong password policy for NEW accounts (existing logins unaffected).
+     Server-side policy must ALSO be set in Supabase Dashboard ->
+     Authentication -> Providers -> Email (see SECURITY-AUDIT.txt). */
+  var COMMON_PW=["password","password123","1234567890","qwerty123","letmein123","verax1234","admin1234"];
+  function validatePassword(pw){
+    pw=String(pw||"");
+    if(pw.length<10) return "Password must be at least 10 characters.";
+    if(!/[a-z]/.test(pw)||!/[A-Z]/.test(pw)||!/\d/.test(pw)||!/[^A-Za-z0-9]/.test(pw))
+      return "Password needs upper and lowercase letters, a number and a symbol.";
+    if(COMMON_PW.indexOf(pw.toLowerCase())!==-1) return "That password is too common. Choose another.";
+    return null;
+  }
+
+  /* Client-side throttle (defence in depth only — easily bypassed by a
+     determined attacker; real limits are Supabase Auth rate limits,
+     which must be checked in the dashboard). */
+  var THROTTLE_KEY="verax_auth_throttle";
+  function throttleState(){try{return JSON.parse(localStorage.getItem(THROTTLE_KEY))||{}}catch(e){return{}}}
+  function throttleCheck(kind){
+    var t=throttleState()[kind]||{fails:0,until:0};
+    if(t.until>Date.now()) throw new Error("Too many attempts. Wait "+
+      Math.ceil((t.until-Date.now())/60000)+" minute(s) and try again.");
+  }
+  function throttleFail(kind){
+    var all=throttleState(),t=all[kind]||{fails:0,until:0};
+    t.fails++; if(t.fails>=5){t.until=Date.now()+Math.min(30,Math.pow(2,t.fails-5)*5)*60000;}
+    all[kind]=t; try{localStorage.setItem(THROTTLE_KEY,JSON.stringify(all))}catch(e){}
+  }
+  function throttleOk(kind){
+    var all=throttleState(); delete all[kind];
+    try{localStorage.setItem(THROTTLE_KEY,JSON.stringify(all))}catch(e){}
+  }
+
+  /* Safe error messages: never surface raw server/DB detail to the UI. */
+  function safeAuthError(err){
+    var m=String((err&&err.message)||"");
+    if(/invalid login credentials/i.test(m)) return new Error("Wrong email or password.");
+    if(/email not confirmed/i.test(m)) return new Error("Please confirm your email first — check your inbox.");
+    if(/rate limit|too many/i.test(m)) return new Error("Too many attempts. Please wait and try again.");
+    if(/already registered|already exists/i.test(m)) return new Error("This email already has an account — sign in instead.");
+    if(/password/i.test(m)) return new Error("Password does not meet the security policy (10+ characters, mixed case, number, symbol).");
+    return new Error("Something went wrong. Please try again.");
+  }
+
+  /* Idle timeout: sign out after 60 minutes without activity.
+     NOTE: session tokens live in localStorage because this is a static
+     site with no server to set HttpOnly cookies — see audit. */
+  var IDLE_MS=60*60*1000,lastActive=Date.now();
+  ["click","keydown","touchstart","scroll"].forEach(function(ev){
+    document.addEventListener(ev,function(){lastActive=Date.now();},{passive:true});});
+  setInterval(function(){
+    if(readSession()&&Date.now()-lastActive>IDLE_MS){signOut();}
+  },60000);
+
+  /* ---------- MFA (TOTP) via Supabase Auth REST ----------
+     Admin pages require AAL2 (password + authenticator code).
+     First admin visit enrols a TOTP factor (QR + secret shown once);
+     later visits ask for the 6-digit code. Customers may enrol too
+     via VeraxAuth.enrollMFA() (optional MFA). UNTESTED against the
+     live project until the admin enrols — see SECURITY-AUDIT.txt. */
+  function jwtClaims(token){
+    try{var part=token.split(".")[1].replace(/-/g,"+").replace(/_/g,"/");
+      return JSON.parse(decodeURIComponent(escape(atob(part))));}catch(e){return{};}
+  }
+  function aalLevel(){
+    var s=readSession();
+    return s&&s.access_token?(jwtClaims(s.access_token).aal||"aal1"):"aal1";
+  }
+  function listFactors(){
+    return api("/auth/v1/user",{method:"GET",auth:true})
+      .then(function(u){return (u&&u.factors)||[];});
+  }
+  function enrollMFA(){
+    return api("/auth/v1/factors",{auth:true,body:{
+      factor_type:"totp",friendly_name:"VERAX "+new Date().toISOString().slice(0,10)}});
+  }
+  function challengeAndVerify(factorId,code){
+    return api("/auth/v1/factors/"+encodeURIComponent(factorId)+"/challenge",
+      {auth:true,body:{}}).then(function(ch){
+      return api("/auth/v1/factors/"+encodeURIComponent(factorId)+"/verify",
+        {auth:true,body:{challenge_id:ch.id,code:String(code).trim()}});
+    }).then(function(data){storeAuthResponse(data);return data;});
+  }
+  function showMfaScreen(session){
+    document.body.innerHTML=
+      '<div style="min-height:100vh;display:flex;align-items:center;justify-content:center;background:#050608;color:#F1EDE3;font-family:Manrope,system-ui,sans-serif;padding:24px;text-align:center">'+
+      '<div style="max-width:460px"><div style="letter-spacing:.35em;color:#D6B46A;font-size:12px">VÉRAX GENÈVE · ADMIN SECURITY</div>'+
+      '<h1 style="font-family:\'Cormorant Garamond\',serif;font-size:44px;margin:18px 0 10px">Two-Factor Required</h1>'+
+      '<p id="mfaMsg" style="color:#9aa0ab;margin:0 auto 22px">Admin access needs an authenticator code (Google Authenticator / Authy). Signed in as '+escHtml(session.user.email||"")+'.</p>'+
+      '<div id="mfaQr" style="margin:0 auto 16px"></div>'+
+      '<input id="mfaCode" inputmode="numeric" autocomplete="one-time-code" maxlength="6" placeholder="6-digit code" '+
+      'style="background:#101218;border:1px solid #333;color:#F1EDE3;padding:14px 18px;font-size:18px;letter-spacing:.3em;text-align:center;width:220px">'+
+      '<div style="margin-top:20px"><button id="mfaVerify" style="background:#D6B46A;color:#050608;border:0;padding:14px 34px;letter-spacing:.15em;font-size:12px;font-weight:700;cursor:pointer">VERIFY</button> '+
+      '<button id="mfaOut" style="background:none;color:#F1EDE3;border:1px solid #444;padding:14px 28px;letter-spacing:.15em;font-size:12px;cursor:pointer">SIGN OUT</button></div>'+
+      '</div></div>';
+    var factorId=null,msg=document.getElementById("mfaMsg");
+    document.getElementById("mfaOut").onclick=function(){
+      signOut().then(function(){location.href="login.html";});};
+    listFactors().then(function(factors){
+      var totp=factors.filter(function(f){return f.factor_type==="totp"&&f.status==="verified";})[0];
+      if(totp){factorId=totp.id;return;}
+      return enrollMFA().then(function(data){
+        factorId=data.id;
+        var qr=data.totp&&data.totp.qr_code,secret=data.totp&&data.totp.secret;
+        if(qr)document.getElementById("mfaQr").innerHTML=
+          '<img alt="MFA QR code" style="background:#fff;padding:10px;width:190px" src="'+escHtml(qr)+'">'+
+          '<p style="color:#9aa0ab;font-size:12px;margin-top:10px">Scan with your authenticator app, then enter the code. Secret (keep private):<br><b style="color:#D6B46A;word-break:break-all">'+escHtml(secret||"")+'</b></p>';
+      });
+    }).catch(function(){msg.textContent="Could not start two-factor setup. Check Supabase MFA is enabled, then reload.";});
+    document.getElementById("mfaVerify").onclick=function(){
+      var code=document.getElementById("mfaCode").value.trim();
+      if(!factorId||!/^\d{6}$/.test(code)){msg.textContent="Enter the 6-digit code from your authenticator app.";return;}
+      challengeAndVerify(factorId,code).then(function(){location.reload();})
+        .catch(function(){msg.textContent="Wrong or expired code. Try the newest code.";});
+    };
+  }
+
   /* ---------- public API ---------- */
   function signUp(name, email, password) {
+    var pwErr=validatePassword(password);
+    if(pwErr) return Promise.reject(new Error(pwErr));
+    try{throttleCheck("signup");}catch(e){return Promise.reject(e);}
     return api("/auth/v1/signup", {
       body: { email: email, password: password, data: { full_name: name } }
     }).then(function (data) {
       var session = storeAuthResponse(data);
       return { user: (data && data.user) || null, session: session,
                needsEmailConfirm: !session };
-    });
+    }).catch(function(err){throttleFail("signup");throw safeAuthError(err);});
   }
 
   function signIn(email, password) {
+    try{throttleCheck("login");}catch(e){return Promise.reject(e);}
     return api("/auth/v1/token?grant_type=password", {
       body: { email: email, password: password }
     }).then(function (data) {
       var session = storeAuthResponse(data);
+      throttleOk("login");
       return { user: session && session.user, session: session };
-    });
+    }).catch(function(err){throttleFail("login");throw safeAuthError(err);});
   }
 
   function signOut() {
@@ -118,7 +245,10 @@
   }
 
   function resetPassword(email) {
-    return api("/auth/v1/recover", { body: { email: email } });
+    try{throttleCheck("reset");}catch(e){return Promise.resolve(null);}
+    throttleFail("reset"); /* count every request, success or not */
+    return api("/auth/v1/recover", { body: { email: email } })
+      .then(function(){return null;},function(){return null;});
   }
 
   function refreshSession() {
@@ -267,7 +397,7 @@
           '<div><div style="letter-spacing:.35em;color:#D6B46A;font-size:12px">VÉRAX GENÈVE</div>' +
           '<h1 style="font-family:\'Cormorant Garamond\',serif;font-size:52px;margin:18px 0 10px">Access Denied</h1>' +
           '<p style="color:#9aa0ab;max-width:420px;margin:0 auto 28px">This console is for the VÉRAX atelier admin only. ' +
-          'You are signed in as ' + (session.user.email || "") + '.</p>' +
+          'You are signed in as ' + escHtml(session.user.email || "") + '.</p>' +
           '<a href="index.html" style="color:#D6B46A;border:1px solid #D6B46A;padding:12px 28px;' +
           'text-decoration:none;letter-spacing:.15em;font-size:12px">BACK TO WEBSITE</a> ' +
           '<button id="veraxDeniedOut" style="background:none;color:#F1EDE3;border:1px solid #444;' +
@@ -279,6 +409,11 @@
         };
         return null;
       }
+      if(!session.user.email_confirmed_at&&!session.user.confirmed_at){
+        document.body.innerHTML='<div style="min-height:100vh;display:flex;align-items:center;justify-content:center;background:#050608;color:#F1EDE3;font-family:Manrope,system-ui,sans-serif;padding:24px;text-align:center"><div><h1 style="font-family:serif;font-size:44px">Verify Your Email</h1><p style="color:#9aa0ab">Admin access needs a confirmed email address. Check your inbox, then sign in again.</p></div></div>';
+        return null;
+      }
+      if(aalLevel()!=="aal2"){showMfaScreen(session);return null;}
       return session;
     });
   }
@@ -310,6 +445,12 @@
     requireAdmin: requireAdmin,
     displayName: displayName,
     safeNext: safeNext,
+    escHtml: escHtml,
+    validatePassword: validatePassword,
+    enrollMFA: enrollMFA,
+    listFactors: listFactors,
+    challengeAndVerify: challengeAndVerify,
+    aalLevel: aalLevel,
     ADMIN_EMAILS: ADMIN_EMAILS,
     onChange: function (fn) { listeners.push(fn); }
   };
