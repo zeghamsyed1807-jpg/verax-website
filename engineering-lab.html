@@ -1,0 +1,190 @@
+<!DOCTYPE html><html lang="en"><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Engineering Lab — VÉRAX</title><meta name="description" content="Inside a VÉRAX calibre: exploded view, gear train and balance wheel demonstrations."><link rel="stylesheet" href="style.css"><style>.lab-wrap{display:grid;grid-template-columns:1.15fr .85fr;gap:54px;align-items:start}@media(max-width:980px){.lab-wrap{grid-template-columns:1fr}}
+.explode-stage{position:relative;border:1px solid var(--line);background:radial-gradient(600px 500px at 50% 45%,rgba(214,180,106,.14),transparent 65%),radial-gradient(400px 300px at 85% 90%,rgba(140,235,255,.08),transparent),#0B0D12;padding:56px 20px 30px;overflow:hidden}
+.explode-stage::before{content:"";position:absolute;inset:0;background:linear-gradient(rgba(140,235,255,.045) 1px,transparent 1px),linear-gradient(90deg,rgba(140,235,255,.045) 1px,transparent 1px);background-size:44px 44px}
+.watch-holder{position:relative;width:min(380px,78vw);margin:0 auto;transition:transform 1.2s var(--ease-slow)}.watch-holder svg{width:100%}
+.exploded .watch-holder{transform:scale(.82) rotate(-4deg)}
+.hotspot{position:absolute;z-index:5;width:30px;height:30px;border-radius:50%;border:1px solid var(--gold);background:rgba(8,9,12,.82);color:var(--gold-bright);font-size:11px;font-weight:800;transform:translate(-50%,-50%);transition:.9s var(--ease-slow);box-shadow:0 0 0 6px rgba(214,180,106,.10)}
+.hotspot:hover,.hotspot.on{background:var(--gold);color:#08090C;box-shadow:0 0 26px rgba(214,180,106,.75)}
+.hotspot i{position:absolute;left:34px;top:50%;transform:translateY(-50%);font-style:normal;white-space:nowrap;font-size:9px;letter-spacing:.24em;text-transform:uppercase;color:var(--titanium);opacity:0;transition:.6s}
+.exploded .hotspot i{opacity:1}.hotspot.left i{left:auto;right:34px}.exploded .hotspot{margin-left:var(--dx);margin-top:var(--dy)}
+.part-panel{position:sticky;top:110px}.part-panel h3{font-size:42px;margin:12px 0}
+.gears{display:flex;justify-content:center;align-items:center;gap:10px;flex-wrap:wrap;padding:30px 0}
+.gear-svg{animation:spinSlow var(--d,14s) linear infinite}.gear-svg.rev{animation-direction:reverse}
+.balance-demo{text-align:center}.balance-wheel{width:min(320px,80vw);margin:0 auto}
+.freq-btns{display:flex;gap:10px;flex-wrap:wrap;margin:26px 0}.readout{font-family:var(--mono);color:var(--ice);letter-spacing:.14em;font-size:13px}
+.macro-card img{height:240px;width:100%;object-fit:cover}
+.stage3d{position:relative;height:min(660px,155vw);z-index:2}
+.stage3d .watch3d,.stage3d canvas{width:100%;height:100%}
+.part-label{position:absolute;z-index:6;transform:translate(-50%,-150%);padding:5px 11px;border:1px solid rgba(214,180,106,.45);border-radius:99px;background:rgba(5,6,8,.78);color:var(--gold-bright);font-size:9.5px;font-weight:700;letter-spacing:.22em;text-transform:uppercase;white-space:nowrap;cursor:pointer;transition:opacity .5s,background .3s,color .3s;backdrop-filter:blur(4px)}
+.part-label:hover,.part-label.hot{background:var(--gold);color:#08090C}
+.part-label.locked{opacity:0;pointer-events:none}
+.part-chips{display:flex;flex-wrap:wrap;gap:8px;margin-top:16px;justify-content:center;position:relative;z-index:6}
+.part-chip{padding:7px 13px;border:1px solid var(--line2);border-radius:99px;background:rgba(255,255,255,.02);color:var(--muted);font-size:10px;font-weight:700;letter-spacing:.18em;text-transform:uppercase;transition:.3s}
+.part-chip:hover{border-color:var(--gold-dim);color:var(--ivory)}
+.part-chip.locked{border-color:var(--gold);color:#08090C;background:linear-gradient(120deg,var(--gold-bright),var(--gold))}
+.part-chip.sel{box-shadow:0 0 0 2px rgba(140,235,255,.5)}
+.asm-progress{margin-top:18px;position:relative;z-index:6}
+.asm-track{height:3px;background:rgba(255,255,255,.08);border-radius:99px;overflow:hidden}
+.asm-fill{height:100%;width:0;background:linear-gradient(90deg,var(--gold),var(--gold-bright),var(--ice));transition:width .5s var(--ease-slow)}
+.asm-meta{display:flex;justify-content:space-between;margin-top:9px;font-size:10px;letter-spacing:.24em;text-transform:uppercase;color:var(--muted)}
+.edit-row{margin-top:26px}
+.edit-row .opt-label{font-size:10.5px;letter-spacing:.3em;text-transform:uppercase;color:var(--muted);font-weight:600;margin:22px 0 12px}
+.swatches{display:flex;gap:12px;flex-wrap:wrap}
+.swatch{width:42px;height:42px;border-radius:50%;border:2px solid var(--line2);padding:3px;background:none;transition:.35s}
+.swatch i{display:block;width:100%;height:100%;border-radius:50%}
+.swatch:hover{border-color:var(--gold-dim);transform:translateY(-2px)}
+.swatch.on{border-color:var(--gold);box-shadow:0 0 0 3px rgba(214,180,106,.18)}
+.opt-chips{display:flex;gap:10px;flex-wrap:wrap}</style></head><body><header class="nav"><a class="logo" href="index.html">VÉRA<span>X</span><small>ENGINEERED BEYOND TIME</small></a><nav class="nav-links"><a href="collections.html">Collections</a><a href="studio.html">Custom Studio</a><a href="engineering-lab.html">Engineering Lab</a><a href="our-story.html">Our Story</a><a href="journal.html">Journal</a><a href="contact.html">Contact</a></nav><div class="nav-icons"><button data-open-search>Search</button><a href="login.html" class="hide-m">Account</a><button data-open-cart>Cart <span class="cart-count">0</span></button><button class="menu-btn" aria-label="Menu">☰</button></div></header>
+<section class="page-hero"><div class="container"><div class="crumb"><a href="index.html">Home</a> / Engineering Lab</div><span class="eyebrow ice">The Engineering Lab</span><h1>Inside the <em>machine.</em></h1><p class="lead">Nine systems. 214 components. Tolerances measured in microns. Step inside a VÉRAX calibre — click a floating component and watch it fly home and lock — then pull the whole watch apart and rebuild it your way.</p><div style="display:flex;gap:14px;flex-wrap:wrap;margin-top:34px"><a class="btn" href="#exploded">Explore the Calibre</a><a class="btn ghost" href="studio.html">Build Your Own</a></div></div></section>
+<div class="marquee"><div class="marquee-track">28,800 VPH &nbsp;<b>✦</b>&nbsp; 214 COMPONENTS &nbsp;<b>✦</b>&nbsp; ±2 SECONDS / DAY &nbsp;<b>✦</b>&nbsp; 72-HOUR RESERVE &nbsp;<b>✦</b>&nbsp; 28,800 VPH &nbsp;<b>✦</b>&nbsp; 214 COMPONENTS &nbsp;<b>✦</b>&nbsp; ±2 SECONDS / DAY &nbsp;<b>✦</b>&nbsp; 72-HOUR RESERVE &nbsp;<b>✦</b>&nbsp;</div></div>
+<section class="section" id="exploded"><div class="container"><div class="sec-head reveal"><span class="eyebrow">Interactive Exploded View</span><h2>Pull time <em>apart.</em></h2><p class="lead">The calibre floats in nine real parts. Click any part — in the scene, on its label, or below — and it animates into place and locks. Click it again to release it. Edit dial, bezel, strap and hands live.</p></div>
+<div class="lab-wrap"><div class="explode-stage reveal" id="stage">
+<div class="stage3d" id="stage3d" aria-label="3D watch in nine parts — click a part to lock it into place"></div>
+<p class="mono muted" style="position:relative;z-index:6;text-align:center;margin-top:8px">CLICK A PART TO LOCK IT · DRAG TO ROTATE · SCROLL TO ZOOM</p>
+<div class="part-chips" id="partChips"></div>
+<div class="asm-progress"><div class="asm-track"><div class="asm-fill" id="asmFill"></div></div>
+<div class="asm-meta"><span id="asmCount">0 / 9 parts locked</span><span id="asmState">Separated</span></div></div>
+<div style="position:relative;z-index:6;display:flex;gap:10px;justify-content:center;margin-top:18px;flex-wrap:wrap">
+<button class="btn small" id="assembleBtn">Assemble Watch</button>
+<button class="btn small ghost" id="explodeBtn">Explode Parts</button></div>
+</div>
+<aside class="panel part-panel reveal d1"><span class="eyebrow ice" id="partKicker">Component 01 / 09</span><h3 id="partName"></h3><p class="muted" id="partDesc"></p><dl class="spec-list" style="margin-top:26px"><div><dt>Function</dt><dd id="partFn"></dd></div><div><dt>Material</dt><dd id="partMat"></dd></div><div><dt>Tolerance</dt><dd id="partTol" class="gold"></dd></div></dl><div style="display:flex;gap:10px;margin-top:28px"><button class="btn small ghost" id="prevPart">← Prev</button><button class="btn small ghost" id="nextPart">Next →</button>
+<button class="btn small" id="lockPartBtn">Lock This Part</button></div>
+<div class="edit-row"><span class="eyebrow">Edit the Machine</span>
+<p class="opt-label">Dial Colour</p><div class="swatches" id="dialOpts"></div>
+<p class="opt-label">Bezel</p><div class="opt-chips" id="bezelOpts"></div>
+<p class="opt-label">Strap</p><div class="opt-chips" id="strapOpts"></div>
+<p class="opt-label">Hands</p><div class="opt-chips" id="handsOpts"></div>
+<p class="muted" style="font-size:13px;margin-top:18px">Edits apply to the live 3D calibre instantly — separated or assembled. Like the result? Build it for real in the <a class="gold" href="studio.html">Custom Studio</a>.</p></div></aside></div></div></section>
+<section class="section alt"><div class="container"><div class="sec-head center reveal"><span class="eyebrow">The Gear Train</span><h2>Energy, handed <em>wheel to wheel.</em></h2><p class="lead">From the mainspring barrel to the escape wheel, torque falls and speed rises at every mesh — a mechanical gearbox in miniature.</p></div>
+<div class="gears reveal" id="gearRow"></div><div class="stats reveal">
+<div class="stat"><div class="num">214</div><div class="lbl">Components</div><p class="sub">In a calibre 31.8 mm across</p></div>
+<div class="stat"><div class="num">31</div><div class="lbl">Jewels</div><p class="sub">Synthetic rubies at every pivot</p></div>
+<div class="stat"><div class="num">72h</div><div class="lbl">Power Reserve</div><p class="sub">A full weekend, unwound</p></div>
+<div class="stat"><div class="num">±2s</div><div class="lbl">Daily Rate</div><p class="sub">Tested in five positions</p></div></div></div></section>
+<section class="section"><div class="container"><div class="grid-2"><div class="reveal"><span class="eyebrow ice">Live Demonstration</span><h2 class="serif" style="font-size:clamp(40px,5vw,62px);margin:18px 0">The balance wheel,<br><em class="gold">breathing.</em></h2><p class="lead">Frequency is a watch's heartbeat. Switch between the classical 21,600 vibrations per hour and our high-beat 28,800 — watch the oscillation tighten.</p><div class="freq-btns"><button class="chip" data-freq="21600">21,600 vph · 3 Hz</button><button class="chip on" data-freq="28800">28,800 vph · 4 Hz</button><button class="chip" data-freq="36000">36,000 vph · 5 Hz</button></div><p class="readout" id="freqReadout"></p><p class="muted" style="margin-top:16px;font-size:14px">Higher frequency resists shocks and gravity better; lower frequency is gentler on components and kinder to power reserve. VÉRAX tunes each calibre to its purpose.</p></div>
+<div class="panel balance-demo reveal d1"><svg class="balance-wheel" viewBox="0 0 300 300" role="img" aria-label="Oscillating balance wheel"><circle cx="150" cy="150" r="118" fill="none" stroke="#D6B46A" stroke-width="10"/><circle cx="150" cy="150" r="118" fill="none" stroke="#EBD29A" stroke-width="2" stroke-dasharray="4 14"/><g id="balanceArm"><line x1="32" y1="150" x2="268" y2="150" stroke="#C4C8D0" stroke-width="7"/><circle cx="52" cy="150" r="11" fill="#D6B46A"/><circle cx="248" cy="150" r="11" fill="#D6B46A"/></g><path d="M150 150 m-62 0 a62 62 0 1 1 62 62 a46 46 0 1 0 -46 -46 a30 30 0 1 1 30 30" fill="none" stroke="#8CEBFF" stroke-width="2.4"/><circle cx="150" cy="150" r="9" fill="#8CEBFF"/></svg><p class="mono muted" style="margin-top:18px">AMPLITUDE 315° · LIFT ANGLE 52°</p></div></div></div></section>
+<section class="section alt"><div class="container"><div class="sec-head reveal"><span class="eyebrow">Macro Close-Ups</span><h2>Beauty at <em>20× magnification.</em></h2></div><div class="grid-3">
+<article class="card macro-card reveal"><img src="https://images.unsplash.com/photo-1547996160-81dfa63595aa?q=80&w=900&auto=format&fit=crop" alt="Macro watch movement" loading="lazy" onerror="this.style.display='none'"><h3>The Escapement</h3><p>Silicon teeth and ruby pallets, finished so no edge catches light the wrong way.</p></article>
+<article class="card macro-card reveal d1"><img src="https://images.unsplash.com/photo-1622434641406-a158123450f9?q=80&w=900&auto=format&fit=crop" alt="Skeleton watch detail" loading="lazy" onerror="this.style.display='none'"><h3>Open Architecture</h3><p>Bridges skeletonised by hand, then bevelled until each edge becomes a line of light.</p></article>
+<article class="card macro-card reveal d2"><img src="https://images.unsplash.com/photo-1614164185128-e4ec99c436d7?q=80&w=900&auto=format&fit=crop" alt="Luxury watch on wrist" loading="lazy" onerror="this.style.display='none'"><h3>On the Wrist</h3><p>Engineering disappears into presence: 42 mm, balanced to the gram, silent to the ear.</p></article></div>
+<div class="panel reveal" style="margin-top:54px;text-align:center"><span class="eyebrow">Your Turn</span><h2 class="serif" style="font-size:clamp(34px,4.5vw,54px);margin:16px 0">Now configure the machine yourself.</h2><p class="muted" style="max-width:560px;margin:0 auto 28px">Case, dial, strap, engraving — the Custom Studio assembles your VÉRAX in real time.</p><div style="display:flex;gap:14px;justify-content:center;flex-wrap:wrap"><a class="btn" href="studio.html">Enter Custom Studio</a><a class="btn ghost" href="collections.html">View Collections</a></div></div>
+</div></section><footer class="footer"><div class="container"><div class="footer-grid"><div><a class="logo" href="index.html">VÉRA<span>X</span><small>ENGINEERED BEYOND TIME</small></a><p>Futuristic Swiss watchmaking. Mechanical art, engineered beyond time in our Geneva atelier.</p></div><div><h4>Collections</h4><a href="collections.html">All Watches</a><a href="collections.html?c=obsidian">Obsidian</a><a href="collections.html?c=skeleton">Skeleton</a><a href="collections.html?c=limited">Limited Edition</a><a href="studio.html">Custom Studio</a></div><div><h4>Maison</h4><a href="our-story.html">Our Story</a><a href="craftsmanship.html">Craftsmanship</a><a href="engineering-lab.html">Engineering Lab</a><a href="journal.html">Journal</a></div><div><h4>Client Care</h4><a href="contact.html">Contact & Support</a><a href="order-tracking.html">Order Tracking</a><a href="account.html">My Account</a><a href="cart.html">Shopping Cart</a></div><div><h4>The VÉRAX Circle</h4><p>Private previews, limited editions and atelier stories. One dispatch a month.</p><form class="newsletter"><input class="input" type="email" placeholder="Your email address" aria-label="Email"><button class="btn small" type="submit">Join</button></form></div></div><div class="footer-bottom"><span>© 2026 VÉRAX Genève</span><span>Engineered Beyond Time</span><a href="admin.html">Admin</a></div></div></footer><script src="app.js"></script><script src="watch3d.js"></script><script>var PARTS=[
+{id:"crystal",name:"Sapphire Crystal",anchor:[0,.62,.3],desc:"A transparent shield grown at 2,050°C, polished until it disappears, with a magnifying cyclops over the date. Seven anti-reflective layers keep the dial legible at any angle.",mat:"Synthetic sapphire, Mohs 9",tol:"±0.02 mm",fn:"Protects & reveals"},
+{id:"bezel",name:"Bezel",anchor:[0,1.05,.2],desc:"The architectural ring that frames time and absorbs impact — fluted, smooth, ceramic or gem-set, finished on three planes so it catches light as you move.",mat:"Champagne gold / ceramic",tol:"±0.03 mm",fn:"Frames & shields"},
+{id:"hands",name:"Hands",anchor:[0,.6,.3],desc:"Dauphine, sword, skeletonised or Mercedes — each hand is counterweighted and polished by hand, then set to 10:10, the hour of perfect symmetry.",mat:"Gold-plated steel, luminous fill",tol:"±0.01 mm",fn:"Tells the time"},
+{id:"dial",name:"Dial",anchor:[-.7,-.55,.2],desc:"A sunburst stage of lacquer and diamond-set indices, built so the movement becomes the ornament. The date sits under its cyclops at three o'clock.",mat:"Lacquered brass, diamond indices",tol:"±0.01 mm",fn:"Displays the hours"},
+{id:"movement",name:"Movement · Calibre VX-900",anchor:[0,-.95,0],desc:"214 components, 31 jewels, a balance wheel breathing at 28,800 vibrations per hour. Assembled twice — once to build it, once to perfect it.",mat:"Rhodium-plated bridges, gold wheels",tol:"±2 s / day",fn:"Unites all systems"},
+{id:"case",name:"Case",anchor:[-.15,-1.08,0],desc:"Milled from a single block, polished and brushed in alternating planes, sealed against 300 metres of water. The engraved case back signs the piece.",mat:"Steel & champagne gold",tol:"±0.02 mm",fn:"Armours the calibre"},
+{id:"crown",name:"Crown",anchor:[1.15,.4,0],desc:"Your only point of contact with the calibre. Fluted, sealed and torque-tested through 10,000 rotations.",mat:"Champagne gold, triple gasket",tol:"±0.02 mm",fn:"Winds & sets"},
+{id:"strapTop",name:"Bracelet · Top",anchor:[0,1.72,0],desc:"President or oyster links, or hand-stitched leather — each link polished, brushed and articulated so the watch drapes like fabric.",mat:"Two-tone steel & gold",tol:"±0.03 mm",fn:"Carries the watch"},
+{id:"strapBottom",name:"Bracelet · Bottom",anchor:[0,-1.72,0],desc:"The lower bracelet tapers toward the clasp, balancing the case so the watch sits centred and silent on the wrist.",mat:"Two-tone steel & gold",tol:"±0.03 mm",fn:"Balances the wrist"}];
+var cur=4,ctrl3d=null,labelEls={},chipEls={},celebrated=false;
+var stageEl=document.getElementById("stage3d");
+var labOpts={dial:"#0B0C10",caseTone:"#C4C8D0",strap:"#101116",accent:"#D6B46A",
+  collection:"heritage",bezelStyle:"fluted",handsStyle:"baton",strapStyle:"president"};
+function showPart(i){cur=(i+PARTS.length)%PARTS.length;var p=PARTS[cur];
+partKicker.textContent='Component 0'+(cur+1)+' / 09';partName.textContent=p.name;partDesc.textContent=p.desc;
+partFn.textContent=p.fn;partMat.textContent=p.mat;partTol.textContent=p.tol;
+PARTS.forEach(function(m,j){chipEls[m.id].classList.toggle("sel",j===cur);
+  labelEls[m.id].classList.toggle("hot",j===cur);});
+syncLockBtn();}
+function syncLockBtn(){
+  if(!ctrl3d){lockPartBtn.textContent="Lock This Part";return}
+  var locked=ctrl3d.partProgress().states[PARTS[cur].id];
+  lockPartBtn.textContent=locked?"Release This Part":"Lock This Part";}
+function syncPartsUI(){
+  if(!ctrl3d)return;
+  var pr=ctrl3d.partProgress();
+  asmFill.style.width=Math.round(pr.fraction*100)+"%";
+  asmCount.textContent=pr.locked+" / "+pr.total+" parts locked";
+  asmState.textContent=pr.locked===pr.total?"Complete calibre":pr.locked===0?"Separated":"Assembling…";
+  PARTS.forEach(function(m){
+    labelEls[m.id].classList.toggle("locked",pr.states[m.id]);
+    chipEls[m.id].classList.toggle("locked",pr.states[m.id]);});
+  syncLockBtn();
+  if(pr.locked===pr.total&&!celebrated){celebrated=true;
+    veraxToast("Calibre <b>complete</b> — nine systems, one heartbeat.");}
+  if(pr.locked<pr.total)celebrated=false;}
+function layoutLabels(){
+  if(!ctrl3d)return;
+  PARTS.forEach(function(m){
+    var el=labelEls[m.id];
+    if(el.classList.contains("locked"))return;
+    var pos=ctrl3d.projectPart(m.id,m.anchor);
+    if(!pos||pos.behind){el.style.opacity="0";return}
+    el.style.opacity="";el.style.left=pos.x+"px";el.style.top=pos.y+"px";});}
+function togglePart(id){
+  var idx=PARTS.findIndex(function(m){return m.id===id});
+  if(idx>=0)showPart(idx);
+  if(!ctrl3d)return;
+  var locking=ctrl3d.togglePart(id);
+  veraxToast(locking?"<b>"+PARTS[idx].name+"</b> flying into place…"
+    :"<b>"+PARTS[idx].name+"</b> released — inspect it closely.");
+  syncPartsUI();}
+PARTS.forEach(function(m){
+  var b=document.createElement("button");b.type="button";b.className="part-label";
+  b.textContent=m.name;b.setAttribute("aria-label","Lock "+m.name+" into place");
+  b.addEventListener("click",function(){togglePart(m.id)});
+  stageEl.appendChild(b);labelEls[m.id]=b;
+  var c=document.createElement("button");c.type="button";c.className="part-chip";
+  c.textContent=m.name;c.addEventListener("click",function(){togglePart(m.id)});
+  partChips.appendChild(c);chipEls[m.id]=c;});
+prevPart.onclick=function(){showPart(cur-1)};
+nextPart.onclick=function(){showPart(cur+1)};
+lockPartBtn.onclick=function(){togglePart(PARTS[cur].id)};
+assembleBtn.onclick=function(){if(ctrl3d){ctrl3d.setAllParts(true,true);syncPartsUI();
+  veraxToast("Assembling the calibre, <b>system by system</b>…");}};
+explodeBtn.onclick=function(){if(ctrl3d){ctrl3d.setAllParts(false,true);syncPartsUI();
+  veraxToast("Calibre <b>exploded</b> — nine systems floating free.");}};
+showPart(4);
+/* ---- live edit controls ---- */
+var DIALS=[["Obsidian Black","#0B0C10","#D6B46A"],["Ice Blue","#0A1620","#8CEBFF"],
+["Ivory Lacquer","#F1EDE3","#8A6D33"],["Racing Green","#0A1A12","#7FE3B0"],
+["Midnight Violet","#171126","#B79CFF"]];
+dialOpts.innerHTML=DIALS.map(function(d,i){
+  return '<button class="swatch'+(i===0?" on":"")+'" type="button" data-i="'+i+'" aria-label="'+d[0]+'" title="'+d[0]+'"><i style="background:radial-gradient(circle at 35% 32%,rgba(255,255,255,.5) 0 10%,'+d[1]+' 46%)"></i></button>'}).join("");
+dialOpts.querySelectorAll(".swatch").forEach(function(b){b.onclick=function(){
+  var d=DIALS[+b.dataset.i];labOpts.dial=d[1];labOpts.accent=d[2];
+  dialOpts.querySelectorAll(".swatch").forEach(function(x){x.classList.toggle("on",x===b)});
+  if(ctrl3d)ctrl3d.update(labOpts);
+  veraxToast("Dial refinished in <b>"+d[0]+"</b>.");};});
+function chipEdit(el,opts,key,partId){
+  el.innerHTML=opts.map(function(o,i){
+    return '<button class="chip'+(o[1]===labOpts[key]?" on":"")+'" type="button" data-v="'+o[1]+'">'+o[0]+'</button>'}).join("");
+  el.querySelectorAll(".chip").forEach(function(b){b.onclick=function(){
+    labOpts[key]=b.dataset.v;
+    el.querySelectorAll(".chip").forEach(function(x){x.classList.toggle("on",x===b)});
+    if(ctrl3d)ctrl3d.update(labOpts);
+    var idx=PARTS.findIndex(function(m){return m.id===partId});if(idx>=0)showPart(idx);
+    veraxToast("<b>"+b.textContent+"</b> fitted to the calibre.");};});}
+chipEdit(bezelOpts,[["Fluted Gold","fluted"],["Smooth Polished","smooth"],["Ceramic Insert","insert"],["Gem-Set","gem"]],"bezelStyle","bezel");
+chipEdit(strapOpts,[["President","president"],["Oyster","oyster"],["Leather","leather"],["Rubber","rubber"]],"strapStyle","strapTop");
+chipEdit(handsOpts,[["Dauphine","baton"],["Mercedes","mercedes"],["Ice Sword","sword"],["Skeleton","skeleton"]],"handsStyle","hands");
+/* ---- mount the real 3D calibre ---- */
+stageEl.insertAdjacentHTML("afterbegin",veraxWatchSVG(labOpts));
+if(window.Verax3D){
+  Verax3D.mount(stageEl,labOpts,{
+    partsMode:true,pickParts:true,startSeparated:true,camZ:11.2,rotY:-14,rotX:6,
+    autoRotate:false,wheelZoom:true,
+    onPartClick:togglePart,
+    onPartHover:function(id){PARTS.forEach(function(m,j){
+      labelEls[m.id].classList.toggle("hot",m.id===id||j===cur)});},
+    onPartLock:function(){syncPartsUI()},
+    onPartRelease:function(){syncPartsUI()},
+    onFrame:function(){layoutLabels()}
+  }).then(function(ctrl){
+    ctrl3d=ctrl;
+    PARTS.forEach(function(m){stageEl.appendChild(labelEls[m.id])});
+    syncPartsUI();layoutLabels();
+    setTimeout(function(){veraxToast("Nine real parts, floating. <b>Click one</b> — it locks itself home.");},700);
+  }).catch(function(){/* SVG fallback stays */});
+}
+function gearSVG(r,t,c,d,rev){var p='',i,a;for(i=0;i<t;i++){a=i/t*Math.PI*2;p+='M'+(100+Math.cos(a)*r)+' '+(100+Math.sin(a)*r)+'L'+(100+Math.cos(a)*(r+13))+' '+(100+Math.sin(a)*(r+13))+' ';}
+return '<svg class="gear-svg'+(rev?' rev':'')+'" style="--d:'+d+'s;width:'+(r*2.7)+'px" viewBox="0 0 200 200"><circle cx="100" cy="100" r="'+r+'" fill="none" stroke="'+c+'" stroke-width="9"/><path d="'+p+'" stroke="'+c+'" stroke-width="7"/><circle cx="100" cy="100" r="'+(r*.42)+'" fill="none" stroke="'+c+'" stroke-width="5"/><circle cx="100" cy="100" r="7" fill="'+c+'"/></svg>';}
+gearRow.innerHTML=gearSVG(62,16,'#D6B46A',18,0)+gearSVG(44,12,'#8CEBFF',11,1)+gearSVG(54,14,'#C4C8D0',14,0)+gearSVG(34,10,'#D6B46A',7,1)+gearSVG(26,9,'#8CEBFF',4.5,0);
+var freq=28800,t0=performance.now();
+(function tick(now){var hz=Math.min(freq/7200,2.2);balanceArm.setAttribute('transform','rotate('+(Math.sin((now-t0)/1000*Math.PI*2*hz)*118).toFixed(2)+' 150 150)');requestAnimationFrame(tick);})(t0);
+function setFreq(f){freq=f;freqReadout.textContent=f.toLocaleString()+' VPH · '+(f/7200).toFixed(1)+' HZ · '+(f/3600)+' BEATS / SECOND · '+(f*24).toLocaleString()+' BEATS / DAY';
+document.querySelectorAll('[data-freq]').forEach(function(b){b.classList.toggle('on',+b.dataset.freq===f)});}
+document.querySelectorAll('[data-freq]').forEach(function(b){b.onclick=function(){setFreq(+b.dataset.freq)}});setFreq(28800);</script></body></html>

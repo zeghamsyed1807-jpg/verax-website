@@ -1,0 +1,199 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Overview — VÉRAX Admin Console</title>
+<meta name="description" content="VÉRAX atelier admin console: revenue, orders, inventory and top references at a glance.">
+<link rel="stylesheet" href="style.css">
+<style>
+.a-grid{display:grid;grid-template-columns:1.65fr 1fr;gap:26px;align-items:start;margin-top:26px}
+.a-grid2{display:grid;grid-template-columns:1fr 1fr;gap:26px;align-items:start;margin-top:26px}
+@media(max-width:1100px){.a-grid,.a-grid2{grid-template-columns:1fr}}
+.panel h3{font-size:30px;margin:10px 0 6px}
+.panel .sub{color:var(--muted);font-size:14px;margin-bottom:22px}
+.stat .delta{color:#8FE3AC;font-weight:700}
+.bar{cursor:pointer}
+.bar:hover{filter:brightness(1.25)}
+.bar-val{font-family:var(--mono);font-size:10.5px;color:var(--gold-bright);opacity:0;transition:.3s}
+.bar-col:hover .bar-val{opacity:1}
+.meter{height:6px;background:rgba(196,200,208,.14);margin-top:9px;overflow:hidden}
+.meter i{display:block;height:100%;background:linear-gradient(90deg,#8A6D33,var(--gold-bright));transition:width 1.2s var(--ease-slow)}
+.meter.low i{background:linear-gradient(90deg,#8E322B,#E0564B)}
+.row-line{display:flex;justify-content:space-between;align-items:center;gap:16px;padding:15px 0;border-bottom:1px solid var(--line2)}
+.row-line:last-child{border-bottom:0}
+.qa{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+.qa a,.qa button{border:1px solid var(--line2);background:#0D0F14;color:var(--ivory);padding:20px;text-align:left;font-size:14px;font-weight:600;transition:.35s;display:block}
+.qa a small,.qa button small{display:block;color:var(--faint);font-weight:400;margin-top:5px;font-size:12.5px}
+.qa a:hover,.qa button:hover{border-color:var(--gold);color:var(--gold-bright);transform:translateY(-2px)}
+.thumb-mini{width:46px;flex:none}
+</style>
+</head>
+<body>
+<div class="admin-shell"><aside class="admin-side"><a class="logo" href="admin.html">VÉRA<span>X</span><small>ADMIN CONSOLE</small></a><nav class="side-nav"><a class="side-link" href="admin.html">◆ Overview</a><a class="side-link" href="admin-products.html">◈ Products</a><a class="side-link" href="admin-orders.html">▣ Orders</a><a class="side-link" href="admin-customers.html">◎ Customers</a><a class="side-link" href="admin-content.html">✎ Content</a><a class="side-link" href="index.html">↗ View Website</a></nav><div class="side-foot"><div style="display:flex;gap:12px;align-items:center"><span class="avatar">ZS</span><span><b style="color:var(--ivory)">Admin</b><br>Atelier Manager</span></div></div></aside><main class="admin-main">
+
+<div class="admin-top"><div><span class="eyebrow">VÉRAX Console</span><h1>Overview</h1><p class="muted" style="font-size:14px;margin-top:6px">Thursday, 24 December 2026 · The atelier at a glance</p></div><input class="input" id="topSearch" placeholder="Search recent orders…"></div>
+
+<section class="stats" id="kpis" aria-label="Key figures"></section>
+
+<div class="a-grid">
+ <section class="panel">
+  <div style="display:flex;justify-content:space-between;align-items:flex-start;flex-wrap:wrap;gap:14px">
+   <div><span class="eyebrow">Performance</span><h3>Sales — Last 12 Months</h3><p class="sub" style="margin-bottom:0">Gross reference sales, January to December 2026. Hover a bar for its value.</p></div>
+   <span class="pill green" id="chartTotal"></span>
+  </div>
+  <div class="bar-chart" id="salesChart"></div>
+ </section>
+
+ <section class="panel">
+  <span class="eyebrow">Shortcuts</span><h3>Quick Actions</h3><p class="sub">The things an atelier manager reaches for most.</p>
+  <div class="qa">
+   <a href="admin-products.html">＋ Add Product<small>Create a new reference</small></a>
+   <a href="admin-orders.html">▣ Process Orders<small id="qaOrders">Review fulfilment</small></a>
+   <a href="admin-content.html">✎ Edit Homepage<small>Hero, journal &amp; settings</small></a>
+   <a href="index.html">↗ View Website<small>See the boutique live</small></a>
+   <button type="button" id="exportCsv">⇩ Export Sales CSV<small>Download order data</small></button>
+   <button type="button" id="announceBtn">✦ Send Announcement<small>To the VÉRAX Circle list</small></button>
+  </div>
+ </section>
+</div>
+
+<div class="a-grid">
+ <section class="panel" style="padding-bottom:18px">
+  <div style="display:flex;justify-content:space-between;align-items:flex-start;flex-wrap:wrap;gap:14px">
+   <div><span class="eyebrow">Fulfilment</span><h3>Recent Orders</h3></div>
+   <a class="icon-btn" href="admin-orders.html">View All Orders →</a>
+  </div>
+  <div class="table-wrap"><table class="table">
+   <thead><tr><th>Order</th><th>Customer</th><th>Reference</th><th>Total</th><th>Status</th></tr></thead>
+   <tbody id="recentOrders"></tbody>
+  </table></div>
+  <p class="muted" id="noOrders" style="display:none;padding:26px 0;text-align:center">No recent orders match your search.</p>
+ </section>
+
+ <div>
+  <section class="panel">
+   <span class="eyebrow">Inventory</span><h3>Low Stock</h3>
+   <p class="sub">References at or below nine pieces. Restock adds five pieces in this demo.</p>
+   <div id="lowStock"></div>
+   <p style="margin-top:20px"><a class="btn small ghost" href="admin-products.html">Manage Inventory</a></p>
+  </section>
+
+  <section class="panel" style="margin-top:26px">
+   <span class="eyebrow">Best Loved</span><h3>Top Products</h3>
+   <p class="sub">Ranked by collector reviews across the boutique.</p>
+   <div id="topProducts"></div>
+  </section>
+ </div>
+</div>
+
+</main></div>
+<script src="app.js"></script>
+<script>
+(function(){
+"use strict";
+var D=window.VERAX_DATA, money=window.veraxMoney;
+var products=D.products.map(function(p){return Object.assign({},p)});
+var orders=D.orders.slice();
+
+/* ---- KPI stats computed from data ---- */
+var revenue=orders.reduce(function(s,o){return s+o.total},0);
+var spent=D.customers.reduce(function(s,c){return s+c.spent},0);
+var units=products.reduce(function(s,p){return s+p.stock},0);
+var processing=orders.filter(function(o){return o.status==="Processing"}).length;
+var kpis=[
+ {num:money(revenue),lbl:"Revenue · Recent Orders",sub:'<span class="delta">▲ 18.2%</span> vs last month'},
+ {num:orders.length,lbl:"Orders",sub:processing+" awaiting processing"},
+ {num:D.customers.length,lbl:"Customers",sub:money(spent)+" lifetime collector spend"},
+ {num:products.length,lbl:"Products",sub:units+" pieces currently in stock"}
+];
+document.getElementById("kpis").innerHTML=kpis.map(function(k){
+ return '<div class="stat"><div class="num">'+k.num+'</div><div class="lbl">'+k.lbl+'</div><div class="sub">'+k.sub+'</div></div>';
+}).join("");
+document.getElementById("qaOrders").textContent=processing+" order"+(processing===1?"":"s")+" awaiting processing";
+
+/* ---- 12-month sales chart (sample series, animated) ---- */
+var months=["Jan","Feb","Mar","Apr","May","Jun","Jul","Aug","Sep","Oct","Nov","Dec"];
+var sales=[142,158,176,164,192,205,188,219,234,251,268,285]; /* $k */
+var max=Math.max.apply(null,sales);
+document.getElementById("chartTotal").textContent="2026 · "+money(sales.reduce(function(a,b){return a+b},0)*1000);
+var chart=document.getElementById("salesChart");
+chart.innerHTML=months.map(function(m,i){
+ return '<div class="bar-col"><span class="bar-val">$'+sales[i]+'k</span>'+
+ '<div class="bar'+(i===sales.length-1?" ice-bar":"")+'" data-h="'+Math.round(sales[i]/max*100)+'" style="height:0%" title="'+m+' 2026 — '+money(sales[i]*1000)+'"></div><span>'+m+'</span></div>';
+}).join("");
+requestAnimationFrame(function(){setTimeout(function(){
+ chart.querySelectorAll(".bar").forEach(function(b,i){b.style.transitionDelay=(i*55)+"ms";b.style.height=b.dataset.h+"%"});
+},60)});
+chart.addEventListener("click",function(e){
+ var b=e.target.closest(".bar");if(b)window.veraxToast("<b>"+b.title+"</b> in gross reference sales.");
+});
+
+/* ---- recent orders + top search filter ---- */
+function statusPill(s){
+ var cls=s==="Delivered"?"green":s==="Shipped"?"ice-p":s==="Cancelled"?"red":"";
+ return '<span class="pill '+cls+'">'+s+'</span>';
+}
+function renderOrders(q){
+ q=(q||"").toLowerCase();
+ var rows=orders.filter(function(o){return !q||(o.id+" "+o.customer+" "+o.items+" "+o.status).toLowerCase().indexOf(q)>-1});
+ document.getElementById("recentOrders").innerHTML=rows.map(function(o){
+  return '<tr><td><b style="color:var(--ivory)">'+o.id+'</b><br><span class="mono" style="color:var(--faint)">'+o.date.toUpperCase()+'</span></td>'+
+  '<td>'+o.customer+'<br><span style="color:var(--faint);font-size:12.5px">'+o.email+'</span></td>'+
+  '<td>'+o.items+'</td><td><b class="gold">'+money(o.total)+'</b></td><td>'+statusPill(o.status)+'</td></tr>';
+ }).join("");
+ document.getElementById("noOrders").style.display=rows.length?"none":"block";
+}
+renderOrders("");
+document.getElementById("topSearch").addEventListener("input",function(){renderOrders(this.value)});
+
+/* ---- inventory overview / low stock ---- */
+function renderLowStock(){
+ var low=products.filter(function(p){return p.stock<=9}).sort(function(a,b){return a.stock-b.stock});
+ document.getElementById("lowStock").innerHTML=low.length?low.map(function(p){
+  return '<div class="row-line"><div style="display:flex;gap:14px;align-items:center"><div class="thumb-mini">'+window.veraxWatchSVG(p)+'</div>'+
+  '<div><b style="color:var(--ivory)">'+p.name+'</b><br><span class="mono" style="color:var(--faint)">REF '+p.ref+'</span>'+
+  '<div class="meter'+(p.stock<=5?" low":"")+'" style="width:150px"><i style="width:'+Math.min(100,p.stock*6)+'%"></i></div></div></div>'+
+  '<div style="text-align:right"><span class="pill '+(p.stock<=5?"red":"")+'">'+p.stock+' left</span><br>'+
+  '<button class="icon-btn" data-restock="'+p.id+'" style="margin-top:9px">Restock +5</button></div></div>';
+ }).join(""):'<p class="muted">Every reference is comfortably stocked.</p>';
+}
+renderLowStock();
+document.getElementById("lowStock").addEventListener("click",function(e){
+ var b=e.target.closest("[data-restock]");if(!b)return;
+ var p=products.filter(function(x){return x.id===b.dataset.restock})[0];
+ p.stock+=5;renderLowStock();
+ window.veraxToast("<b>"+p.name+"</b> restocked — "+p.stock+" pieces now in stock.");
+});
+
+/* ---- top products ---- */
+var top=products.slice().sort(function(a,b){return b.reviews-a.reviews}).slice(0,5);
+var topMax=top[0].reviews;
+document.getElementById("topProducts").innerHTML=top.map(function(p){
+ return '<div style="padding:13px 0;border-bottom:1px solid var(--line2)">'+
+ '<div style="display:flex;justify-content:space-between;gap:14px;font-size:14px"><span><b style="color:var(--ivory)">'+p.name+'</b> <span class="muted">· '+p.ref+'</span></span>'+
+ '<b class="gold">'+p.reviews+' reviews</b></div>'+
+ '<div class="meter"><i style="width:0%" data-w="'+Math.round(p.reviews/topMax*100)+'"></i></div>'+
+ '<div class="muted" style="font-size:12.5px;margin-top:7px">'+money(p.price)+' · '+window.veraxCollectionName(p.collection)+'</div></div>';
+}).join("");
+requestAnimationFrame(function(){setTimeout(function(){
+ document.querySelectorAll("#topProducts .meter i").forEach(function(i){i.style.width=i.dataset.w+"%"});
+},120)});
+
+/* ---- quick actions ---- */
+document.getElementById("exportCsv").addEventListener("click",function(){
+ var csv="Order,Customer,Email,Items,Total,Status,Payment,Date\n"+orders.map(function(o){
+  return [o.id,'"'+o.customer+'"',o.email,'"'+o.items+'"',o.total,o.status,o.payment,'"'+o.date+'"'].join(",");
+ }).join("\n");
+ var a=document.createElement("a");
+ a.href=URL.createObjectURL(new Blob([csv],{type:"text/csv"}));
+ a.download="verax-orders.csv";document.body.appendChild(a);a.click();a.remove();
+ window.veraxToast("Sales export downloaded — <b>verax-orders.csv</b>.");
+});
+document.getElementById("announceBtn").addEventListener("click",function(){
+ window.veraxToast("Announcement queued for the <b>VÉRAX Circle</b> mailing list.");
+});
+})();
+</script>
+</body>
+</html>

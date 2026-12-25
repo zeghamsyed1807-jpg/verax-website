@@ -1,0 +1,147 @@
+<!DOCTYPE html>
+<html lang="en"><head>
+<meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Collections — VÉRAX Genève</title>
+<meta name="description" content="Explore the six VÉRAX collections: Obsidian, Chronograph, Skeleton, Titanium, Heritage and Limited Edition.">
+<link rel="stylesheet" href="style.css">
+<style>
+.coll-card{display:block;padding:32px 28px 6px;text-align:center;cursor:pointer}
+.coll-card .watch-svg{width:min(165px,62%);margin:6px auto 0;transition:transform .9s var(--ease-slow)}
+.coll-card:hover .watch-svg{transform:rotate(-6deg) scale(1.06)}
+.coll-card.on{border-color:var(--gold);background:linear-gradient(165deg,rgba(214,180,106,.1),#0D0F14)}
+.toolbar .input{min-width:230px}
+.count-line{margin:-18px 0 34px}
+</style>
+</head><body>
+<header class="nav"><a class="logo" href="index.html">VÉRA<span>X</span><small>ENGINEERED BEYOND TIME</small></a><nav class="nav-links"><a href="collections.html">Collections</a><a href="studio.html">Custom Studio</a><a href="engineering-lab.html">Engineering Lab</a><a href="our-story.html">Our Story</a><a href="journal.html">Journal</a><a href="contact.html">Contact</a></nav><div class="nav-icons"><button data-open-search>Search</button><a href="login.html" class="hide-m">Account</a><button data-open-cart>Cart <span class="cart-count">0</span></button><button class="menu-btn" aria-label="Menu">☰</button></div></header>
+
+<main>
+<section class="page-hero"><div class="container">
+  <p class="crumb reveal in"><a href="index.html">Home</a> &nbsp;/&nbsp; Collections</p>
+  <h1 class="reveal in">The <em>Collections</em></h1>
+  <p class="lead reveal in d1">Twelve references across six universes — black ceramic, champagne gold, grade-5 titanium and movements laid bare. Choose a collection, or search the maison.</p>
+</div></section>
+
+<section class="section-sm" style="padding-top:10px"><div class="container">
+  <div class="grid-3" id="showGrid"></div>
+</div></section>
+
+<section class="section" style="padding-top:30px"><div class="container">
+  <div class="sec-head reveal"><span class="eyebrow">All References</span><h2>Find your <em>VÉRAX</em></h2></div>
+
+  <div class="toolbar reveal">
+    <div class="chips" id="chipRow" role="tablist" aria-label="Filter by collection"></div>
+    <div style="display:flex;gap:12px;flex-wrap:wrap">
+      <input class="input" id="q" type="search" placeholder="Search name or reference…" aria-label="Search watches">
+      <select class="input" id="priceSel" aria-label="Filter by price">
+        <option value="all">All prices</option>
+        <option value="0-15000">Under $15,000</option>
+        <option value="15000-25000">$15,000 – $25,000</option>
+        <option value="25000-999999">Above $25,000</option>
+      </select>
+      <select class="input" id="sortSel" aria-label="Sort watches">
+        <option value="featured">Sort: Featured</option>
+        <option value="asc">Price: Low to High</option>
+        <option value="desc">Price: High to Low</option>
+        <option value="rating">Top Rated</option>
+      </select>
+    </div>
+  </div>
+  <p class="mono muted count-line" id="countLine" aria-live="polite"></p>
+  <div class="grid-4" id="grid"></div>
+  <div class="empty" id="empty" style="display:none">
+    <h3>No reference matches</h3>
+    <p>Try another collection, price range or search term — or design exactly what you imagined.</p>
+    <p style="margin-top:28px;display:flex;gap:14px;justify-content:center;flex-wrap:wrap">
+      <button class="btn small" id="resetBtn" type="button">Reset Filters</button>
+      <a class="btn small ghost" href="studio.html">Open Custom Studio</a>
+    </p>
+  </div>
+</div></section>
+
+<section class="section alt"><div class="container center reveal">
+  <span class="eyebrow">Nothing quite yours?</span>
+  <h2 style="font-size:clamp(38px,5vw,60px);margin:20px 0 14px">Build it in the <em style="color:var(--gold-bright)">Custom Studio</em></h2>
+  <p class="lead" style="margin:0 auto 34px">Case, dial, strap, bezel, hands and a hand-engraved message — composed by you, assembled in Geneva.</p>
+  <a class="btn" href="studio.html">Design Your Watch</a>
+</div></section>
+</main>
+
+<footer class="footer"><div class="container"><div class="footer-grid"><div><a class="logo" href="index.html">VÉRA<span>X</span><small>ENGINEERED BEYOND TIME</small></a><p>Futuristic Swiss watchmaking. Mechanical art, engineered beyond time in our Geneva atelier.</p></div><div><h4>Collections</h4><a href="collections.html">All Watches</a><a href="collections.html?c=obsidian">Obsidian</a><a href="collections.html?c=skeleton">Skeleton</a><a href="collections.html?c=limited">Limited Edition</a><a href="studio.html">Custom Studio</a></div><div><h4>Maison</h4><a href="our-story.html">Our Story</a><a href="craftsmanship.html">Craftsmanship</a><a href="engineering-lab.html">Engineering Lab</a><a href="journal.html">Journal</a></div><div><h4>Client Care</h4><a href="contact.html">Contact & Support</a><a href="order-tracking.html">Order Tracking</a><a href="account.html">My Account</a><a href="cart.html">Shopping Cart</a></div><div><h4>The VÉRAX Circle</h4><p>Private previews, limited editions and atelier stories. One dispatch a month.</p><form class="newsletter"><input class="input" type="email" placeholder="Your email address" aria-label="Email"><button class="btn small" type="submit">Join</button></form></div></div><div class="footer-bottom"><span>© 2026 VÉRAX Genève</span><span>Engineered Beyond Time</span><a href="admin.html">Admin</a></div></div></footer>
+
+<script src="watch3d.js"></script>
+<script src="app.js"></script>
+<script>
+(function(){
+"use strict";
+var $=function(s){return document.querySelector(s)};
+var D=window.VERAX_DATA;
+var params=new URLSearchParams(location.search);
+var state={c:params.get("c")||"all",q:"",price:"all",sort:"featured"};
+if(state.c!=="all"&&!D.collections.some(function(c){return c.id===state.c}))state.c="all";
+
+/* showcase cards */
+$("#showGrid").innerHTML=D.collections.map(function(c,i){
+  var p=D.products.filter(function(x){return x.collection===c.id})[0];
+  var n=D.products.filter(function(x){return x.collection===c.id}).length;
+  return '<a class="card coll-card reveal d'+((i%3)+1)+'" data-show="'+c.id+'" href="collections.html?c='+c.id+'">'+
+    '<span class="eyebrow">'+String(i+1).padStart(2,"0")+' · '+n+' References</span>'+
+    '<h3>'+c.name.replace("The ","")+'</h3><p>'+c.tag+'</p>'+
+    (p?'<div data-watch data-product="'+p.id+'"></div>':"")+
+    '<p style="padding:16px 0 24px"><span class="link-arrow">View collection</span></p></a>';
+}).join("");
+
+window.veraxBind($("#showGrid"));
+
+/* chips */
+var chips=[{id:"all",name:"All"}].concat(D.collections.map(function(c){return{id:c.id,name:c.name.replace("The ","").replace(" Collection","")}}));
+$("#chipRow").innerHTML=chips.map(function(c){
+  return '<button class="chip" type="button" data-chip="'+c.id+'">'+c.name+'</button>';
+}).join("");
+document.querySelectorAll("[data-chip]").forEach(function(b){
+  b.addEventListener("click",function(){state.c=b.dataset.chip;render()});
+});
+document.querySelectorAll("[data-show]").forEach(function(a){
+  a.addEventListener("click",function(e){
+    e.preventDefault();state.c=a.dataset.show;render();
+    document.getElementById("grid").scrollIntoView({behavior:"smooth",block:"start"});
+  });
+});
+
+$("#q").addEventListener("input",function(e){state.q=e.target.value.trim().toLowerCase();render()});
+$("#priceSel").addEventListener("change",function(e){state.price=e.target.value;render()});
+$("#sortSel").addEventListener("change",function(e){state.sort=e.target.value;render()});
+$("#resetBtn").addEventListener("click",function(){
+  state={c:"all",q:"",price:"all",sort:"featured"};
+  $("#q").value="";$("#priceSel").value="all";$("#sortSel").value="featured";render();
+});
+
+function render(){
+  document.querySelectorAll("[data-chip]").forEach(function(b){b.classList.toggle("on",b.dataset.chip===state.c)});
+  document.querySelectorAll("[data-show]").forEach(function(a){a.classList.toggle("on",a.dataset.show===state.c)});
+  var list=D.products.filter(function(p){
+    if(state.c!=="all"&&p.collection!==state.c)return false;
+    if(state.q){
+      var hay=(p.name+" "+p.ref+" "+window.veraxCollectionName(p.collection)).toLowerCase();
+      if(hay.indexOf(state.q)===-1)return false;
+    }
+    if(state.price!=="all"){
+      var r=state.price.split("-"),lo=+r[0],hi=+r[1];
+      if(p.price<lo||p.price>hi)return false;
+    }
+    return true;
+  });
+  if(state.sort==="asc")list.sort(function(a,b){return a.price-b.price});
+  else if(state.sort==="desc")list.sort(function(a,b){return b.price-a.price});
+  else if(state.sort==="rating")list.sort(function(a,b){return b.rating-a.rating||b.reviews-a.reviews});
+  $("#grid").innerHTML=list.map(window.veraxCard).join("");
+  $("#empty").style.display=list.length?"none":"block";
+  var label=state.c==="all"?"ALL COLLECTIONS":window.veraxCollectionName(state.c).toUpperCase();
+  $("#countLine").textContent="SHOWING "+list.length+" OF "+D.products.length+" REFERENCES · "+label;
+  window.veraxBind($("#grid"));
+}
+render();
+window.veraxReveal(document);
+})();
+</script>
+</body></html>

@@ -1,0 +1,240 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Orders — VÉRAX Admin Console</title>
+<meta name="description" content="Manage VÉRAX orders: fulfilment status, payments and insured shipping.">
+<link rel="stylesheet" href="style.css">
+<style>
+.panel h3{font-size:30px;margin:10px 0 6px}
+.status-select{width:auto;padding:9px 34px 9px 13px;font-size:13px}
+.modal-box h2{font-size:40px;margin:12px 0 8px}
+.detail-grid{display:grid;grid-template-columns:1fr 1fr;gap:34px}
+@media(max-width:700px){.detail-grid{grid-template-columns:1fr}}
+.timeline.mini .tl-item{padding-bottom:26px}
+.timeline.mini .tl-item h3{font-size:20px;margin:2px 0}
+.count-note{color:var(--faint);font-size:13px}
+</style>
+</head>
+<body>
+<div class="admin-shell"><aside class="admin-side"><a class="logo" href="admin.html">VÉRA<span>X</span><small>ADMIN CONSOLE</small></a><nav class="side-nav"><a class="side-link" href="admin.html">◆ Overview</a><a class="side-link" href="admin-products.html">◈ Products</a><a class="side-link" href="admin-orders.html">▣ Orders</a><a class="side-link" href="admin-customers.html">◎ Customers</a><a class="side-link" href="admin-content.html">✎ Content</a><a class="side-link" href="index.html">↗ View Website</a></nav><div class="side-foot"><div style="display:flex;gap:12px;align-items:center"><span class="avatar">ZS</span><span><b style="color:var(--ivory)">Admin</b><br>Atelier Manager</span></div></div></aside><main class="admin-main">
+
+<div class="admin-top"><div><span class="eyebrow">VÉRAX Console</span><h1>Orders</h1><p class="muted" style="font-size:14px;margin-top:6px">Fulfilment, payments and insured delivery for every commission.</p></div><input class="input" id="topSearch" placeholder="Search orders…"></div>
+
+<section class="stats" id="orderStats" style="margin-bottom:26px"></section>
+
+<div class="toolbar" style="margin-bottom:26px">
+ <div class="chips" id="statusChips" role="group" aria-label="Filter by status"></div>
+ <input class="input" id="search" placeholder="Search order, customer or reference…" style="width:300px">
+</div>
+
+<section class="panel" style="padding-bottom:18px">
+ <div style="display:flex;justify-content:space-between;align-items:baseline;flex-wrap:wrap;gap:10px">
+  <h3 style="margin-top:0">All Orders</h3><span class="count-note" id="countNote"></span>
+ </div>
+ <div class="table-wrap"><table class="table">
+  <thead><tr><th>Order</th><th>Customer</th><th>Items</th><th>Total</th><th>Payment</th><th>Status</th><th>Date</th><th style="text-align:right">Action</th></tr></thead>
+  <tbody id="rows"></tbody>
+ </table></div>
+ <div class="empty" id="empty" style="display:none"><h3>No orders found</h3><p>Try a different status filter or search term.</p><br><button class="btn small ghost" type="button" id="resetFilters">Reset Filters</button></div>
+</section>
+<p class="muted" style="font-size:13px;margin-top:18px">Demo console: status changes live in memory for this session. Connect your backend API to persist them and notify customers automatically.</p>
+
+</main></div>
+
+<!-- Order detail modal -->
+<div class="modal" id="orderModal" role="dialog" aria-modal="true">
+ <div class="modal-box" style="max-width:860px">
+  <button class="x-btn" data-close aria-label="Close">✕</button>
+  <span class="eyebrow">Order Detail</span>
+  <h2 id="mTitle">Order</h2>
+  <p class="muted" id="mMeta" style="margin-bottom:30px"></p>
+  <div class="detail-grid">
+   <div>
+    <h3 style="font-size:24px;margin-bottom:14px">Items</h3>
+    <div id="mItems"></div>
+    <div class="summary-row"><span>Subtotal</span><span id="mSubtotal"></span></div>
+    <div class="summary-row"><span>Insured delivery</span><span class="gold">Complimentary</span></div>
+    <div class="summary-row total"><span>Total</span><span id="mTotal"></span></div>
+    <h3 style="font-size:24px;margin:30px 0 14px">Customer</h3>
+    <div id="mCustomer" class="muted" style="font-size:14.5px"></div>
+   </div>
+   <div>
+    <h3 style="font-size:24px;margin-bottom:18px">Fulfilment Timeline</h3>
+    <div class="timeline mini" id="mTimeline"></div>
+    <h3 style="font-size:24px;margin:8px 0 16px">Shipping Controls</h3>
+    <div class="field"><label for="shipCarrier">Carrier</label>
+     <select class="input" id="shipCarrier">
+      <option>Malca-Amit · Insured Valuables</option><option>DHL Express · Signature Required</option>
+      <option>FedEx International Priority</option><option>Atelier Courier · Hand Delivery</option>
+     </select></div>
+    <div class="field"><label for="shipTracking">Tracking Number</label>
+     <input class="input" id="shipTracking" placeholder="e.g. VX-TRK-884120"></div>
+    <div style="display:flex;gap:10px;flex-wrap:wrap">
+     <button class="btn small" type="button" id="saveShipping">Save Shipping</button>
+     <button class="btn small ghost" type="button" id="advanceStatus">Advance Status →</button>
+    </div>
+    <p class="muted" style="font-size:12.5px;margin-top:14px">Saving shipping notifies the customer with tracking details (simulated in this demo).</p>
+   </div>
+  </div>
+ </div>
+</div>
+
+<script src="app.js"></script>
+<script>
+(function(){
+"use strict";
+var D=window.VERAX_DATA, money=window.veraxMoney;
+var orders=D.orders.map(function(o){return Object.assign({},o)});
+var STATUSES=["Processing","Shipped","Delivered","Cancelled"];
+var filter="All", currentId=null;
+var $=function(id){return document.getElementById(id)};
+
+/* sample delivery addresses (frontend demo data) */
+var ADDRESSES={
+ "a.moreau@example.com":"14 Rue du Faubourg Saint-Honoré, 75008 Paris, France",
+ "sofia.l@example.com":"Strandvägen 7, 114 56 Stockholm, Sweden",
+ "kenji.w@example.com":"2-14-1 Ginza, Chuo City, Tokyo 104-0061, Japan",
+ "amara.o@example.com":"12 Adeola Odeku Street, Victoria Island, Lagos, Nigeria",
+ "lucas.m@example.com":"Maximilianstraße 18, 80539 Munich, Germany",
+ "isa.f@example.com":"8 Place Vendôme, 75001 Paris, France"
+};
+
+function payPill(p){return '<span class="pill '+(p==="Paid"?"green":p==="Pending"?"":"red")+'">'+p+'</span>'}
+
+function renderStats(){
+ var revenue=orders.filter(function(o){return o.status!=="Cancelled"}).reduce(function(s,o){return s+o.total},0);
+ var processing=orders.filter(function(o){return o.status==="Processing"}).length;
+ var shipped=orders.filter(function(o){return o.status==="Shipped"}).length;
+ var pendingPay=orders.filter(function(o){return o.payment==="Pending"}).length;
+ var stats=[
+  {num:orders.length,lbl:"Total Orders",sub:"Most recent commissions"},
+  {num:money(revenue),lbl:"Order Revenue",sub:"Excluding cancelled orders"},
+  {num:processing,lbl:"Processing",sub:shipped+" currently in transit"},
+  {num:pendingPay,lbl:"Pending Payment",sub:pendingPay?"Awaiting settlement":"All payments settled"}
+ ];
+ $("orderStats").innerHTML=stats.map(function(k){
+  return '<div class="stat"><div class="num">'+k.num+'</div><div class="lbl">'+k.lbl+'</div><div class="sub">'+k.sub+'</div></div>';
+ }).join("");
+}
+
+function renderChips(){
+ var all=["All"].concat(STATUSES);
+ $("statusChips").innerHTML=all.map(function(s){
+  var n=s==="All"?orders.length:orders.filter(function(o){return o.status===s}).length;
+  return '<button type="button" class="chip'+(filter===s?" on":"")+'" data-chip="'+s+'">'+s+' · '+n+'</button>';
+ }).join("");
+}
+
+function render(){
+ var q=($("search").value||$("topSearch").value||"").toLowerCase();
+ var rows=orders.filter(function(o){
+  return (filter==="All"||o.status===filter)
+   &&(!q||(o.id+" "+o.customer+" "+o.email+" "+o.items).toLowerCase().indexOf(q)>-1);
+ });
+ $("rows").innerHTML=rows.map(function(o){
+  return '<tr><td><b style="color:var(--ivory)">'+o.id+'</b></td>'+
+  '<td>'+o.customer+'<br><span style="color:var(--faint);font-size:12.5px">'+o.email+'</span></td>'+
+  '<td>'+o.items+'</td><td><b class="gold">'+money(o.total)+'</b></td>'+
+  '<td>'+payPill(o.payment)+'</td>'+
+  '<td><select class="input status-select" data-status="'+o.id+'" aria-label="Status for order '+o.id+'">'+
+   STATUSES.map(function(s){return '<option'+(s===o.status?" selected":"")+'>'+s+'</option>'}).join("")+'</select></td>'+
+  '<td style="white-space:nowrap">'+o.date+'</td>'+
+  '<td style="text-align:right"><button class="icon-btn" data-view="'+o.id+'">View</button></td></tr>';
+ }).join("");
+ $("empty").style.display=rows.length?"none":"block";
+ $("countNote").textContent="Showing "+rows.length+" of "+orders.length+" orders";
+ renderStats();renderChips();
+}
+render();
+
+$("statusChips").addEventListener("click",function(e){
+ var c=e.target.closest("[data-chip]");if(!c)return;
+ filter=c.dataset.chip;render();
+});
+$("search").addEventListener("input",function(){$("topSearch").value=this.value;render()});
+$("topSearch").addEventListener("input",function(){$("search").value=this.value;render()});
+$("resetFilters").addEventListener("click",function(){
+ filter="All";$("search").value="";$("topSearch").value="";render();
+});
+
+/* status changes in-memory */
+$("rows").addEventListener("change",function(e){
+ var sel=e.target.closest("[data-status]");if(!sel)return;
+ var o=orders.filter(function(x){return x.id===sel.dataset.status})[0];
+ o.status=sel.value;render();
+ window.veraxToast("Order <b>"+o.id+"</b> is now <b>"+o.status+"</b>.");
+});
+
+/* ---- detail modal ---- */
+function timelineHTML(o){
+ var steps=[
+  {t:"Order Confirmed",p:"Payment "+o.payment.toLowerCase()+" · commission registered at the atelier."},
+  {t:"Atelier Preparation",p:"Final inspection, engraving check and presentation case."},
+  {t:"Shipped · Insured",p:"Sealed, insured and tracked door to door."},
+  {t:"Delivered",p:"Signature on delivery. Welcome to the VÉRAX Circle."}
+ ];
+ var stage=o.status==="Processing"?1:o.status==="Shipped"?2:o.status==="Delivered"?3:-1;
+ if(o.status==="Cancelled"){
+  return '<div class="tl-item"><span class="when">Cancelled</span><h3>Order Cancelled</h3><p>This commission was cancelled and refunded to the original payment method.</p></div>';
+ }
+ return steps.map(function(s,i){
+  var cls=i<stage?"done":i===stage?"now":"";
+  var when=i<stage?"Complete":i===stage?"In progress":"Upcoming";
+  return '<div class="tl-item '+cls+'"><span class="when">'+when+'</span><h3>'+s.t+'</h3><p>'+s.p+'</p></div>';
+ }).join("");
+}
+function openOrder(id){
+ var o=orders.filter(function(x){return x.id===id})[0];if(!o)return;
+ currentId=id;
+ $("mTitle").textContent="Order "+o.id;
+ $("mMeta").innerHTML="Placed "+o.date+" · "+payPill(o.payment)+' <span class="pill ice-p">'+o.status+'</span>';
+ /* match the ordered reference to a product for its miniature */
+ var name=o.items.replace(/\s*×\d+\s*$/,"");
+ var p=D.products.filter(function(x){return x.name===name})[0];
+ $("mItems").innerHTML='<div class="cart-line" style="padding-top:0">'+
+  (p?'<div class="thumb">'+window.veraxWatchSVG(p)+'</div>':"")+
+  '<div style="flex:1"><h4>'+o.items+'</h4><div class="meta">'+(p?"REF "+p.ref+" · "+window.veraxCollectionName(p.collection):"VÉRAX reference")+'</div>'+
+  '<div style="margin-top:8px"><b class="gold">'+money(o.total)+'</b></div></div></div>';
+ $("mSubtotal").textContent=money(o.total);
+ $("mTotal").textContent=money(o.total);
+ $("mCustomer").innerHTML='<b style="color:var(--ivory)">'+o.customer+'</b><br>'+o.email+
+  '<br><br><span class="mono" style="color:var(--gold)">DELIVERY ADDRESS</span><br>'+
+  (ADDRESSES[o.email]||"Address on file at the atelier.");
+ $("mTimeline").innerHTML=timelineHTML(o);
+ $("shipTracking").value=o.tracking||("VX-TRK-"+o.id.replace(/\D/g,""));
+ if(o.carrier)$("shipCarrier").value=o.carrier;
+ var next={Processing:"Mark as Shipped →",Shipped:"Mark as Delivered →",Delivered:"Delivered ✓",Cancelled:"Cancelled"}[o.status];
+ $("advanceStatus").textContent=next;
+ $("advanceStatus").disabled=(o.status==="Delivered"||o.status==="Cancelled");
+ $("orderModal").classList.add("open");
+}
+$("rows").addEventListener("click",function(e){
+ var v=e.target.closest("[data-view]");if(v)openOrder(v.dataset.view);
+});
+function closeModal(){$("orderModal").classList.remove("open")}
+$("orderModal").addEventListener("click",function(e){
+ if(e.target===$("orderModal")||e.target.closest("[data-close]"))closeModal();
+});
+document.addEventListener("keydown",function(e){if(e.key==="Escape")closeModal()});
+
+$("saveShipping").addEventListener("click",function(){
+ var o=orders.filter(function(x){return x.id===currentId})[0];if(!o)return;
+ o.carrier=$("shipCarrier").value;o.tracking=$("shipTracking").value.trim();
+ if(o.status==="Processing"&&o.tracking){o.status="Shipped";render()}
+ window.veraxToast("Shipping saved for <b>"+o.id+"</b> — tracking <b>"+(o.tracking||"to follow")+"</b> sent to "+o.customer+".");
+ openOrder(o.id);
+});
+$("advanceStatus").addEventListener("click",function(){
+ var o=orders.filter(function(x){return x.id===currentId})[0];if(!o)return;
+ if(o.status==="Processing")o.status="Shipped";
+ else if(o.status==="Shipped")o.status="Delivered";
+ else return;
+ render();openOrder(o.id);
+ window.veraxToast("Order <b>"+o.id+"</b> is now <b>"+o.status+"</b>.");
+});
+})();
+</script>
+</body>
+</html>

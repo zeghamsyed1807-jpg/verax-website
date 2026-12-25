@@ -1,0 +1,254 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Products — VÉRAX Admin Console</title>
+<meta name="description" content="Manage VÉRAX references: pricing, stock, collections and product media.">
+<link rel="stylesheet" href="style.css">
+<style>
+.panel h3{font-size:30px;margin:10px 0 6px}
+.toolbar .input{width:auto}
+.thumb-mini{width:48px;flex:none}
+.price-edit{width:118px;padding:9px 12px;font-size:14px}
+.upload{border:1px dashed var(--gold-dim);padding:22px;text-align:center;color:var(--muted);font-size:13.5px;background:#0D0F14;transition:.35s}
+.upload:hover{border-color:var(--gold)}
+.upload input{margin-top:12px;color:var(--titanium);font-size:13px;max-width:100%}
+.upload b{color:var(--gold-bright);display:block;letter-spacing:.24em;text-transform:uppercase;font-size:10.5px;margin-bottom:6px}
+.modal-box h2{font-size:40px;margin:12px 0 8px}
+.count-note{color:var(--faint);font-size:13px}
+</style>
+</head>
+<body>
+<div class="admin-shell"><aside class="admin-side"><a class="logo" href="admin.html">VÉRA<span>X</span><small>ADMIN CONSOLE</small></a><nav class="side-nav"><a class="side-link" href="admin.html">◆ Overview</a><a class="side-link" href="admin-products.html">◈ Products</a><a class="side-link" href="admin-orders.html">▣ Orders</a><a class="side-link" href="admin-customers.html">◎ Customers</a><a class="side-link" href="admin-content.html">✎ Content</a><a class="side-link" href="index.html">↗ View Website</a></nav><div class="side-foot"><div style="display:flex;gap:12px;align-items:center"><span class="avatar">ZS</span><span><b style="color:var(--ivory)">Admin</b><br>Atelier Manager</span></div></div></aside><main class="admin-main">
+
+<div class="admin-top"><div><span class="eyebrow">VÉRAX Console</span><h1>Products</h1><p class="muted" style="font-size:14px;margin-top:6px">Every reference in the boutique — price, stock and presentation.</p></div><input class="input" id="topSearch" placeholder="Search products…"></div>
+
+<section class="stats" id="prodStats" style="margin-bottom:26px"></section>
+
+<div class="toolbar" style="margin-bottom:26px">
+ <div style="display:flex;gap:12px;flex-wrap:wrap;align-items:center">
+  <input class="input" id="search" placeholder="Search name or reference…" style="width:260px">
+  <select class="input" id="collectionFilter" aria-label="Filter by collection"></select>
+  <select class="input" id="statusFilter" aria-label="Filter by status">
+   <option value="">All statuses</option><option value="Active">Active</option>
+   <option value="Low Stock">Low Stock</option><option value="Out of Stock">Out of Stock</option>
+  </select>
+ </div>
+ <button class="btn small" id="addBtn" type="button">＋ Add Product</button>
+</div>
+
+<section class="panel" style="padding-bottom:18px">
+ <div style="display:flex;justify-content:space-between;align-items:baseline;flex-wrap:wrap;gap:10px">
+  <h3 style="margin-top:0">All References</h3><span class="count-note" id="countNote"></span>
+ </div>
+ <div class="table-wrap"><table class="table">
+  <thead><tr><th>Product</th><th>Collection</th><th>Price (USD)</th><th>Stock</th><th>Status</th><th style="text-align:right">Actions</th></tr></thead>
+  <tbody id="rows"></tbody>
+ </table></div>
+ <div class="empty" id="empty" style="display:none"><h3>No references found</h3><p>Adjust the search or filters — or create a new reference.</p><br><button class="btn small" type="button" id="emptyAdd">＋ Add Product</button></div>
+</section>
+<p class="muted" style="font-size:13px;margin-top:18px">Demo console: changes live in memory for this session. Connect your backend API to persist them — see the integration notes in <span class="mono">app.js</span>.</p>
+
+</main></div>
+
+<!-- Add / Edit product modal -->
+<div class="modal" id="productModal" role="dialog" aria-modal="true" aria-labelledby="modalTitle">
+ <div class="modal-box">
+  <button class="x-btn" data-close aria-label="Close">✕</button>
+  <span class="eyebrow">Reference Editor</span>
+  <h2 id="modalTitle">Add Product</h2>
+  <p class="muted" style="margin-bottom:30px">Complete the reference details. Media and 3D uploads are placeholders until storage is connected.</p>
+  <form id="productForm" novalidate>
+   <div class="form-grid">
+    <div class="field"><label for="fName">Product Name *</label><input class="input" id="fName" required placeholder="e.g. Obsidian One"><p class="error-msg">Please enter a product name.</p></div>
+    <div class="field"><label for="fRef">Reference Code *</label><input class="input" id="fRef" required placeholder="e.g. VX-OB01"><p class="error-msg">Please enter a reference code.</p></div>
+    <div class="field"><label for="fCollection">Collection *</label><select class="input" id="fCollection" required></select><p class="error-msg">Please choose a collection.</p></div>
+    <div class="field"><label for="fBadge">Badge</label><input class="input" id="fBadge" placeholder="e.g. New Arrival (optional)"></div>
+    <div class="field"><label for="fPrice">Price (USD) *</label><input class="input" id="fPrice" type="number" min="1" step="1" required placeholder="18400"><p class="error-msg">Please enter a valid price.</p></div>
+    <div class="field"><label for="fStock">Stock *</label><input class="input" id="fStock" type="number" min="0" step="1" required placeholder="12"><p class="error-msg">Please enter a stock quantity.</p></div>
+   </div>
+   <div class="field"><label for="fDesc">Description *</label><textarea class="input" id="fDesc" rows="3" required placeholder="A short, evocative description for the product page…"></textarea><p class="error-msg">Please add a description.</p></div>
+   <div class="form-grid">
+    <div class="field"><label>Product Images</label>
+     <div class="upload"><b>Image Upload</b><span id="imgName">Drop photography here, or browse. Placeholder — no file leaves your browser.</span><br><input type="file" id="fImage" accept="image/*" multiple></div></div>
+    <div class="field"><label>3D Model</label>
+     <div class="upload"><b>3D Model Upload</b><span id="modelName">Upload a .glb / .gltf model for the 360° viewer. Placeholder only.</span><br><input type="file" id="fModel" accept=".glb,.gltf,model/gltf-binary"></div></div>
+   </div>
+   <div style="display:flex;gap:12px;flex-wrap:wrap;margin-top:8px">
+    <button class="btn small" type="submit" id="saveBtn">Save Product</button>
+    <button class="btn small ghost" type="button" data-close>Cancel</button>
+   </div>
+  </form>
+ </div>
+</div>
+
+<!-- Delete confirmation modal -->
+<div class="modal" id="deleteModal" role="dialog" aria-modal="true">
+ <div class="modal-box" style="max-width:520px">
+  <button class="x-btn" data-close aria-label="Close">✕</button>
+  <span class="eyebrow">Confirm Deletion</span>
+  <h2 style="font-size:36px">Remove this reference?</h2>
+  <p class="muted" id="deleteText" style="margin:14px 0 30px"></p>
+  <div style="display:flex;gap:12px;flex-wrap:wrap">
+   <button class="btn small" type="button" id="confirmDelete" style="background:linear-gradient(115deg,#B23A30,#E88A80);border-color:#E0564B">Delete Product</button>
+   <button class="btn small ghost" type="button" data-close>Keep Product</button>
+  </div>
+ </div>
+</div>
+
+<script src="app.js"></script>
+<script>
+(function(){
+"use strict";
+var D=window.VERAX_DATA, money=window.veraxMoney;
+var products=D.products.map(function(p){return Object.assign({},p)});
+var editingId=null, deletingId=null;
+var $=function(id){return document.getElementById(id)};
+
+function statusOf(p){return p.stock<=0?"Out of Stock":p.stock<=5?"Low Stock":"Active"}
+function statusPill(p){
+ var s=statusOf(p),cls=s==="Active"?"green":s==="Low Stock"?"":"red";
+ return '<span class="pill '+cls+'">'+s+'</span>';
+}
+function stockPill(p){
+ var cls=p.stock<=0?"red":p.stock<=9?"":"green";
+ return '<span class="pill '+cls+'">'+p.stock+' in stock</span>';
+}
+
+/* collection selects */
+var collOptions=D.collections.map(function(c){return '<option value="'+c.id+'">'+c.name+'</option>'}).join("");
+$("collectionFilter").innerHTML='<option value="">All collections</option>'+collOptions;
+$("fCollection").innerHTML=collOptions;
+
+function renderStats(){
+ var units=products.reduce(function(s,p){return s+p.stock},0);
+ var value=products.reduce(function(s,p){return s+p.price*p.stock},0);
+ var low=products.filter(function(p){return p.stock<=5}).length;
+ var stats=[
+  {num:products.length,lbl:"References",sub:"Across "+D.collections.length+" collections"},
+  {num:units,lbl:"Pieces in Stock",sub:"Ready for dispatch"},
+  {num:money(value),lbl:"Inventory Value",sub:"At current retail prices"},
+  {num:low,lbl:"Low / Out of Stock",sub:low?"Needs atelier attention":"All references healthy"}
+ ];
+ $("prodStats").innerHTML=stats.map(function(k){
+  return '<div class="stat"><div class="num">'+k.num+'</div><div class="lbl">'+k.lbl+'</div><div class="sub">'+k.sub+'</div></div>';
+ }).join("");
+}
+
+function render(){
+ var q=($("search").value||$("topSearch").value||"").toLowerCase();
+ var coll=$("collectionFilter").value, st=$("statusFilter").value;
+ var rows=products.filter(function(p){
+  return (!q||(p.name+" "+p.ref+" "+window.veraxCollectionName(p.collection)).toLowerCase().indexOf(q)>-1)
+   &&(!coll||p.collection===coll)&&(!st||statusOf(p)===st);
+ });
+ $("rows").innerHTML=rows.map(function(p){
+  return '<tr><td><div style="display:flex;gap:16px;align-items:center"><div class="thumb-mini">'+window.veraxWatchSVG(p)+'</div>'+
+  '<div><b style="color:var(--ivory);font-family:var(--serif);font-size:20px;font-weight:500">'+p.name+'</b>'+
+  (p.badge?' <span class="pill" style="margin-left:6px">'+p.badge+'</span>':'')+
+  '<br><span class="mono" style="color:var(--faint)">REF '+p.ref+'</span></div></div></td>'+
+  '<td>'+window.veraxCollectionName(p.collection)+'</td>'+
+  '<td><input class="input price-edit" type="number" min="1" step="1" value="'+p.price+'" data-price="'+p.id+'" aria-label="Price for '+p.name+'" title="Edit price inline, then press Enter or click away"></td>'+
+  '<td>'+stockPill(p)+'</td><td>'+statusPill(p)+'</td>'+
+  '<td style="text-align:right;white-space:nowrap"><button class="icon-btn" data-edit="'+p.id+'">Edit</button> '+
+  '<button class="icon-btn danger" data-delete="'+p.id+'">Delete</button></td></tr>';
+ }).join("");
+ $("empty").style.display=rows.length?"none":"block";
+ $("countNote").textContent="Showing "+rows.length+" of "+products.length+" references · prices are editable inline";
+ renderStats();
+}
+render();
+
+/* search + filters (top search mirrors toolbar search) */
+$("search").addEventListener("input",function(){$("topSearch").value=this.value;render()});
+$("topSearch").addEventListener("input",function(){$("search").value=this.value;render()});
+$("collectionFilter").addEventListener("change",render);
+$("statusFilter").addEventListener("change",render);
+
+/* inline price editing */
+$("rows").addEventListener("change",function(e){
+ var inp=e.target.closest("[data-price]");if(!inp)return;
+ var p=products.filter(function(x){return x.id===inp.dataset.price})[0];
+ var v=Number(inp.value);
+ if(!v||v<1){inp.value=p.price;window.veraxToast("Price must be a positive amount.");return}
+ p.price=v;renderStats();
+ window.veraxToast("<b>"+p.name+"</b> repriced to <b>"+money(v)+"</b>.");
+});
+
+/* modal helpers */
+function openModal(id){$(id).classList.add("open")}
+function closeModals(){document.querySelectorAll(".modal").forEach(function(m){m.classList.remove("open")})}
+document.querySelectorAll(".modal").forEach(function(m){
+ m.addEventListener("click",function(e){if(e.target===m||e.target.closest("[data-close]"))closeModals()});
+});
+document.addEventListener("keydown",function(e){if(e.key==="Escape")closeModals()});
+
+function openAdd(){
+ editingId=null;$("productForm").reset();
+ $("modalTitle").textContent="Add Product";$("saveBtn").textContent="Save Product";
+ $("imgName").textContent="Drop photography here, or browse. Placeholder — no file leaves your browser.";
+ $("modelName").textContent="Upload a .glb / .gltf model for the 360° viewer. Placeholder only.";
+ openModal("productModal");setTimeout(function(){$("fName").focus()},80);
+}
+function openEdit(id){
+ var p=products.filter(function(x){return x.id===id})[0];if(!p)return;
+ editingId=id;
+ $("fName").value=p.name;$("fRef").value=p.ref;$("fCollection").value=p.collection;
+ $("fBadge").value=p.badge||"";$("fPrice").value=p.price;$("fStock").value=p.stock;$("fDesc").value=p.desc||"";
+ $("modalTitle").textContent="Edit — "+p.name;$("saveBtn").textContent="Save Changes";
+ openModal("productModal");
+}
+$("addBtn").addEventListener("click",openAdd);
+$("emptyAdd").addEventListener("click",openAdd);
+$("rows").addEventListener("click",function(e){
+ var ed=e.target.closest("[data-edit]"),del=e.target.closest("[data-delete]");
+ if(ed)openEdit(ed.dataset.edit);
+ if(del){
+  var p=products.filter(function(x){return x.id===del.dataset.delete})[0];
+  deletingId=p.id;
+  $("deleteText").innerHTML="<b style='color:var(--ivory)'>"+p.name+"</b> (REF "+p.ref+") will be removed from the boutique catalogue. This demo keeps the change in memory only.";
+  openModal("deleteModal");
+ }
+});
+$("confirmDelete").addEventListener("click",function(){
+ var p=products.filter(function(x){return x.id===deletingId})[0];
+ products=products.filter(function(x){return x.id!==deletingId});
+ closeModals();render();
+ window.veraxToast("<b>"+(p?p.name:"Product")+"</b> deleted from the catalogue.");
+});
+
+/* upload placeholders report chosen file names */
+$("fImage").addEventListener("change",function(){
+ $("imgName").textContent=this.files.length?this.files.length+" image(s) selected: "+Array.prototype.map.call(this.files,function(f){return f.name}).join(", "):"No images selected.";
+});
+$("fModel").addEventListener("change",function(){
+ $("modelName").textContent=this.files.length?"3D model selected: "+this.files[0].name:"No 3D model selected.";
+});
+
+/* save add / edit */
+$("productForm").addEventListener("submit",function(e){
+ e.preventDefault();
+ if(!window.veraxValidate(this)){window.veraxToast("Please complete the highlighted fields.");return}
+ var data={
+  name:$("fName").value.trim(),ref:$("fRef").value.trim().toUpperCase(),
+  collection:$("fCollection").value,badge:$("fBadge").value.trim()||undefined,
+  price:Number($("fPrice").value),stock:Number($("fStock").value),desc:$("fDesc").value.trim()
+ };
+ if(editingId){
+  var p=products.filter(function(x){return x.id===editingId})[0];
+  Object.assign(p,data);
+  window.veraxToast("<b>"+p.name+"</b> updated — "+money(p.price)+", "+p.stock+" in stock.");
+ }else{
+  var base=data.name.toLowerCase().replace(/[^a-z0-9]+/g,"-").replace(/^-|-$/g,"")||"reference";
+  var id=base,n=2;
+  while(products.some(function(x){return x.id===id})){id=base+"-"+n;n++}
+  products.unshift(Object.assign({id:id,dial:"#0B0C10",caseTone:"#2A2D36",strap:"#101116",accent:"#D6B46A",rating:5,reviews:0},data));
+  window.veraxToast("<b>"+data.name+"</b> added to "+window.veraxCollectionName(data.collection)+".");
+ }
+ closeModals();render();
+});
+})();
+</script>
+</body>
+</html>

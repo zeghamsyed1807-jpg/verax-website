@@ -1,0 +1,342 @@
+<!DOCTYPE html>
+<html lang="en"><head>
+<meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Product — VÉRAX Genève</title>
+<meta name="description" content="VÉRAX reference details, variants, specifications and reviews.">
+<link rel="stylesheet" href="style.css">
+<style>
+.viewer{position:relative;border:1px solid var(--line2);background:radial-gradient(560px 440px at 50% 42%,rgba(214,180,106,.13),transparent 68%),linear-gradient(170deg,#12141C,#0A0C10);padding:44px 30px 30px;overflow:hidden;perspective:1200px}
+.viewer-stage{width:min(430px,88vw);margin:0 auto;cursor:grab;touch-action:pan-y;user-select:none;-webkit-user-select:none}
+.viewer-rot{height:min(560px,128vw)}
+.thumb img.watch3d-snap{width:74px;height:108px;object-fit:contain;margin:0 auto 8px;display:block}
+.viewer-stage:active{cursor:grabbing}
+.viewer-rot{transform-style:preserve-3d;transition:transform .18s ease-out}
+.viewer-rot .watch-svg{width:100%;animation:none;pointer-events:none}
+.viewer-hint{text-align:center;margin-top:14px}
+.viewer-ctrl{display:flex;gap:10px;justify-content:center;flex-wrap:wrap;margin-top:20px}
+.thumbs{display:grid;grid-template-columns:repeat(3,1fr);gap:14px;margin-top:16px}
+.thumb{border:1px solid var(--line2);background:#0D0F14;padding:16px 10px 12px;text-align:center;color:var(--muted);font-size:10px;letter-spacing:.26em;text-transform:uppercase;font-weight:600;transition:.4s}
+.thumb .watch-svg{width:74px;margin:0 auto 8px;animation:none}
+.thumb:hover{border-color:var(--gold-dim);color:var(--gold-bright)}
+.thumb.on{border-color:var(--gold);color:var(--gold-bright)}
+.part{position:absolute;left:50%;top:46%;z-index:5;transform:translate(-50%,-50%) scale(.6);opacity:0;transition:transform 1s var(--ease-slow),opacity .7s;pointer-events:none;white-space:nowrap}
+.part i{display:inline-block;font-style:normal;font-size:9px;letter-spacing:.24em;text-transform:uppercase;font-weight:700;color:var(--gold-bright);border:1px solid var(--gold-dim);background:rgba(5,6,8,.8);padding:6px 10px}
+.part.icep i{color:var(--ice);border-color:rgba(140,235,255,.42)}
+.viewer.exploded .part{opacity:1;transform:translate(calc(-50% + var(--x)),calc(-50% + var(--y))) scale(1)}
+.opt-label{font-size:10.5px;letter-spacing:.3em;text-transform:uppercase;color:var(--muted);font-weight:600;margin:28px 0 12px}
+.opt-label b{color:var(--gold-bright);letter-spacing:.08em;text-transform:none;font-size:13px}
+.swatches{display:flex;gap:12px;flex-wrap:wrap}
+.swatch{width:44px;height:44px;border-radius:50%;border:2px solid var(--line2);padding:3px;background:none;transition:.35s}
+.swatch i{display:block;width:100%;height:100%;border-radius:50%}
+.swatch:hover{border-color:var(--gold-dim);transform:translateY(-2px)}
+.swatch.on{border-color:var(--gold);box-shadow:0 0 0 3px rgba(214,180,106,.18)}
+.opt-chips{display:flex;gap:10px;flex-wrap:wrap}
+.bar-row{display:grid;grid-template-columns:44px 1fr 52px;gap:14px;align-items:center;font-size:13px;color:var(--muted);margin:9px 0}
+.bar-track{height:6px;background:#1C1F27;overflow:hidden}
+.bar-fill{height:100%;background:linear-gradient(90deg,#B8934A,var(--gold-bright));transition:width 1.2s var(--ease-slow)}
+.review{padding:30px}
+.buy-row{display:flex;gap:14px;flex-wrap:wrap;align-items:stretch;margin-top:32px}
+.buy-row .btn{flex:1;justify-content:center;min-width:170px}
+@media(max-width:700px){.part i{font-size:7.5px;padding:4px 7px}}
+</style>
+</head><body>
+<header class="nav"><a class="logo" href="index.html">VÉRA<span>X</span><small>ENGINEERED BEYOND TIME</small></a><nav class="nav-links"><a href="collections.html">Collections</a><a href="studio.html">Custom Studio</a><a href="engineering-lab.html">Engineering Lab</a><a href="our-story.html">Our Story</a><a href="journal.html">Journal</a><a href="contact.html">Contact</a></nav><div class="nav-icons"><button data-open-search>Search</button><a href="login.html" class="hide-m">Account</a><button data-open-cart>Cart <span class="cart-count">0</span></button><button class="menu-btn" aria-label="Menu">☰</button></div></header>
+
+<main>
+<section style="padding:170px 0 90px"><div class="container">
+  <p class="crumb" id="crumb"></p>
+  <div class="grid-2" style="align-items:start;margin-top:36px">
+    <div class="reveal in">
+      <div class="viewer" id="viewer">
+        <span class="badge" id="pBadge" style="display:none"></span>
+        <div class="viewer-stage" id="stage" aria-label="Drag to rotate the watch 360 degrees">
+          <div class="viewer-rot" id="rot"></div>
+        </div>
+        <p class="viewer-hint mono muted">DRAG TO ROTATE 360° · REAL 3D</p>
+        <div class="viewer-ctrl">
+          <button class="icon-btn" id="zoomOut" type="button">− Zoom</button>
+          <button class="icon-btn" id="zoomIn" type="button">+ Zoom</button>
+          <button class="icon-btn" id="explodeBtn" type="button" aria-pressed="false">Exploded View</button>
+          <button class="icon-btn" id="resetView" type="button">Reset</button>
+        </div>
+      </div>
+      <div class="thumbs" id="thumbs"></div>
+    </div>
+
+    <div class="reveal in d2">
+      <span class="eyebrow" id="pColl"></span>
+      <h1 id="pName" style="font-size:clamp(46px,6vw,76px);margin:18px 0 8px"></h1>
+      <p class="mono muted" id="pRef"></p>
+      <p style="margin:16px 0 4px"><span class="stars" id="pStars"></span> <span class="muted" id="pRating"></span></p>
+      <p class="price" id="pPrice" style="font-size:30px;margin:14px 0 6px"></p>
+      <p><span class="pill green" id="pStock"></span></p>
+      <p class="lead" id="pDesc" style="margin-top:22px"></p>
+
+      <p class="opt-label">Case Material · <b id="caseName"></b></p>
+      <div class="opt-chips" id="caseOpts"></div>
+      <p class="opt-label">Dial · <b id="dialName"></b></p>
+      <div class="swatches" id="dialOpts"></div>
+      <p class="opt-label">Strap · <b id="strapName"></b></p>
+      <div class="opt-chips" id="strapOpts"></div>
+
+      <div class="buy-row">
+        <span class="qty"><button id="qMinus" type="button" aria-label="Decrease quantity">−</button><span id="qVal">1</span><button id="qPlus" type="button" aria-label="Increase quantity">+</button></span>
+        <button class="btn" id="addBtn" type="button">Add to Cart</button>
+        <button class="btn ghost" id="buyBtn" type="button">Buy Now</button>
+        <button class="btn ghost" id="wishBtn" type="button" style="flex:0 0 auto;min-width:0">♡ Wishlist</button>
+      </div>
+      <p class="mono muted" style="margin-top:20px">COMPLIMENTARY INSURED DELIVERY · 5-YEAR INTERNATIONAL WARRANTY</p>
+
+      <div class="accordion" style="margin-top:36px">
+        <div class="acc-item"><button class="acc-head" type="button">Shipping &amp; Delivery <span>+</span></button><div class="acc-body"><div>Complimentary insured worldwide delivery in 3–5 business days, signature required. Your watch travels in the VÉRAX presentation coffret with papers, loupe and gloves.</div></div></div>
+        <div class="acc-item"><button class="acc-head" type="button">Warranty &amp; Servicing <span>+</span></button><div class="acc-body"><div>Five-year international warranty covering movement and manufacturing. First full service is complimentary at year five in our Geneva atelier.</div></div></div>
+        <div class="acc-item"><button class="acc-head" type="button">Returns <span>+</span></button><div class="acc-body"><div>30-day returns on unworn pieces with seals intact. Engraved and custom-studio pieces are made for you alone and cannot be returned.</div></div></div>
+      </div>
+    </div>
+  </div>
+</div></section>
+
+<section class="section alt"><div class="container grid-2" style="align-items:start">
+  <div class="reveal">
+    <span class="eyebrow">Specifications</span>
+    <h2 style="font-size:clamp(38px,4.6vw,58px);margin:18px 0 30px">Technical <em style="color:var(--gold-bright)">details</em></h2>
+    <dl class="spec-list" id="specList"></dl>
+  </div>
+  <div class="reveal d2">
+    <span class="eyebrow ice">The Movement</span>
+    <h2 style="font-size:clamp(38px,4.6vw,58px);margin:18px 0 16px" id="movName"></h2>
+    <p class="lead" id="movText"></p>
+    <div class="stats" style="grid-template-columns:1fr 1fr;margin-top:32px" id="movStats"></div>
+    <p style="margin-top:34px"><a class="btn ice-btn" href="engineering-lab.html">Explode it in the Lab</a></p>
+  </div>
+</div></section>
+
+<section class="section"><div class="container">
+  <div class="grid-2" style="align-items:start">
+    <div class="reveal">
+      <span class="eyebrow">Collector Reviews</span>
+      <h2 style="font-size:clamp(38px,4.6vw,58px);margin:18px 0 14px"><span id="revAvg"></span> <span class="stars" id="revStars"></span></h2>
+      <p class="muted" id="revCount"></p>
+      <div id="revBars" style="margin-top:28px;max-width:460px"></div>
+    </div>
+    <div style="display:grid;gap:20px" id="revList"></div>
+  </div>
+</div></section>
+
+<section class="section alt"><div class="container">
+  <div class="sec-head reveal"><span class="eyebrow">You May Also Admire</span><h2>Related <em>references</em></h2></div>
+  <div class="grid-4" id="relatedGrid"></div>
+</div></section>
+</main>
+
+<footer class="footer"><div class="container"><div class="footer-grid"><div><a class="logo" href="index.html">VÉRA<span>X</span><small>ENGINEERED BEYOND TIME</small></a><p>Futuristic Swiss watchmaking. Mechanical art, engineered beyond time in our Geneva atelier.</p></div><div><h4>Collections</h4><a href="collections.html">All Watches</a><a href="collections.html?c=obsidian">Obsidian</a><a href="collections.html?c=skeleton">Skeleton</a><a href="collections.html?c=limited">Limited Edition</a><a href="studio.html">Custom Studio</a></div><div><h4>Maison</h4><a href="our-story.html">Our Story</a><a href="craftsmanship.html">Craftsmanship</a><a href="engineering-lab.html">Engineering Lab</a><a href="journal.html">Journal</a></div><div><h4>Client Care</h4><a href="contact.html">Contact & Support</a><a href="order-tracking.html">Order Tracking</a><a href="account.html">My Account</a><a href="cart.html">Shopping Cart</a></div><div><h4>The VÉRAX Circle</h4><p>Private previews, limited editions and atelier stories. One dispatch a month.</p><form class="newsletter"><input class="input" type="email" placeholder="Your email address" aria-label="Email"><button class="btn small" type="submit">Join</button></form></div></div><div class="footer-bottom"><span>© 2026 VÉRAX Genève</span><span>Engineered Beyond Time</span><a href="admin.html">Admin</a></div></div></footer>
+
+<script src="watch3d.js"></script>
+<script src="app.js"></script>
+<script>
+(function(){
+"use strict";
+var $=function(s){return document.querySelector(s)};
+var D=window.VERAX_DATA;
+var id=new URLSearchParams(location.search).get("id");
+var p=window.veraxProduct(id);
+document.title=p.name+" "+p.ref+" — VÉRAX Genève";
+var collName=window.veraxCollectionName(p.collection);
+
+$("#crumb").innerHTML='<a href="index.html">Home</a> &nbsp;/&nbsp; <a href="collections.html">Collections</a> &nbsp;/&nbsp; <a href="collections.html?c='+p.collection+'">'+collName.replace("The ","")+'</a> &nbsp;/&nbsp; '+p.name;
+if(p.badge){var bd=$("#pBadge");bd.textContent=p.badge;bd.style.display="";if(p.badge.indexOf("Limited")>-1)bd.classList.add("ice-b")}
+$("#pColl").textContent=collName;
+$("#pName").textContent=p.name;
+$("#pRef").textContent="REF "+p.ref+" · GENÈVE";
+var full=Math.round(p.rating);
+$("#pStars").textContent="★★★★★".slice(0,full)+"☆☆☆☆☆".slice(0,5-full);
+$("#pRating").textContent=p.rating.toFixed(1)+" · "+p.reviews+" collector reviews";
+$("#pPrice").innerHTML=(p.oldPrice?"<s>"+window.veraxMoney(p.oldPrice)+"</s>":"")+window.veraxMoney(p.price);
+var stock=$("#pStock");
+if(p.stock<=3){stock.textContent="Only "+p.stock+" remaining";stock.className="pill red"}
+else if(p.stock<=8){stock.textContent="Low stock · "+p.stock+" pieces";stock.className="pill"}
+else{stock.textContent="In stock · Ships in 48h";stock.className="pill green"}
+$("#pDesc").textContent=p.desc;
+
+/* variants */
+var state={dial:p.dial,caseTone:p.caseTone,strap:p.strap,accent:p.accent,
+  caseName:"As shown",dialName:"Signature dial",strapName:"As shown",qty:1,rotY:0,zoom:1};
+var caseOpts=[
+ {name:"Signature case",tone:p.caseTone},
+ {name:"Black ceramic",tone:"#23262F"},
+ {name:"Champagne gold",tone:"#D6B46A"},
+ {name:"Grade-5 titanium",tone:"#9AA1AD"},
+ {name:"Polished steel",tone:"#C4C8D0"}
+];
+var dialOpts=[
+ {name:"Signature dial",dial:p.dial,accent:p.accent},
+ {name:"Obsidian black",dial:"#0B0C10",accent:"#D6B46A"},
+ {name:"Ice blue",dial:"#0A1620",accent:"#8CEBFF"},
+ {name:"Ivory lacquer",dial:"#F1EDE3",accent:"#8A6D33"},
+ {name:"Midnight violet",dial:"#171126",accent:"#B79CFF"},
+ {name:"Molten gold",dial:"#1A1408",accent:"#EBD29A"}
+];
+var strapOpts=[
+ {name:"Signature strap",strap:p.strap},
+ {name:"Matte black",strap:"#101116"},
+ {name:"Espresso leather",strap:"#3A2415"},
+ {name:"Deep navy",strap:"#0E1A24"},
+ {name:"Bordeaux",strap:"#2A0E14"}
+];
+function chips(el,opts,key,labelKey){
+  el.innerHTML=opts.map(function(o,i){return '<button class="chip'+(i===0?" on":"")+'" type="button" data-i="'+i+'">'+o.name+'</button>'}).join("");
+  el.querySelectorAll(".chip").forEach(function(b){
+    b.addEventListener("click",function(){
+      el.querySelectorAll(".chip").forEach(function(x){x.classList.remove("on")});b.classList.add("on");
+      var o=opts[+b.dataset.i];
+      if(key==="case"){state.caseTone=o.tone;state.caseName=o.name;$("#caseName").textContent=o.name}
+      if(key==="strap"){state.strap=o.strap;state.strapName=o.name;$("#strapName").textContent=o.name}
+      renderWatch();
+    });
+  });
+}
+chips($("#caseOpts"),caseOpts,"case");chips($("#strapOpts"),strapOpts,"strap");
+$("#caseName").textContent=caseOpts[0].name;$("#strapName").textContent=strapOpts[0].name;$("#dialName").textContent=dialOpts[0].name;
+$("#dialOpts").innerHTML=dialOpts.map(function(o,i){
+  return '<button class="swatch'+(i===0?" on":"")+'" type="button" data-i="'+i+'" aria-label="'+o.name+'" title="'+o.name+'"><i style="background:radial-gradient(circle at 35% 32%,'+o.accent+' 0 12%,'+o.dial+' 42%)"></i></button>';
+}).join("");
+document.querySelectorAll("#dialOpts .swatch").forEach(function(b){
+  b.addEventListener("click",function(){
+    document.querySelectorAll("#dialOpts .swatch").forEach(function(x){x.classList.remove("on")});b.classList.add("on");
+    var o=dialOpts[+b.dataset.i];state.dial=o.dial;state.accent=o.accent;state.dialName=o.name;
+    $("#dialName").textContent=o.name;renderWatch();
+  });
+});
+
+/* viewer — real 3D (watch3d.js): drag rotate, zoom, exploded parts */
+var rot=$("#rot"),viewer=$("#viewer"),ctrl3d=null,mounting3d=false;
+function watchOpts(){
+  return {dial:state.dial,caseTone:state.caseTone,strap:state.strap,
+          accent:state.accent,collection:p.collection};
+}
+function renderWatch(){
+  renderThumbs();
+  if(ctrl3d){ctrl3d.update(watchOpts());return;}
+  if(mounting3d||!window.Verax3D){
+    if(!window.Verax3D)rot.innerHTML=window.veraxWatchSVG(watchOpts());
+    return;
+  }
+  mounting3d=true;
+  rot.innerHTML=window.veraxWatchSVG(watchOpts()); /* instant paint */
+  window.Verax3D.mount(rot,watchOpts(),{
+    autoRotate:true,drag:true,wheelZoom:true,camZ:9.6,scale:1.08,
+    onRotate:function(y){state.rotY=y;}
+  }).then(function(c){
+    ctrl3d=c;mounting3d=false;
+    c.rotateTo(state.rotY,0);c.setZoom(state.zoom);
+    if(viewer.classList.contains("exploded"))c.setExplode(true);
+  }).catch(function(){mounting3d=false;/* SVG stays */});
+}
+var parts=[["Sapphire Crystal",-190,-215,""],["Bezel",195,-200,""],["Dial",-225,-60,"icep"],["Hands",225,-45,""],["Crown",215,70,"icep"],["Movement",-220,85,""],["Gear Train",-175,195,"icep"],["Balance Wheel",185,190,""],["Mainspring",-70,245,""],["Strap",85,245,"icep"]];
+parts.forEach(function(pt,i){
+  var el=document.createElement("div");el.className="part "+pt[3];
+  el.style.setProperty("--x",pt[1]+"px");el.style.setProperty("--y",pt[2]+"px");
+  el.style.transitionDelay=(i*0.06)+"s";el.innerHTML="<i>"+pt[0]+"</i>";viewer.appendChild(el);
+});
+$("#zoomIn").addEventListener("click",function(){state.zoom=Math.min(1.7,state.zoom+0.15);if(ctrl3d)ctrl3d.setZoom(state.zoom)});
+$("#zoomOut").addEventListener("click",function(){state.zoom=Math.max(0.65,state.zoom-0.15);if(ctrl3d)ctrl3d.setZoom(state.zoom)});
+$("#resetView").addEventListener("click",function(){
+  state.rotY=0;state.zoom=1;
+  if(ctrl3d){ctrl3d.rotateTo(0,0);ctrl3d.setZoom(1);ctrl3d.setExplode(false);}
+  viewer.classList.remove("exploded");$("#explodeBtn").setAttribute("aria-pressed","false");
+  $("#explodeBtn").textContent="Exploded View";
+  document.querySelectorAll("#thumbs .thumb").forEach(function(t,i){t.classList.toggle("on",i===0)});
+});
+$("#explodeBtn").addEventListener("click",function(){
+  var on=viewer.classList.toggle("exploded");
+  this.setAttribute("aria-pressed",on?"true":"false");
+  this.textContent=on?"Assemble":"Exploded View";
+  if(ctrl3d)ctrl3d.setExplode(on);
+});
+var views=[["Front",0,1],["Profile",62,1],["Case Back",180,1]];
+function renderThumbs(){
+  $("#thumbs").innerHTML=views.map(function(v,i){
+    return '<button class="thumb'+(i===0?" on":"")+'" type="button" data-i="'+i+'"><span style="display:block;transform:perspective(600px) rotateY('+v[1]+'deg)" data-thumb-img>'+
+      window.veraxWatchSVG(watchOpts())+'</span>'+v[0]+'</button>';
+  }).join("");
+  document.querySelectorAll("#thumbs .thumb").forEach(function(b){
+    b.addEventListener("click",function(){
+      document.querySelectorAll("#thumbs .thumb").forEach(function(x){x.classList.remove("on")});b.classList.add("on");
+      var v=views[+b.dataset.i];state.rotY=v[1];state.zoom=v[2];
+      if(ctrl3d){ctrl3d.rotateTo(v[1],0);ctrl3d.setZoom(v[2]);}
+    });
+  });
+  if(window.Verax3D){
+    var opts=watchOpts();
+    window.Verax3D.snapshot(opts).then(function(url){
+      document.querySelectorAll("#thumbs [data-thumb-img]").forEach(function(sp){
+        sp.innerHTML='<img class="watch3d-snap" alt="VÉRAX 3D watch" src="'+url+'">';});
+    }).catch(function(){});
+  }
+}
+renderWatch();
+
+/* qty + buy */
+$("#qMinus").addEventListener("click",function(){state.qty=Math.max(1,state.qty-1);$("#qVal").textContent=state.qty});
+$("#qPlus").addEventListener("click",function(){state.qty=Math.min(p.stock,state.qty+1);$("#qVal").textContent=state.qty});
+function variantMeta(){return state.caseName+" · "+state.dialName+" · "+state.strapName}
+function addToCart(){
+  window.veraxCart.add({key:p.id+"|"+variantMeta(),id:p.id,name:p.name,ref:p.ref,price:p.price,qty:state.qty,
+    meta:variantMeta(),dial:state.dial,caseTone:state.caseTone,strap:state.strap,accent:state.accent});
+  document.dispatchEvent(new CustomEvent("verax:cart"));
+}
+$("#addBtn").addEventListener("click",function(){
+  addToCart();window.veraxToast("<b>"+p.name+"</b> ("+variantMeta()+") added to your cart.");
+  if(window.veraxOpenCart)window.veraxOpenCart();
+});
+$("#buyBtn").addEventListener("click",function(){addToCart();location.href="checkout.html"});
+function syncWish(){
+  var on=window.veraxWish.has(p.id);
+  $("#wishBtn").textContent=on?"♥ Saved":"♡ Wishlist";
+}
+$("#wishBtn").addEventListener("click",function(){
+  var on=window.veraxWish.toggle(p.id);syncWish();
+  window.veraxToast(on?"Saved to your <b>wishlist</b>.":"Removed from wishlist.");
+});
+syncWish();
+
+/* specs + movement */
+var specRows=Object.keys(p.specs).map(function(k){return "<div><dt>"+k+"</dt><dd>"+p.specs[k]+"</dd></div>"}).join("");
+specRows+="<div><dt>Reference</dt><dd>"+p.ref+"</dd></div><div><dt>Collection</dt><dd>"+collName+"</dd></div><div><dt>Warranty</dt><dd>5 years, international</dd></div>";
+$("#specList").innerHTML=specRows;
+$("#movName").textContent=p.specs.Movement||"In-house calibre";
+$("#movText").textContent="Designed, machined and assembled under one roof in Geneva. Every "+p.name+" is regulated in five positions, pressure-tested, and signed inside the case back by the single watchmaker who built it.";
+$("#movStats").innerHTML=
+ '<div class="stat"><div class="num">'+(p.specs.Reserve||"72 hours").replace(" hours","h")+'</div><div class="lbl">Power Reserve</div></div>'+
+ '<div class="stat"><div class="num">'+(p.specs.Frequency||"28,800 vph").replace(" vph","")+'</div><div class="lbl">Vibrations / Hour</div></div>'+
+ '<div class="stat"><div class="num">'+(p.specs.Water||"100m")+'</div><div class="lbl">Water Resistance</div></div>'+
+ '<div class="stat"><div class="num">−2/+4<span style="font-size:18px">s</span></div><div class="lbl">Accuracy / Day</div></div>';
+
+/* reviews */
+var dist=p.rating>=5?[86,11,2,1,0]:[68,24,6,1,1];
+$("#revAvg").textContent=p.rating.toFixed(1);
+$("#revStars").textContent="★★★★★".slice(0,full)+"☆☆☆☆☆".slice(0,5-full);
+$("#revCount").textContent="Based on "+p.reviews+" verified collector reviews.";
+$("#revBars").innerHTML=dist.map(function(v,i){
+  return '<div class="bar-row"><span>'+(5-i)+' ★</span><span class="bar-track"><span class="bar-fill" style="display:block;width:'+v+'%"></span></span><span>'+v+'%</span></div>';
+}).join("");
+var reviews=[
+ ["Alexander Moreau","Verified collector · Geneva","The finishing is beyond anything at this level. Under a loupe, every bevel is a mirror. It has quietly retired the rest of my rotation."],
+ ["Sofia Lindqvist","Verified collector · Stockholm","Heavier in presence than in grams. The dial changes character completely between daylight and evening — photographs do not prepare you."],
+ ["Kenji Watanabe","Verified collector · Tokyo","Regulation is superb: +2 seconds a day after a month. The presentation, papers and hand-signed case back complete the ritual."]
+];
+$("#revList").innerHTML=reviews.map(function(r,i){
+  return '<article class="card review reveal d'+(i+1)+'"><div class="stars">★★★★★</div>'+
+  '<p class="quote" style="font-size:21px;margin:16px 0 20px">“'+r[2]+'”</p>'+
+  '<b>'+r[0]+'</b><p class="muted" style="font-size:13px">'+r[1]+'</p></article>';
+}).join("");
+
+/* related */
+var related=D.products.filter(function(x){return x.collection===p.collection&&x.id!==p.id})
+  .concat(D.products.filter(function(x){return x.collection!==p.collection})).slice(0,4);
+$("#relatedGrid").innerHTML=related.map(window.veraxCard).join("");
+
+window.veraxBind(document);window.veraxReveal(document);
+})();
+</script>
+</body></html>
