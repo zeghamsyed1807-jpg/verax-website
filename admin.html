@@ -3,197 +3,253 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<title>Overview — VÉRAX Admin Console</title>
-<meta name="description" content="VÉRAX atelier admin console: revenue, orders, inventory and top references at a glance.">
+<meta name="robots" content="noindex,nofollow">
+<title>Admin — VÉRAX Genève</title>
 <link rel="stylesheet" href="style.css">
 <style>
-.a-grid{display:grid;grid-template-columns:1.65fr 1fr;gap:26px;align-items:start;margin-top:26px}
-.a-grid2{display:grid;grid-template-columns:1fr 1fr;gap:26px;align-items:start;margin-top:26px}
-@media(max-width:1100px){.a-grid,.a-grid2{grid-template-columns:1fr}}
-.panel h3{font-size:30px;margin:10px 0 6px}
-.panel .sub{color:var(--muted);font-size:14px;margin-bottom:22px}
-.stat .delta{color:#8FE3AC;font-weight:700}
-.bar{cursor:pointer}
-.bar:hover{filter:brightness(1.25)}
-.bar-val{font-family:var(--mono);font-size:10.5px;color:var(--gold-bright);opacity:0;transition:.3s}
-.bar-col:hover .bar-val{opacity:1}
-.meter{height:6px;background:rgba(196,200,208,.14);margin-top:9px;overflow:hidden}
-.meter i{display:block;height:100%;background:linear-gradient(90deg,#8A6D33,var(--gold-bright));transition:width 1.2s var(--ease-slow)}
-.meter.low i{background:linear-gradient(90deg,#8E322B,#E0564B)}
-.row-line{display:flex;justify-content:space-between;align-items:center;gap:16px;padding:15px 0;border-bottom:1px solid var(--line2)}
-.row-line:last-child{border-bottom:0}
-.qa{display:grid;grid-template-columns:1fr 1fr;gap:12px}
-.qa a,.qa button{border:1px solid var(--line2);background:#0D0F14;color:var(--ivory);padding:20px;text-align:left;font-size:14px;font-weight:600;transition:.35s;display:block}
-.qa a small,.qa button small{display:block;color:var(--faint);font-weight:400;margin-top:5px;font-size:12.5px}
-.qa a:hover,.qa button:hover{border-color:var(--gold);color:var(--gold-bright);transform:translateY(-2px)}
-.thumb-mini{width:46px;flex:none}
+body{background:#050608}
+#gate{min-height:100vh;display:flex;align-items:center;justify-content:center;color:#9aa0ab;font-family:Manrope,system-ui,sans-serif;letter-spacing:.2em;font-size:12px}
+#panel{display:none;max-width:1180px;margin:0 auto;padding:28px 20px 70px}
+.top{display:flex;justify-content:space-between;align-items:center;gap:16px;flex-wrap:wrap;margin-bottom:8px}
+.top h1{font-family:'Cormorant Garamond',serif;font-size:44px;margin:4px 0;color:#F1EDE3}
+.top h1 span{color:#D6B46A}
+.eyebrow{letter-spacing:.35em;color:#D6B46A;font-size:11px}
+.who{color:#9aa0ab;font-size:13px}
+.btn{display:inline-block;border:1px solid #D6B46A;color:#D6B46A;background:none;padding:11px 22px;letter-spacing:.14em;font-size:12px;cursor:pointer;text-decoration:none;font-family:inherit}
+.btn:hover{background:#D6B46A;color:#050608}
+.btn.ghost{border-color:#3a3e4a;color:#F1EDE3}
+.tabs{display:flex;gap:10px;flex-wrap:wrap;margin:22px 0}
+.tab{flex:1;min-width:140px;padding:18px 10px;background:#0D0F14;border:1px solid #23262F;color:#F1EDE3;font-size:16px;font-weight:700;cursor:pointer;font-family:inherit}
+.tab small{display:block;font-weight:400;color:#9aa0ab;font-size:12px;margin-top:4px}
+.tab.on{border-color:#D6B46A;color:#D6B46A;background:#14110a}
+.cards{display:grid;grid-template-columns:repeat(auto-fit,minmax(210px,1fr));gap:14px;margin:18px 0}
+.card{background:#0D0F14;border:1px solid #23262F;padding:22px}
+.card .n{font-family:'Cormorant Garamond',serif;font-size:40px;color:#D6B46A}
+.card .l{color:#9aa0ab;font-size:13px;margin-top:4px}
+.abadge{display:inline-block;padding:3px 10px;border:1px solid #D6B46A;color:#D6B46A;font-size:11px;letter-spacing:.12em}
+.abadge.live{border-color:#8FE3AC;color:#8FE3AC}
+.note{color:#9aa0ab;font-size:13px;line-height:1.6;margin:10px 0 18px}
+table{width:100%;border-collapse:collapse;background:#0D0F14;border:1px solid #23262F}
+th,td{padding:13px 14px;text-align:left;border-bottom:1px solid #1b1e26;font-size:14px;color:#F1EDE3;vertical-align:middle}
+th{color:#D6B46A;letter-spacing:.1em;font-size:11px;text-transform:uppercase}
+td.mut{color:#9aa0ab}
+.search{width:100%;max-width:420px;background:#0D0F14;border:1px solid #23262F;color:#F1EDE3;padding:13px 16px;font-size:15px;margin:6px 0 16px;font-family:inherit}
+select,input.num{background:#050608;border:1px solid #3a3e4a;color:#F1EDE3;padding:8px 10px;font-family:inherit}
+input.num{width:110px}
+.save{border:1px solid #D6B46A;color:#D6B46A;background:none;padding:8px 16px;cursor:pointer;font-family:inherit}
+.save:hover{background:#D6B46A;color:#050608}
+h2{font-family:'Cormorant Garamond',serif;font-size:32px;color:#F1EDE3;margin:8px 0 4px}
+.links{display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:14px;margin-top:16px}
+.links a{background:#0D0F14;border:1px solid #23262F;padding:20px;color:#F1EDE3;text-decoration:none;font-weight:700}
+.links a small{display:block;color:#9aa0ab;font-weight:400;margin-top:5px}
+.links a:hover{border-color:#D6B46A;color:#D6B46A}
+#toast{position:fixed;bottom:24px;left:50%;transform:translateX(-50%);background:#14110a;border:1px solid #D6B46A;color:#F1EDE3;padding:14px 26px;display:none;z-index:9;font-size:14px}
+#vxSound{display:none!important}
+@media(max-width:700px){th,td{padding:10px 8px;font-size:13px}.top h1{font-size:34px}}
 </style>
 </head>
 <body>
-<div class="admin-shell"><aside class="admin-side"><a class="logo" href="admin.html">VÉRA<span>X</span><small>ADMIN CONSOLE</small></a><nav class="side-nav"><a class="side-link" href="admin.html">◆ Overview</a><a class="side-link" href="admin-products.html">◈ Products</a><a class="side-link" href="admin-orders.html">▣ Orders</a><a class="side-link" href="admin-customers.html">◎ Customers</a><a class="side-link" href="admin-content.html">✎ Content</a><a class="side-link" href="index.html">↗ View Website</a></nav><div class="side-foot"><div style="display:flex;gap:12px;align-items:center"><span class="avatar">ZS</span><span><b style="color:var(--ivory)">Admin</b><br>Atelier Manager</span></div></div></aside><main class="admin-main">
-
-<div class="admin-top"><div><span class="eyebrow">VÉRAX Console</span><h1>Overview</h1><p class="muted" style="font-size:14px;margin-top:6px">Thursday, 24 December 2026 · The atelier at a glance</p></div><input class="input" id="topSearch" placeholder="Search recent orders…"></div>
-
-<section class="stats" id="kpis" aria-label="Key figures"></section>
-
-<div class="a-grid">
- <section class="panel">
-  <div style="display:flex;justify-content:space-between;align-items:flex-start;flex-wrap:wrap;gap:14px">
-   <div><span class="eyebrow">Performance</span><h3>Sales — Last 12 Months</h3><p class="sub" style="margin-bottom:0">Gross reference sales, January to December 2026. Hover a bar for its value.</p></div>
-   <span class="pill green" id="chartTotal"></span>
+<div id="gate">CHECKING ADMIN ACCESS…</div>
+<div id="panel">
+  <div class="top">
+    <div>
+      <div class="eyebrow">VÉRAX GENÈVE · ADMIN</div>
+      <h1>Welcome, <span>Zaigham</span></h1>
+      <div class="who" id="who"></div>
+    </div>
+    <div>
+      <a class="btn ghost" href="index.html">View Website</a>
+      <button class="btn" id="signOut" type="button">Sign Out</button>
+    </div>
   </div>
-  <div class="bar-chart" id="salesChart"></div>
- </section>
-
- <section class="panel">
-  <span class="eyebrow">Shortcuts</span><h3>Quick Actions</h3><p class="sub">The things an atelier manager reaches for most.</p>
-  <div class="qa">
-   <a href="admin-products.html">＋ Add Product<small>Create a new reference</small></a>
-   <a href="admin-orders.html">▣ Process Orders<small id="qaOrders">Review fulfilment</small></a>
-   <a href="admin-content.html">✎ Edit Homepage<small>Hero, journal &amp; settings</small></a>
-   <a href="index.html">↗ View Website<small>See the boutique live</small></a>
-   <button type="button" id="exportCsv">⇩ Export Sales CSV<small>Download order data</small></button>
-   <button type="button" id="announceBtn">✦ Send Announcement<small>To the VÉRAX Circle list</small></button>
+  <div class="tabs" id="tabs">
+    <button class="tab on" data-tab="dashboard" type="button">Dashboard<small>Everything at a glance</small></button>
+    <button class="tab" data-tab="products" type="button">Products<small>Watches &amp; prices</small></button>
+    <button class="tab" data-tab="orders" type="button">Orders<small>Customer orders</small></button>
+    <button class="tab" data-tab="customers" type="button">Customers<small>Registered clients</small></button>
+    <button class="tab" data-tab="content" type="button">Content<small>Pages &amp; journal</small></button>
   </div>
- </section>
-</div>
-
-<div class="a-grid">
- <section class="panel" style="padding-bottom:18px">
-  <div style="display:flex;justify-content:space-between;align-items:flex-start;flex-wrap:wrap;gap:14px">
-   <div><span class="eyebrow">Fulfilment</span><h3>Recent Orders</h3></div>
-   <a class="icon-btn" href="admin-orders.html">View All Orders →</a>
-  </div>
-  <div class="table-wrap"><table class="table">
-   <thead><tr><th>Order</th><th>Customer</th><th>Reference</th><th>Total</th><th>Status</th></tr></thead>
-   <tbody id="recentOrders"></tbody>
-  </table></div>
-  <p class="muted" id="noOrders" style="display:none;padding:26px 0;text-align:center">No recent orders match your search.</p>
- </section>
-
- <div>
-  <section class="panel">
-   <span class="eyebrow">Inventory</span><h3>Low Stock</h3>
-   <p class="sub">References at or below nine pieces. Restock adds five pieces in this demo.</p>
-   <div id="lowStock"></div>
-   <p style="margin-top:20px"><a class="btn small ghost" href="admin-products.html">Manage Inventory</a></p>
+  <section data-pane="dashboard">
+    <span class="abadge" id="dashBadge">LOADING…</span>
+    <div class="cards" id="dashCards"></div>
+    <p class="note" id="dashNote"></p>
+    <h2>Quick actions</h2>
+    <div class="links">
+      <a href="#" data-goto="orders">Check orders<small>See new customer orders</small></a>
+      <a href="#" data-goto="customers">See customers<small>Who registered on the site</small></a>
+      <a href="#" data-goto="products">Edit prices<small>Change watch prices &amp; stock</small></a>
+      <a href="index.html">Open website<small>See the live boutique</small></a>
+    </div>
   </section>
-
-  <section class="panel" style="margin-top:26px">
-   <span class="eyebrow">Best Loved</span><h3>Top Products</h3>
-   <p class="sub">Ranked by collector reviews across the boutique.</p>
-   <div id="topProducts"></div>
+  <section data-pane="products" hidden>
+    <h2>Products</h2>
+    <p class="note">These are the watches shown on the website. Price / stock changes you save here are kept in <b>this browser only</b> for now — tell shah gee the new price and it will be put into the website files.</p>
+    <input class="search" id="prodSearch" placeholder="Search watch name…">
+    <div style="overflow-x:auto"><table><thead><tr><th>Watch</th><th>Ref</th><th>Collection</th><th>Price ($)</th><th>Stock</th><th></th></tr></thead><tbody id="prodBody"></tbody></table></div>
   </section>
- </div>
+  <section data-pane="orders" hidden>
+    <h2>Orders</h2>
+    <span class="abadge" id="ordBadge">LOADING…</span>
+    <p class="note" id="ordNote"></p>
+    <input class="search" id="ordSearch" placeholder="Search order / customer…">
+    <div style="overflow-x:auto"><table><thead><tr><th>Order</th><th>Customer</th><th>Items</th><th>Total</th><th>Date</th><th>Status</th></tr></thead><tbody id="ordBody"></tbody></table></div>
+  </section>
+  <section data-pane="customers" hidden>
+    <h2>Customers</h2>
+    <span class="abadge" id="cusBadge">LOADING…</span>
+    <p class="note" id="cusNote"></p>
+    <input class="search" id="cusSearch" placeholder="Search name / email…">
+    <div style="overflow-x:auto"><table><thead><tr><th>Name</th><th>Email</th><th>Phone</th><th>Joined</th></tr></thead><tbody id="cusBody"></tbody></table></div>
+  </section>
+  <section data-pane="content" hidden>
+    <h2>Content</h2>
+    <p class="note">Website pages and journal stories. To change any text or photo, tell shah gee what to change — it will be updated in the files and pushed live.</p>
+    <div class="links" id="contentLinks"></div>
+    <h2 style="margin-top:34px">Journal stories <span class="abadge">SAMPLE</span></h2>
+    <div style="overflow-x:auto"><table><thead><tr><th>Story</th><th>Category</th><th>Date</th></tr></thead><tbody id="artBody"></tbody></table></div>
+  </section>
 </div>
-
-</main></div>
+<div id="toast"></div>
 <script src="app.js"></script>
 <script src="auth.js"></script>
 <script>
 (function(){
 "use strict";
-var D=window.VERAX_DATA, money=window.veraxMoney;
-var products=D.products.map(function(p){return Object.assign({},p)});
-var orders=D.orders.slice();
-
-/* ---- KPI stats computed from data ---- */
-var revenue=orders.reduce(function(s,o){return s+o.total},0);
-var spent=D.customers.reduce(function(s,c){return s+c.spent},0);
-var units=products.reduce(function(s,p){return s+p.stock},0);
-var processing=orders.filter(function(o){return o.status==="Processing"}).length;
-var kpis=[
- {num:money(revenue),lbl:"Revenue · Recent Orders",sub:'<span class="delta">▲ 18.2%</span> vs last month'},
- {num:orders.length,lbl:"Orders",sub:processing+" awaiting processing"},
- {num:D.customers.length,lbl:"Customers",sub:money(spent)+" lifetime collector spend"},
- {num:products.length,lbl:"Products",sub:units+" pieces currently in stock"}
-];
-document.getElementById("kpis").innerHTML=kpis.map(function(k){
- return '<div class="stat"><div class="num">'+k.num+'</div><div class="lbl">'+k.lbl+'</div><div class="sub">'+k.sub+'</div></div>';
-}).join("");
-document.getElementById("qaOrders").textContent=processing+" order"+(processing===1?"":"s")+" awaiting processing";
-
-/* ---- 12-month sales chart (sample series, animated) ---- */
-var months=["Jan","Feb","Mar","Apr","May","Jun","Jul","Aug","Sep","Oct","Nov","Dec"];
-var sales=[142,158,176,164,192,205,188,219,234,251,268,285]; /* $k */
-var max=Math.max.apply(null,sales);
-document.getElementById("chartTotal").textContent="2026 · "+money(sales.reduce(function(a,b){return a+b},0)*1000);
-var chart=document.getElementById("salesChart");
-chart.innerHTML=months.map(function(m,i){
- return '<div class="bar-col"><span class="bar-val">$'+sales[i]+'k</span>'+
- '<div class="bar'+(i===sales.length-1?" ice-bar":"")+'" data-h="'+Math.round(sales[i]/max*100)+'" style="height:0%" title="'+m+' 2026 — '+money(sales[i]*1000)+'"></div><span>'+m+'</span></div>';
-}).join("");
-requestAnimationFrame(function(){setTimeout(function(){
- chart.querySelectorAll(".bar").forEach(function(b,i){b.style.transitionDelay=(i*55)+"ms";b.style.height=b.dataset.h+"%"});
-},60)});
-chart.addEventListener("click",function(e){
- var b=e.target.closest(".bar");if(b)window.veraxToast("<b>"+b.title+"</b> in gross reference sales.");
+var SUPABASE_URL="https://vnafwdcxjqrrbealhiub.supabase.co";
+var SUPABASE_KEY="sb_publishable_8YEPYx7F4wQ8hCn6OqfyWw_ybTGdCm5";
+var $=function(s){return document.querySelector(s)};
+var esc=function(s){return window.VeraxAuth?VeraxAuth.escHtml(s):String(s==null?"":s)};
+var money=function(n){return "$"+Number(n||0).toLocaleString("en-US")};
+function toast(m){var t=$("#toast");t.textContent=m;t.style.display="block";setTimeout(function(){t.style.display="none"},3200)}
+function session(){try{return JSON.parse(localStorage.getItem("verax_session"))}catch(e){return null}}
+function rest(path,opts){
+  opts=opts||{};var s=session();
+  return fetch(SUPABASE_URL+"/rest/v1/"+path,{
+    method:opts.method||"GET",
+    headers:{"apikey":SUPABASE_KEY,"Authorization":"Bearer "+(s?s.access_token:""),"Content-Type":"application/json","Prefer":"return=representation"},
+    body:opts.body?JSON.stringify(opts.body):undefined
+  }).then(function(r){if(!r.ok)throw new Error(r.status);return r.json()});
+}
+function showTab(name){
+  document.querySelectorAll(".tab").forEach(function(b){b.classList.toggle("on",b.dataset.tab===name)});
+  document.querySelectorAll("[data-pane]").forEach(function(p){p.hidden=p.dataset.pane!==name});
+  if(location.hash!=="#"+name)history.replaceState(null,"","#"+name);
+}
+$("#tabs").addEventListener("click",function(e){var b=e.target.closest(".tab");if(b)showTab(b.dataset.tab)});
+document.querySelectorAll("[data-goto]").forEach(function(a){a.addEventListener("click",function(e){e.preventDefault();showTab(a.dataset.goto)})});
+var overrides={};try{overrides=JSON.parse(localStorage.getItem("verax_admin_overrides"))||{}}catch(e){}
+function renderProducts(q){
+  var list=(window.VERAX_DATA?VERAX_DATA.products:[]).filter(function(p){
+    return !q||(p.name+" "+p.ref).toLowerCase().indexOf(q)>-1});
+  $("#prodBody").innerHTML=list.map(function(p){
+    var o=overrides[p.id]||{};
+    return "<tr><td><b>"+esc(p.name)+"</b></td><td class='mut'>"+esc(p.ref)+"</td><td class='mut'>"+
+      esc(window.veraxCollectionName?veraxCollectionName(p.collection):p.collection)+"</td>"+
+      "<td><input class='num' type='number' min='0' id='price-"+p.id+"' value='"+(o.price!=null?o.price:p.price)+"'></td>"+
+      "<td><input class='num' style='width:70px' type='number' min='0' id='stock-"+p.id+"' value='"+(o.stock!=null?o.stock:p.stock)+"'></td>"+
+      "<td><button class='save' data-save='"+p.id+"' type='button'>Save</button></td></tr>";
+  }).join("")||"<tr><td colspan='6' class='mut'>No watch found.</td></tr>";
+}
+$("#prodSearch").addEventListener("input",function(){renderProducts(this.value.trim().toLowerCase())});
+$("#prodBody").addEventListener("click",function(e){
+  var b=e.target.closest("[data-save]");if(!b)return;
+  var id=b.dataset.save;
+  overrides[id]={price:Number($("#price-"+id).value)||0,stock:Number($("#stock-"+id).value)||0};
+  localStorage.setItem("verax_admin_overrides",JSON.stringify(overrides));
+  toast("Saved in this browser. Tell shah gee to put it on the website.");
 });
-
-/* ---- recent orders + top search filter ---- */
-function statusPill(s){
- var cls=s==="Delivered"?"green":s==="Shipped"?"ice-p":s==="Cancelled"?"red":"";
- return '<span class="pill '+cls+'">'+s+'</span>';
+var realOrders=null,realCustomers=null;
+function orderRows(list){
+  return list.map(function(o){
+    var items=typeof o.items==="string"?o.items:(Array.isArray(o.items)?o.items.map(function(i){return (i.name||i.id||"Item")+" ×"+(i.qty||1)}).join(", "):"—");
+    var cust=o.customer||o.customer_name||o.email||(o.user_id?"Registered client":"—");
+    var date=o.date||(o.created_at?new Date(o.created_at).toLocaleDateString("en-GB",{day:"numeric",month:"short",year:"numeric"}):"—");
+    var num=o.order_number||o.id||"—";
+    var st=o.status||"Processing";
+    var opts=["Processing","Shipped","Delivered","Cancelled"].map(function(x){
+      return "<option"+(x===st?" selected":"")+">"+x+"</option>"}).join("");
+    return "<tr><td><b>"+esc(num)+"</b></td><td>"+esc(cust)+"</td><td class='mut'>"+esc(items)+"</td><td>"+
+      money(o.total)+"</td><td class='mut'>"+esc(date)+"</td><td>"+
+      (realOrders?"<select data-order='"+esc(o.id)+"'>"+opts+"</select>":esc(st))+"</td></tr>";
+  }).join("")||"<tr><td colspan='6' class='mut'>No orders yet.</td></tr>";
 }
 function renderOrders(q){
- q=(q||"").toLowerCase();
- var rows=orders.filter(function(o){return !q||(o.id+" "+o.customer+" "+o.items+" "+o.status).toLowerCase().indexOf(q)>-1});
- document.getElementById("recentOrders").innerHTML=rows.map(function(o){
-  return '<tr><td><b style="color:var(--ivory)">'+o.id+'</b><br><span class="mono" style="color:var(--faint)">'+o.date.toUpperCase()+'</span></td>'+
-  '<td>'+o.customer+'<br><span style="color:var(--faint);font-size:12.5px">'+o.email+'</span></td>'+
-  '<td>'+o.items+'</td><td><b class="gold">'+money(o.total)+'</b></td><td>'+statusPill(o.status)+'</td></tr>';
- }).join("");
- document.getElementById("noOrders").style.display=rows.length?"none":"block";
+  var list=realOrders||(window.VERAX_DATA?VERAX_DATA.orders:[]);
+  if(q)list=list.filter(function(o){return JSON.stringify(o).toLowerCase().indexOf(q)>-1});
+  $("#ordBody").innerHTML=orderRows(list);
 }
-renderOrders("");
-document.getElementById("topSearch").addEventListener("input",function(){renderOrders(this.value)});
-
-/* ---- inventory overview / low stock ---- */
-function renderLowStock(){
- var low=products.filter(function(p){return p.stock<=9}).sort(function(a,b){return a.stock-b.stock});
- document.getElementById("lowStock").innerHTML=low.length?low.map(function(p){
-  return '<div class="row-line"><div style="display:flex;gap:14px;align-items:center"><div class="thumb-mini">'+window.veraxWatchSVG(p)+'</div>'+
-  '<div><b style="color:var(--ivory)">'+p.name+'</b><br><span class="mono" style="color:var(--faint)">REF '+p.ref+'</span>'+
-  '<div class="meter'+(p.stock<=5?" low":"")+'" style="width:150px"><i style="width:'+Math.min(100,p.stock*6)+'%"></i></div></div></div>'+
-  '<div style="text-align:right"><span class="pill '+(p.stock<=5?"red":"")+'">'+p.stock+' left</span><br>'+
-  '<button class="icon-btn" data-restock="'+p.id+'" style="margin-top:9px">Restock +5</button></div></div>';
- }).join(""):'<p class="muted">Every reference is comfortably stocked.</p>';
+$("#ordSearch").addEventListener("input",function(){renderOrders(this.value.trim().toLowerCase())});
+$("#ordBody").addEventListener("change",function(e){
+  var sel=e.target.closest("[data-order]");if(!sel)return;
+  rest("orders?id=eq."+encodeURIComponent(sel.dataset.order),{method:"PATCH",body:{status:sel.value}})
+    .then(function(){toast("Order status updated online.")})
+    .catch(function(){toast("Could not update — check internet and try again.")});
+});
+function renderCustomers(q){
+  var list=realCustomers||(window.VERAX_DATA?VERAX_DATA.customers:[]);
+  if(q)list=list.filter(function(c){return JSON.stringify(c).toLowerCase().indexOf(q)>-1});
+  $("#cusBody").innerHTML=list.map(function(c){
+    var joined=c.joined||(c.created_at?new Date(c.created_at).toLocaleDateString("en-GB",{day:"numeric",month:"short",year:"numeric"}):"—");
+    return "<tr><td><b>"+esc(c.full_name||c.name||"—")+"</b></td><td class='mut'>"+esc(c.email||"—")+
+      "</td><td class='mut'>"+esc(c.phone||"—")+"</td><td class='mut'>"+esc(joined)+"</td></tr>";
+  }).join("")||"<tr><td colspan='4' class='mut'>No customers yet.</td></tr>";
 }
-renderLowStock();
-document.getElementById("lowStock").addEventListener("click",function(e){
- var b=e.target.closest("[data-restock]");if(!b)return;
- var p=products.filter(function(x){return x.id===b.dataset.restock})[0];
- p.stock+=5;renderLowStock();
- window.veraxToast("<b>"+p.name+"</b> restocked — "+p.stock+" pieces now in stock.");
+$("#cusSearch").addEventListener("input",function(){renderCustomers(this.value.trim().toLowerCase())});
+function dashboard(){
+  var orders=realOrders||(window.VERAX_DATA?VERAX_DATA.orders:[]);
+  var customers=realCustomers||(window.VERAX_DATA?VERAX_DATA.customers:[]);
+  var revenue=orders.reduce(function(a,o){return a+Number(o.total||0)},0);
+  var live=!!(realOrders||realCustomers);
+  var badge=$("#dashBadge");
+  badge.textContent=live?"LIVE DATA — SUPABASE":"SAMPLE DATA";
+  badge.className="abadge"+(live?" live":"");
+  $("#dashNote").textContent=live
+    ?"Numbers below come from your real Supabase database."
+    :"No real orders/customers in the database yet, so sample numbers are shown. Real data will appear here automatically.";
+  $("#dashCards").innerHTML=
+    "<div class='card'><div class='n'>"+money(revenue)+"</div><div class='l'>Total revenue"+(live?"":" (sample)")+"</div></div>"+
+    "<div class='card'><div class='n'>"+orders.length+"</div><div class='l'>Orders"+(live?"":" (sample)")+"</div></div>"+
+    "<div class='card'><div class='n'>"+customers.length+"</div><div class='l'>Customers"+(live?"":" (sample)")+"</div></div>"+
+    "<div class='card'><div class='n'>"+(window.VERAX_DATA?VERAX_DATA.products.length:0)+"</div><div class='l'>Watches on website</div></div>";
+}
+function loadReal(){
+  return Promise.all([
+    rest("orders?select=*&order=created_at.desc").then(function(r){if(r&&r.length)realOrders=r}).catch(function(){}),
+    rest("profiles?select=*&order=created_at.desc").then(function(r){if(r&&r.length)realCustomers=r}).catch(function(){})
+  ]).then(function(){
+    var ob=$("#ordBadge"),cb=$("#cusBadge");
+    ob.textContent=realOrders?"LIVE DATA — SUPABASE":"SAMPLE DATA";ob.className="abadge"+(realOrders?" live":"");
+    cb.textContent=realCustomers?"LIVE DATA — SUPABASE":"SAMPLE DATA";cb.className="abadge"+(realCustomers?" live":"");
+    $("#ordNote").textContent=realOrders?"Real orders from your database. Change status with the dropdown — it saves online."
+      :"No real orders yet — sample orders shown so you can see how it will look.";
+    $("#cusNote").textContent=realCustomers?"Real registered clients from your database."
+      :"No registered clients yet — sample customers shown so you can see how it will look.";
+    renderOrders("");renderCustomers("");dashboard();
+  });
+}
+var pages=[["Homepage","index.html","Galaxy intro, hero video, collections"],["Collections","collections.html","All watches, search & filters"],
+["Custom Studio","studio.html","Visitors design their watch"],["Engineering Lab","engineering-lab.html","3D movement & parts"],
+["Our Story","our-story.html","Brand story page"],["Journal","journal.html","Stories & articles"],["Contact","contact.html","Contact & appointments"]];
+$("#contentLinks").innerHTML=pages.map(function(p){
+  return "<a href='"+p[1]+"'>"+p[0]+"<small>"+p[2]+"</small></a>"}).join("");
+$("#artBody").innerHTML=(window.VERAX_DATA?VERAX_DATA.articles:[]).map(function(a){
+  return "<tr><td><b>"+esc(a.title)+"</b></td><td class='mut'>"+esc(a.cat)+"</td><td class='mut'>"+esc(a.date)+"</td></tr>"}).join("");
+function start(){
+  if(!window.VeraxAuth){setTimeout(start,80);return}
+  VeraxAuth.requireAdmin().then(function(s){
+    if(!s)return;
+    $("#gate").style.display="none";
+    $("#panel").style.display="block";
+    $("#who").textContent="Signed in as "+s.user.email;
+    renderProducts("");renderOrders("");renderCustomers("");dashboard();loadReal();
+    var h=(location.hash||"").replace("#","");
+    if(["dashboard","products","orders","customers","content"].indexOf(h)>-1)showTab(h);
+  });
+}
+$("#signOut").addEventListener("click",function(){
+  VeraxAuth.signOut().then(function(){location.href="index.html"});
 });
-
-/* ---- top products ---- */
-var top=products.slice().sort(function(a,b){return b.reviews-a.reviews}).slice(0,5);
-var topMax=top[0].reviews;
-document.getElementById("topProducts").innerHTML=top.map(function(p){
- return '<div style="padding:13px 0;border-bottom:1px solid var(--line2)">'+
- '<div style="display:flex;justify-content:space-between;gap:14px;font-size:14px"><span><b style="color:var(--ivory)">'+p.name+'</b> <span class="muted">· '+p.ref+'</span></span>'+
- '<b class="gold">'+p.reviews+' reviews</b></div>'+
- '<div class="meter"><i style="width:0%" data-w="'+Math.round(p.reviews/topMax*100)+'"></i></div>'+
- '<div class="muted" style="font-size:12.5px;margin-top:7px">'+money(p.price)+' · '+window.veraxCollectionName(p.collection)+'</div></div>';
-}).join("");
-requestAnimationFrame(function(){setTimeout(function(){
- document.querySelectorAll("#topProducts .meter i").forEach(function(i){i.style.width=i.dataset.w+"%"});
-},120)});
-
-/* ---- quick actions ---- */
-document.getElementById("exportCsv").addEventListener("click",function(){
- var csv="Order,Customer,Email,Items,Total,Status,Payment,Date\n"+orders.map(function(o){
-  return [o.id,'"'+o.customer+'"',o.email,'"'+o.items+'"',o.total,o.status,o.payment,'"'+o.date+'"'].join(",");
- }).join("\n");
- var a=document.createElement("a");
- a.href=URL.createObjectURL(new Blob([csv],{type:"text/csv"}));
- a.download="verax-orders.csv";document.body.appendChild(a);a.click();a.remove();
- window.veraxToast("Sales export downloaded — <b>verax-orders.csv</b>.");
-});
-document.getElementById("announceBtn").addEventListener("click",function(){
- window.veraxToast("Announcement queued for the <b>VÉRAX Circle</b> mailing list.");
-});
+start();
 })();
 </script>
 </body>

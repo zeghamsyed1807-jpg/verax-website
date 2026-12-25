@@ -282,7 +282,8 @@
         admin.id = "veraxAdminLink";
         admin.href = "admin.html";
         admin.className = "hide-m";
-        admin.textContent = "Admin";
+        admin.textContent = "⚙ Admin";
+        admin.style.cssText = "border:1px solid #D6B46A;color:#D6B46A;padding:6px 14px;margin-left:10px";
         link.parentNode.insertBefore(admin, link.nextSibling);
       }
       var out = document.createElement("button");
