@@ -29,9 +29,15 @@ function loadThree(){
   if(window.THREE)return Promise.resolve(window.THREE);
   if(threePromise)return threePromise;
   threePromise=new Promise(function(res,rej){
-    var s=document.createElement("script");s.src=CDN;s.async=true;
+    /* local copy first (works offline / CDN blocked), CDN as fallback */
+    var s=document.createElement("script");s.src="three.min.js";s.async=true;
     s.onload=function(){window.THREE?res(window.THREE):rej(new Error("three missing"))};
-    s.onerror=function(){rej(new Error("three CDN failed"))};
+    s.onerror=function(){
+      var c=document.createElement("script");c.src=CDN;c.async=true;
+      c.onload=function(){window.THREE?res(window.THREE):rej(new Error("three missing"))};
+      c.onerror=function(){rej(new Error("three CDN failed"))};
+      document.head.appendChild(c);
+    };
     document.head.appendChild(s);
   });
   return threePromise;
@@ -54,7 +60,7 @@ function styleOf(o){
 
 /* ---------- dial texture (canvas) ---------- */
 function dialTexture(THREE,o,style){
-  var S=1024,c=document.createElement("canvas");c.width=c.height=S;
+  var S=512,c=document.createElement("canvas");c.width=c.height=S;
   var x=c.getContext("2d"),C=S/2,dial=o.dial||"#0B0C10",accent=o.accent||"#D6B46A";
   var light=isLight(dial);
   var g=x.createRadialGradient(C*.82,C*.78,60,C,C,C);
@@ -251,9 +257,9 @@ function materials(THREE,o,style){
     accent:metal(new THREE.Color(o.accent||"#D6B46A").getHex(),.25),
     lume:new THREE.MeshStandardMaterial({color:0xF4F7E8,roughness:.5,metalness:0,
       emissive:0x9DB89A,emissiveIntensity:.35}),
-    diamond:new THREE.MeshPhysicalMaterial({color:0xFFFFFF,metalness:0,roughness:.05,
+    diamond:new THREE.MeshStandardMaterial({color:0xFFFFFF,metalness:0,roughness:.05,
       envMapIntensity:2.2,emissive:0xDFF4FF,emissiveIntensity:.25}),
-    crystal:new THREE.MeshPhysicalMaterial({color:0xEAF6FF,metalness:0,roughness:.04,
+    crystal:new THREE.MeshStandardMaterial({color:0xEAF6FF,metalness:0,roughness:.04,
       transparent:true,opacity:.1,envMapIntensity:1.2,depthWrite:false}),
     plate:new THREE.MeshStandardMaterial({color:0x1C1F27,metalness:.85,roughness:.42,envMapIntensity:1}),
     handGold:new THREE.MeshStandardMaterial({color:0xE8C87E,metalness:.92,roughness:.18,envMapIntensity:1.5,emissive:0x2A1D05,emissiveIntensity:.6}),
@@ -274,7 +280,7 @@ function buildWatch(THREE,o){
   var caseG=part("case");
   var prof=[[0,-.17],[.55,-.17],[.82,-.155],[.96,-.09],[1.0,-.01],[1.0,.07],[.97,.14],[.92,.17],[.88,.17]]
     .map(function(p){return new THREE.Vector2(p[0],p[1])});
-  var caseMesh=mesh(new THREE.LatheGeometry(prof,96),M.caseMat,caseG);
+  var caseMesh=mesh(new THREE.LatheGeometry(prof,64),M.caseMat,caseG);
   caseMesh.rotation.x=Math.PI/2;
   /* case back with engraving */
   var back=mesh(new THREE.CircleGeometry(.84,72),
@@ -315,8 +321,8 @@ function buildWatch(THREE,o){
   var dialMat=new THREE.MeshStandardMaterial({map:dialTexture(THREE,o,style),
     metalness:.35,roughness:.42,envMapIntensity:.8,
     transparent:style==="skeleton",opacity:style==="skeleton"?.82:1});
-  mesh(new THREE.CircleGeometry(.885,96),dialMat,dialG,0,0,.1);
-  var dialSide=mesh(new THREE.CylinderGeometry(.885,.885,.035,96,1,true),M.dark,dialG,0,0,.085);
+  mesh(new THREE.CircleGeometry(.885,64),dialMat,dialG,0,0,.1);
+  var dialSide=mesh(new THREE.CylinderGeometry(.885,.885,.035,64,1,true),M.dark,dialG,0,0,.085);
   dialSide.rotation.x=Math.PI/2;
   for(var i=0;i<12;i++){
     if(i===3&&style!=="chrono")continue; /* date window */
@@ -349,9 +355,9 @@ function buildWatch(THREE,o){
   var bezG=part("bezel");
   var bezelStyle=o.bezelStyle||(style==="datejust"?"fluted":(style==="diver"||style==="chrono")?"insert":"smooth");
   if(bezelStyle==="smooth"){
-    var smooth=mesh(new THREE.TorusGeometry(.945,.085,28,140),M.bezelMat,bezG,0,0,.14);
+    var smooth=mesh(new THREE.TorusGeometry(.945,.085,20,96),M.bezelMat,bezG,0,0,.14);
     smooth.scale.z=.72;
-    var smoothLip=mesh(new THREE.TorusGeometry(.885,.026,16,120),M.goldPolished,bezG,0,0,.185);
+    var smoothLip=mesh(new THREE.TorusGeometry(.885,.026,12,80),M.goldPolished,bezG,0,0,.185);
     smoothLip.scale.z=.6;
   }else if(bezelStyle==="gem"){
     var gemBase=mesh(flutedCylinder(THREE,1.0,.16,60,.016,true),M.goldPolished,bezG,0,0,.12);
@@ -479,10 +485,14 @@ function buildWatch(THREE,o){
   /* ---- crystal + cyclops ---- */
   var cryG=part("crystal");
   var R=2.6,theta=Math.asin(.93/R);
-  var dome=mesh(new THREE.SphereGeometry(R,64,24,0,Math.PI*2,0,theta),M.crystal,cryG,0,0,.2-R*Math.cos(theta));
+  var dome=mesh(new THREE.SphereGeometry(R,48,18,0,Math.PI*2,0,theta),M.crystal,cryG,0,0,.2-R*Math.cos(theta));
   dome.rotation.x=Math.PI/2;dome.renderOrder=5;
+  var cryRim=mesh(new THREE.TorusGeometry(.925,.016,10,80),
+    new THREE.MeshStandardMaterial({color:0xCFEFFF,metalness:.1,roughness:.08,transparent:true,opacity:.55,envMapIntensity:1.6}),
+    cryG,0,0,.205);
+  cryRim.renderOrder=6;
   if(style!=="chrono"){
-    var cyc=mesh(new THREE.SphereGeometry(.34,40,20,0,Math.PI*2,0,.5),M.crystal,cryG,.63,0,.16);
+    var cyc=mesh(new THREE.SphereGeometry(.34,32,16,0,Math.PI*2,0,.5),M.crystal,cryG,.63,0,.16);
     cyc.rotation.x=Math.PI/2;cyc.scale.set(1.25,.95,.55);cyc.renderOrder=6;
   }
 
@@ -515,17 +525,15 @@ function makeScene(THREE,renderer){
   scene.environment=makeEnv(THREE,renderer);
   var key=new THREE.DirectionalLight(0xFFF3D0,2.1);key.position.set(-3,4,5);scene.add(key);
   var fill=new THREE.DirectionalLight(0xFFFFFF,.85);fill.position.set(1.5,.5,8);scene.add(fill);
-  var rim=new THREE.PointLight(0x8CEBFF,14,20);rim.position.set(4,1.5,-2.5);scene.add(rim);
-  var gold=new THREE.PointLight(0xD6B46A,10,18);gold.position.set(-3.5,-2,3);scene.add(gold);
   scene.add(new THREE.AmbientLight(0x2A2D36,.7));
   return scene;
 }
 
 /* exploded offsets per part (product viewer) */
 var EXPLODE={
-  crystal:[-1.55,1.15,.55],bezel:[1.6,1.2,.45],hands:[-1.75,.1,.7],dial:[1.8,-.15,.55],
-  movement:[-1.6,-1.25,-.1],case:[0,0,-.55],crown:[1.55,-1.3,.2],
-  strapTop:[0,1.05,-.4],strapBottom:[0,-1.05,-.4]
+  crystal:[-1.35,.95,.55],bezel:[1.45,1.05,.45],hands:[-1.5,.05,.7],dial:[1.55,-.2,.55],
+  movement:[-1.45,-1.15,-.1],case:[0,0,-.55],crown:[.55,-1.4,.2],
+  strapTop:[0,.85,-.4],strapBottom:[0,-.85,-.4]
 };
 var EXPLODE_ROT={
   crystal:[.5,-.6,.2],bezel:[-.35,.55,-.15],hands:[.2,-.5,.5],dial:[-.25,-.45,-.3],
@@ -546,7 +554,7 @@ function mount(el,opts,cfg){
     if(cfg.interactive===false)canvas.style.pointerEvents="none";
     el.appendChild(canvas);
     var renderer=new THREE.WebGLRenderer({canvas:canvas,antialias:true,alpha:true});
-    renderer.setPixelRatio(Math.min(window.devicePixelRatio||1,1.75));
+    var PR=Math.min(window.devicePixelRatio||1,1.25);renderer.setPixelRatio(PR);
     renderer.toneMapping=THREE.ACESFilmicToneMapping;
     renderer.toneMappingExposure=1.22;
     renderer.outputColorSpace=THREE.SRGBColorSpace;
@@ -637,12 +645,35 @@ function mount(el,opts,cfg){
       }
     }
 
-    var clock=new THREE.Clock();
+    var clock=new THREE.Clock(),emaDt=16,slowFrames=0,lastOff=0;
     function frame(){
       if(disposed)return;
       requestAnimationFrame(frame);
-      if(!visible)return;
-      var dt=Math.min(clock.getDelta(),.05),t=clock.elapsedTime;
+      if(document.hidden)return;
+      var dt=Math.min(clock.getDelta(),.12),t=clock.elapsedTime;
+      if(!visible){
+        /* offscreen: no render, no gears/rotation. In partsMode keep
+           lock progress moving (throttled) so Studio/Lab state and
+           labels stay correct when scrolled back into view. */
+        if(cfg.partsMode&&performance.now()-lastOff>120){
+          lastOff=performance.now();
+          Object.keys(partState).forEach(function(name){
+            var st=partState[name];
+            if(st.t!==st.target){
+              st.t=Math.max(0,Math.min(1,st.t+(st.target>st.t?1:-1)*.16));
+              if(st.t===st.target){
+                if(st.target===1){st.pulse=1;if(cfg.onPartLock)cfg.onPartLock(name);}
+                else if(cfg.onPartRelease)cfg.onPartRelease(name);
+              }
+            }});
+          if(cfg.onFrame&&typeof ctrl!=="undefined"&&ctrl)cfg.onFrame(ctrl);
+        }
+        return;
+      }
+      /* adaptive quality: sustained slow frames -> drop to pixelRatio 1 */
+      emaDt=emaDt*.92+dt*1000*.08;
+      if(PR>1&&emaDt>26){if(++slowFrames>90){PR=1;renderer.setPixelRatio(1);resize();}}
+      else slowFrames=0;
       if(!dragging){
         rotY+=velY;rotX+=velX;velY*=.94;velX*=.94;
         rotX=Math.max(-.75,Math.min(.75,rotX));
@@ -670,7 +701,7 @@ function mount(el,opts,cfg){
           var g=parts2[name],st=partState[name];if(!g||!st)return;
           if(st.t!==st.target){
             var dir=st.target>st.t?1:-1;
-            st.t=Math.max(0,Math.min(1,st.t+dir*dt*1.15));
+            st.t=Math.max(0,Math.min(1,st.t+dir*dt*1.35));
             if(st.t===st.target){
               if(st.target===1){st.pulse=1;if(cfg.onPartLock)cfg.onPartLock(name);}
               else if(cfg.onPartRelease)cfg.onPartRelease(name);
@@ -769,20 +800,32 @@ function mount(el,opts,cfg){
 }
 
 /* ---------- shared-renderer snapshots (collection cards) ---------- */
-var snapRenderer=null,snapScene=null,snapCamera=null,snapCache={};
+var snapRenderer=null,snapScene=null,snapCamera=null,snapCache={},snapQueue=Promise.resolve();
 function snapshot(opts){
   var key=[opts.dial,opts.caseTone,opts.strap,opts.accent,opts.collection,opts.engraving||""].join("|");
   if(snapCache[key])return Promise.resolve(snapCache[key]);
+  var job=snapQueue.then(function(){
+    if(snapCache[key])return snapCache[key];
+    return new Promise(function(res){
+      var go=function(){res()};
+      if(window.requestIdleCallback)requestIdleCallback(go,{timeout:1200});
+      else setTimeout(go,16);
+    }).then(function(){return renderSnapshot(opts,key)});
+  });
+  snapQueue=job.catch(function(){});
+  return job;
+}
+function renderSnapshot(opts,key){
   return loadThree().then(function(THREE){
     if(!snapRenderer){
       snapRenderer=new THREE.WebGLRenderer({antialias:true,alpha:true,preserveDrawingBuffer:true});
-      snapRenderer.setPixelRatio(1.25);
-      snapRenderer.setSize(360,525,false);
+      snapRenderer.setPixelRatio(1);
+      snapRenderer.setSize(320,467,false);
       snapRenderer.toneMapping=THREE.ACESFilmicToneMapping;
       snapRenderer.toneMappingExposure=1.22;
       snapRenderer.outputColorSpace=THREE.SRGBColorSpace;
       snapScene=makeScene(THREE,snapRenderer);
-      snapCamera=new THREE.PerspectiveCamera(34,360/525,.1,60);
+      snapCamera=new THREE.PerspectiveCamera(34,320/467,.1,60);
       snapCamera.position.set(0,.15,10.2);snapCamera.lookAt(0,0,0);
     }
     var watch=buildWatch(THREE,opts);

@@ -859,4 +859,12 @@ $$(".newsletter").forEach(function(f){
 
 /* init */
 bindDynamic(document);window.veraxReveal(document);syncCartUI();syncWishUI();
+
+/* cinematic upgrade layer (GSAP scroll, transitions, sound) — every page */
+(function(){
+ var css=document.createElement("link");css.rel="stylesheet";css.href="cinematic.css";
+ document.head.appendChild(css);
+ var js=document.createElement("script");js.src="cinematic.js";js.defer=true;
+ document.body.appendChild(js);
+})();
 })();
