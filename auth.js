@@ -150,68 +150,9 @@
     if(readSession()&&Date.now()-lastActive>IDLE_MS){signOut();}
   },60000);
 
-  /* ---------- MFA (TOTP) via Supabase Auth REST ----------
-     Admin pages require AAL2 (password + authenticator code).
-     First admin visit enrols a TOTP factor (QR + secret shown once);
-     later visits ask for the 6-digit code. Customers may enrol too
-     via VeraxAuth.enrollMFA() (optional MFA). UNTESTED against the
-     live project until the admin enrols — see SECURITY-AUDIT.txt. */
-  function jwtClaims(token){
-    try{var part=token.split(".")[1].replace(/-/g,"+").replace(/_/g,"/");
-      return JSON.parse(decodeURIComponent(escape(atob(part))));}catch(e){return{};}
-  }
-  function aalLevel(){
-    var s=readSession();
-    return s&&s.access_token?(jwtClaims(s.access_token).aal||"aal1"):"aal1";
-  }
-  function listFactors(){
-    return api("/auth/v1/user",{method:"GET",auth:true})
-      .then(function(u){return (u&&u.factors)||[];});
-  }
-  function enrollMFA(){
-    return api("/auth/v1/factors",{auth:true,body:{
-      factor_type:"totp",friendly_name:"VERAX "+new Date().toISOString().slice(0,10)}});
-  }
-  function challengeAndVerify(factorId,code){
-    return api("/auth/v1/factors/"+encodeURIComponent(factorId)+"/challenge",
-      {auth:true,body:{}}).then(function(ch){
-      return api("/auth/v1/factors/"+encodeURIComponent(factorId)+"/verify",
-        {auth:true,body:{challenge_id:ch.id,code:String(code).trim()}});
-    }).then(function(data){storeAuthResponse(data);return data;});
-  }
-  function showMfaScreen(session){
-    document.body.innerHTML=
-      '<div style="min-height:100vh;display:flex;align-items:center;justify-content:center;background:#050608;color:#F1EDE3;font-family:Manrope,system-ui,sans-serif;padding:24px;text-align:center">'+
-      '<div style="max-width:460px"><div style="letter-spacing:.35em;color:#D6B46A;font-size:12px">VÉRAX GENÈVE · ADMIN SECURITY</div>'+
-      '<h1 style="font-family:\'Cormorant Garamond\',serif;font-size:44px;margin:18px 0 10px">Two-Factor Required</h1>'+
-      '<p id="mfaMsg" style="color:#9aa0ab;margin:0 auto 22px">Admin access needs an authenticator code (Google Authenticator / Authy). Signed in as '+escHtml(session.user.email||"")+'.</p>'+
-      '<div id="mfaQr" style="margin:0 auto 16px"></div>'+
-      '<input id="mfaCode" inputmode="numeric" autocomplete="one-time-code" maxlength="6" placeholder="6-digit code" '+
-      'style="background:#101218;border:1px solid #333;color:#F1EDE3;padding:14px 18px;font-size:18px;letter-spacing:.3em;text-align:center;width:220px">'+
-      '<div style="margin-top:20px"><button id="mfaVerify" style="background:#D6B46A;color:#050608;border:0;padding:14px 34px;letter-spacing:.15em;font-size:12px;font-weight:700;cursor:pointer">VERIFY</button> '+
-      '<button id="mfaOut" style="background:none;color:#F1EDE3;border:1px solid #444;padding:14px 28px;letter-spacing:.15em;font-size:12px;cursor:pointer">SIGN OUT</button></div>'+
-      '</div></div>';
-    var factorId=null,msg=document.getElementById("mfaMsg");
-    document.getElementById("mfaOut").onclick=function(){
-      signOut().then(function(){location.href="login.html";});};
-    listFactors().then(function(factors){
-      var totp=factors.filter(function(f){return f.factor_type==="totp"&&f.status==="verified";})[0];
-      if(totp){factorId=totp.id;return;}
-      return enrollMFA().then(function(data){
-        factorId=data.id;
-        var qr=data.totp&&data.totp.qr_code,secret=data.totp&&data.totp.secret;
-        if(qr)document.getElementById("mfaQr").innerHTML=
-          '<img alt="MFA QR code" style="background:#fff;padding:10px;width:190px" src="'+escHtml(qr)+'">'+
-          '<p style="color:#9aa0ab;font-size:12px;margin-top:10px">Scan with your authenticator app, then enter the code. Secret (keep private):<br><b style="color:#D6B46A;word-break:break-all">'+escHtml(secret||"")+'</b></p>';
-      });
-    }).catch(function(){msg.textContent="Could not start two-factor setup. Check Supabase MFA is enabled, then reload.";});
-    document.getElementById("mfaVerify").onclick=function(){
-      var code=document.getElementById("mfaCode").value.trim();
-      if(!factorId||!/^\d{6}$/.test(code)){msg.textContent="Enter the 6-digit code from your authenticator app.";return;}
-      challengeAndVerify(factorId,code).then(function(){location.reload();})
-        .catch(function(){msg.textContent="Wrong or expired code. Try the newest code.";});
-    };
-  }
+  /* Admin access: email + password only (owner decision 2026-12-25).
+     No TOTP/AAL2 gate. Other protections remain: confirmed admin email,
+     strong password policy, login throttle, idle sign-out, RLS. */
 
   /* ---------- public API ---------- */
   function signUp(name, email, password) {
@@ -413,7 +354,6 @@
         document.body.innerHTML='<div style="min-height:100vh;display:flex;align-items:center;justify-content:center;background:#050608;color:#F1EDE3;font-family:Manrope,system-ui,sans-serif;padding:24px;text-align:center"><div><h1 style="font-family:serif;font-size:44px">Verify Your Email</h1><p style="color:#9aa0ab">Admin access needs a confirmed email address. Check your inbox, then sign in again.</p></div></div>';
         return null;
       }
-      if(aalLevel()!=="aal2"){showMfaScreen(session);return null;}
       return session;
     });
   }
@@ -447,10 +387,6 @@
     safeNext: safeNext,
     escHtml: escHtml,
     validatePassword: validatePassword,
-    enrollMFA: enrollMFA,
-    listFactors: listFactors,
-    challengeAndVerify: challengeAndVerify,
-    aalLevel: aalLevel,
     ADMIN_EMAILS: ADMIN_EMAILS,
     onChange: function (fn) { listeners.push(fn); }
   };

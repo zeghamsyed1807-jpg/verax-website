@@ -1,11 +1,7 @@
 -- ============================================================
 -- VÉRAX Genève — security hardening addendum (run AFTER setup.sql)
--- ORDER MATTERS:
---   1. Push the updated website (auth.js with MFA screen) first.
---   2. Sign in as admin, enrol authenticator (MFA) when asked.
---   3. THEN run this file in Supabase SQL Editor.
--- After this, admin database access requires AAL2 (password+MFA)
--- at the database level, not just in the browser.
+-- Admin access is email + password only (owner decision 2026-12-25);
+-- no MFA/AAL2 condition anywhere in these policies.
 -- Safe to re-run (idempotent).
 -- ============================================================
 
@@ -25,24 +21,22 @@ alter table public.profiles add constraint profiles_lengths
      and char_length(coalesce(phone,'')) <= 40
      and char_length(coalesce(email,'')) <= 254);
 
--- admin policies now require MFA (aal2) server-side
 drop policy if exists "profiles_admin_all" on public.profiles;
 create policy "profiles_admin_all" on public.profiles
   for all to authenticated
   using ((auth.jwt() ->> 'email') = 'zeghamsyed1807@gmail.com'
-         and (auth.jwt() ->> 'aal') = 'aal2')
+)
   with check ((auth.jwt() ->> 'email') = 'zeghamsyed1807@gmail.com'
-         and (auth.jwt() ->> 'aal') = 'aal2');
+);
 
 drop policy if exists "orders_admin_all" on public.orders;
 create policy "orders_admin_all" on public.orders
   for all to authenticated
   using ((auth.jwt() ->> 'email') = 'zeghamsyed1807@gmail.com'
-         and (auth.jwt() ->> 'aal') = 'aal2')
+)
   with check ((auth.jwt() ->> 'email') = 'zeghamsyed1807@gmail.com'
-         and (auth.jwt() ->> 'aal') = 'aal2');
+);
 
--- ---------- audit log (admin MFA read-only, no client writes) ----------
 create table if not exists public.audit_logs (
   id         bigint generated always as identity primary key,
   table_name text not null,
@@ -55,12 +49,12 @@ create table if not exists public.audit_logs (
 alter table public.audit_logs enable row level security;
 alter table public.audit_logs force row level security;
 revoke all on public.audit_logs from anon, authenticated;
-grant select on public.audit_logs to authenticated; -- RLS below restricts to admin+MFA
+grant select on public.audit_logs to authenticated;
 drop policy if exists "audit_admin_read" on public.audit_logs;
 create policy "audit_admin_read" on public.audit_logs
   for select to authenticated
   using ((auth.jwt() ->> 'email') = 'zeghamsyed1807@gmail.com'
-         and (auth.jwt() ->> 'aal') = 'aal2');
+);
 
 create or replace function public.log_change()
 returns trigger language plpgsql security definer set search_path = public as $$

@@ -68,28 +68,26 @@ C. Authentication hardening (auth.js)
    - Idle timeout: auto sign-out after 60 min inactivity.
    - Admin gate now also requires confirmed email.
 
-D. MFA (TOTP) — code implemented, NOT yet live-tested
-   - Admin pages require AAL2: after password login, admin must enrol
-     an authenticator app (QR + secret shown once) or enter 6-digit
-     code. Uses Supabase Auth factors REST API.
-   - Optional customer MFA available via VeraxAuth.enrollMFA() /
-     challengeAndVerify() (no customer UI yet).
-   - security.sql makes admin DB policies require aal2 SERVER-SIDE,
-     so even a stolen password+token (aal1) cannot read admin data.
-   - WARNING ORDER: push website -> admin enrols MFA -> THEN run
-     security.sql. Running SQL first locks admin data until MFA done.
+D. MFA (TOTP) — REMOVED by owner decision 2026-12-25
+   - Admin access is email + password only. No authenticator app,
+     no 6-digit code, no AAL2 gate in auth.js or security.sql.
+   - Remaining admin protections: admin-email allowlist, confirmed
+     email required, strong password policy, login throttle/lockout,
+     60-min idle sign-out, RLS (admin policies keyed to admin email).
+   - Trade-off (honest): a stolen admin password alone could open
+     the admin panel. Keep that password unique and strong.
 
 E. Database hardening (security.sql — written, NOT yet run)
    - FORCE row level security, order total/status CHECK constraints,
      profile field length limits.
    - audit_logs table: trigger logs insert/update/delete on orders +
-     profiles (actor id/email/time); readable only by admin+MFA;
+     profiles (actor id/email/time); readable only by admin;
      no client writes. (Admin alerting on top of this = future work.)
 
 F. Repo hygiene: .gitignore for .env*, *.pem, *.key.
 
 Tests actually run: node --check on auth.js/app.js; JSON validation of
-vercel.json; 16 unit tests (password policy, escHtml, AAL detection,
+vercel.json; 16 unit tests (password policy, escHtml,
 admin check, safeNext, toast/cart sanitizer presence, CSP/HSTS/nosniff
 values) — all passed. Live headers checked with curl (pre-deploy).
 
@@ -158,25 +156,25 @@ GitHub:
 ====================================================================
 5. PRIORITIZED NEXT STEPS
 ====================================================================
-P1 Push these files, verify live headers + login/register/admin MFA
-   enrolment, then run security.sql.
+P1 Push these files, verify live headers + login/register/admin
+   password login, then run security.sql.
 P2 Supabase dashboard steps 1-6 above (confirm email, password policy,
    rate limits, CAPTCHA decision, backups check).
 P3 Move inline scripts/styles to external files -> drop
    'unsafe-inline' from CSP (biggest XSS defence upgrade).
 P4 Wire admin panel to real Supabase data (customers/orders) behind
-   existing admin+MFA gate; add staff role if needed.
+   existing admin gate; add staff role if needed.
 P5 Before real money: serverless checkout (price recompute, hosted
    payment, signed webhooks), order creation server-side only.
 P6 Monitoring/alerts on audit_logs + Supabase/Vercel logs; schedule
    quarterly access review + backup restore test.
 
-OWASP Top 10 mapping (summary): A01 access control = RLS+admin MFA;
+OWASP Top 10 mapping (summary): A01 access control = RLS+admin allowlist;
 A02 crypto = TLS/platform encryption, no raw passwords stored by us
 (Supabase hashes); A03 injection = PostgREST params + XSS escaping +
 CSP; A04 insecure design = price-tamper + localStorage session risks
 documented; A05 misconfig = headers added, dashboard steps pending;
 A06 vulnerable components = vendored libs, manual updates; A07 auth
-failures = policy/throttle/MFA/reset hardening; A08 integrity =
+failures = policy/throttle/reset hardening (MFA removed by owner); A08 integrity =
 no unsigned updates, GitHub/Vercel deploy chain; A09 logging =
 audit_logs (alerts pending); A10 SSRF = no server fetching user URLs.
