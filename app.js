@@ -860,6 +860,12 @@ $$(".newsletter").forEach(function(f){
 /* init */
 bindDynamic(document);window.veraxReveal(document);syncCartUI();syncWishUI();
 
+/* Supabase real auth (session, header name, admin gate) — every page */
+(function(){
+ var js=document.createElement("script");js.src="auth.js";js.defer=true;
+ document.body.appendChild(js);
+})();
+
 /* cinematic upgrade layer (GSAP scroll, transitions, sound) — every page */
 (function(){
  var css=document.createElement("link");css.rel="stylesheet";css.href="cinematic.css";
