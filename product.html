@@ -85,11 +85,12 @@
         <button class="btn buy-now-btn" id="buyBtn" type="button">Buy Now</button>
         <button class="btn ghost" id="wishBtn" type="button" style="flex:0 0 auto;min-width:0">♡ Wishlist</button>
       </div>
-      <p class="mono muted" style="margin-top:20px">COMPLIMENTARY INSURED DELIVERY · 5-YEAR INTERNATIONAL WARRANTY</p>
+      <p class="mono muted" style="margin-top:20px">INSURED DELIVERY · 5-YEAR INTERNATIONAL WARRANTY · PAYMENT VERIFIED BY THE ATELIER</p>
 
       <div class="accordion" style="margin-top:36px">
         <div class="acc-item"><button class="acc-head" type="button">Shipping &amp; Delivery <span>+</span></button><div class="acc-body"><div>Complimentary insured worldwide delivery in 3–5 business days, signature required. Your watch travels in the VÉRAX presentation coffret with papers, loupe and gloves.</div></div></div>
         <div class="acc-item"><button class="acc-head" type="button">Warranty &amp; Servicing <span>+</span></button><div class="acc-body"><div>Five-year international warranty covering movement and manufacturing. First full service is complimentary at year five in our Geneva atelier.</div></div></div>
+        <div class="acc-item"><button class="acc-head" type="button">Payment &amp; Verification <span>+</span></button><div class="acc-body"><div>We accept <b>Bank Transfer, JazzCash, Easypaisa and Cash on Delivery</b>. For bank and mobile payments, pay the total to the account shown at checkout and enter your transaction ID — your order stays <b>Pending</b> until our team verifies the payment, then it is confirmed. Card payment is coming soon; we will never ask for your PIN or password.</div></div></div>
         <div class="acc-item"><button class="acc-head" type="button">Returns <span>+</span></button><div class="acc-body"><div>30-day returns on unworn pieces with seals intact. Engraved and custom-studio pieces are made for you alone and cannot be returned.</div></div></div>
       </div>
     </div>
@@ -106,6 +107,7 @@
     <span class="eyebrow ice">The Movement</span>
     <h2 style="font-size:clamp(38px,4.6vw,58px);margin:18px 0 16px" id="movName"></h2>
     <p class="lead" id="movText"></p>
+    <div class="reserve-viz" id="reserveViz"></div>
     <div class="stats" style="grid-template-columns:1fr 1fr;margin-top:32px" id="movStats"></div>
     <p style="margin-top:34px"><a class="btn ice-btn" href="engineering-lab.html">Explode it in the Lab</a></p>
   </div>
@@ -152,7 +154,8 @@ $("#pStars").textContent="☆☆☆☆☆";
 $("#pRating").textContent="No reviews yet";
 $("#pPrice").innerHTML=(p.oldPrice?"<s>"+window.veraxMoney(p.oldPrice)+"</s>":"")+window.veraxMoney(p.price);
 var stock=$("#pStock");
-if(p.stock<=3){stock.textContent="Only "+p.stock+" remaining";stock.className="pill red"}
+if(p.stock<=0){stock.textContent="Out of stock";stock.className="pill red";["addBtn","buyBtn","qMinus","qPlus"].forEach(function(i){var b=document.getElementById(i);if(b){b.disabled=true;b.style.opacity=".45";b.style.pointerEvents="none"}});}
+else if(p.stock<=3){stock.textContent="Only "+p.stock+" remaining";stock.className="pill red"}
 else if(p.stock<=8){stock.textContent="Low stock · "+p.stock+" pieces";stock.className="pill"}
 else{stock.textContent="In stock · Ships in 48h";stock.className="pill green"}
 $("#pDesc").textContent=p.desc;
@@ -305,6 +308,15 @@ specRows+="<div><dt>Reference</dt><dd>"+p.ref+"</dd></div><div><dt>Collection</d
 $("#specList").innerHTML=specRows;
 $("#movName").textContent=p.specs.Movement||"In-house calibre";
 $("#movText").textContent="Designed, machined and assembled under one roof in Geneva. Every "+p.name+" is regulated in five positions, pressure-tested, and signed inside the case back by the single watchmaker who built it.";
+(function(){
+ var hours=parseInt(p.specs.Reserve,10)||0;
+ var pct=Math.min(100,Math.round(hours/96*100));
+ var days=(hours/24).toFixed(hours%24?1:0);
+ $("#reserveViz").innerHTML='<div class="reserve-head"><span>Power Reserve</span><b>'+hours+' hours \u00b7 '+days+' days</b></div>'
+ +'<div class="reserve-track" role="img" aria-label="Power reserve '+hours+' hours"><span class="reserve-fill" style="width:'+pct+'%"></span></div>'
+ +'<div class="reserve-scale"><span>0h</span><span>48h</span><span>96h</span></div>'
+ +'<p class="muted" style="font-size:13px;margin-top:10px">Fully wound, the '+p.name+' runs for '+hours+' hours before it needs the wrist again.</p>';
+})();
 $("#movStats").innerHTML=
  '<div class="stat"><div class="num">'+(p.specs.Reserve||"72 hours").replace(" hours","h")+'</div><div class="lbl">Power Reserve</div></div>'+
  '<div class="stat"><div class="num">'+(p.specs.Frequency||"28,800 vph").replace(" vph","")+'</div><div class="lbl">Vibrations / Hour</div></div>'+

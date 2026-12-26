@@ -40,6 +40,7 @@
 <p class="muted" style="font-size:12.5px;margin-top:14px">Saved to your VÉRAX account (Supabase).</p></form></div></section>
 
 <section data-panel="addresses" style="display:none">
+<p class="muted" style="margin-bottom:22px;font-size:13.5px">Addresses are saved <b>in this browser only</b> for your convenience — they are not stored on our servers. Your delivery address is confirmed with each order at checkout.</p>
 <div class="grid-2" style="align-items:start;gap:30px" id="addressGrid"></div>
 <div class="panel" style="margin-top:30px"><span class="eyebrow">Add Address</span><h2 class="serif" style="font-size:34px;margin:14px 0 24px">New Address</h2>
 <form id="addressForm" novalidate><div class="form-grid">
@@ -149,7 +150,8 @@ document.getElementById("addressForm").addEventListener("submit",function(e){e.p
  addresses.push({label:document.getElementById("adLabel").value.trim(),name:document.getElementById("adName").value.trim(),line:document.getElementById("adLine").value.trim(),city:document.getElementById("adCity").value.trim(),zip:document.getElementById("adZip").value.trim(),country:document.getElementById("adCountry").value.trim()});
  saveAddr();this.reset();veraxToast("Address <b>added</b>.");});
 function renderWish(){
- var ids=veraxWish.items();document.getElementById("statWish").textContent=ids.length;
+ var ids=veraxWish.items().filter(function(id){return VERAX_DATA.products.some(function(p){return p.id===id})});
+ document.getElementById("statWish").textContent=ids.length;
  var grid=document.getElementById("wishGrid");
  grid.innerHTML=ids.length?ids.map(function(id){return veraxCard(veraxProduct(id))}).join("")
   :'<div class="empty" style="grid-column:1/-1"><h3>Your wishlist is empty</h3><p>Tap the heart on any reference to keep it here.</p><br><a class="btn small" href="collections.html">Explore Collections</a></div>';

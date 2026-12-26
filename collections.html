@@ -39,15 +39,20 @@
         <option value="15000-25000">$15,000 – $25,000</option>
         <option value="25000-999999">Above $25,000</option>
       </select>
+      <select class="input" id="materialSel" aria-label="Filter by material"><option value="all">All materials</option></select>
+      <select class="input" id="movementSel" aria-label="Filter by movement"><option value="all">All movements</option></select>
       <select class="input" id="sortSel" aria-label="Sort watches">
         <option value="featured">Sort: Featured</option>
         <option value="asc">Price: Low to High</option>
         <option value="desc">Price: High to Low</option>
+        <option value="name">Name: A to Z</option>
+        <option value="name-desc">Name: Z to A</option>
         <option value="rating">Top Rated</option>
       </select>
     </div>
   </div>
   <p class="mono muted count-line" id="countLine" aria-live="polite"></p>
+  <p class="muted" style="margin:-24px 0 30px;font-size:13.5px">Tap the heart to save a reference to your wishlist, or <b class="gold">+ Compare</b> on up to three watches to see specifications side by side.</p>
   <div class="grid-4" id="grid"></div>
   <div class="empty" id="empty" style="display:none">
     <h3>No reference matches</h3>
@@ -77,7 +82,7 @@
 var $=function(s){return document.querySelector(s)};
 var D=window.VERAX_DATA;
 var params=new URLSearchParams(location.search);
-var state={c:params.get("c")||"all",q:"",price:"all",sort:"featured"};
+var state={c:params.get("c")||"all",q:"",price:"all",material:"all",movement:"all",sort:"featured"};
 if(state.c!=="all"&&!D.collections.some(function(c){return c.id===state.c}))state.c="all";
 
 /* showcase cards */
@@ -108,12 +113,23 @@ document.querySelectorAll("[data-show]").forEach(function(a){
   });
 });
 
+function fillFilter(sel,fn){
+ var vals=[];D.products.forEach(function(p){var v=fn(p);if(vals.indexOf(v)===-1)vals.push(v)});
+ vals.sort();var first=sel.options[0].textContent;
+ sel.innerHTML='<option value="all">'+first+'</option>'+vals.map(function(v){
+  var n=D.products.filter(function(p){return fn(p)===v}).length;
+  return '<option value="'+v+'">'+v+' ('+n+')</option>'}).join("");
+}
+fillFilter($("#materialSel"),window.veraxMaterial);
+fillFilter($("#movementSel"),window.veraxMovementType);
+$("#materialSel").addEventListener("change",function(e){state.material=e.target.value;render()});
+$("#movementSel").addEventListener("change",function(e){state.movement=e.target.value;render()});
 $("#q").addEventListener("input",function(e){state.q=e.target.value.trim().toLowerCase();render()});
 $("#priceSel").addEventListener("change",function(e){state.price=e.target.value;render()});
 $("#sortSel").addEventListener("change",function(e){state.sort=e.target.value;render()});
 $("#resetBtn").addEventListener("click",function(){
-  state={c:"all",q:"",price:"all",sort:"featured"};
-  $("#q").value="";$("#priceSel").value="all";$("#sortSel").value="featured";render();
+  state={c:"all",q:"",price:"all",material:"all",movement:"all",sort:"featured"};
+  $("#q").value="";$("#priceSel").value="all";$("#materialSel").value="all";$("#movementSel").value="all";$("#sortSel").value="featured";render();
 });
 
 function render(){
@@ -125,6 +141,8 @@ function render(){
       var hay=(p.name+" "+p.ref+" "+window.veraxCollectionName(p.collection)).toLowerCase();
       if(hay.indexOf(state.q)===-1)return false;
     }
+    if(state.material!=="all"&&window.veraxMaterial(p)!==state.material)return false;
+    if(state.movement!=="all"&&window.veraxMovementType(p)!==state.movement)return false;
     if(state.price!=="all"){
       var r=state.price.split("-"),lo=+r[0],hi=+r[1];
       if(p.price<lo||p.price>hi)return false;
@@ -133,6 +151,8 @@ function render(){
   });
   if(state.sort==="asc")list.sort(function(a,b){return a.price-b.price});
   else if(state.sort==="desc")list.sort(function(a,b){return b.price-a.price});
+  else if(state.sort==="name")list.sort(function(a,b){return a.name.localeCompare(b.name)});
+  else if(state.sort==="name-desc")list.sort(function(a,b){return b.name.localeCompare(a.name)});
   else if(state.sort==="rating")list.sort(function(a,b){return b.rating-a.rating||b.reviews-a.reviews});
   $("#grid").innerHTML=list.map(window.veraxCard).join("");
   $("#empty").style.display=list.length?"none":"block";

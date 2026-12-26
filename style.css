@@ -438,3 +438,32 @@ html,body{overflow-x:clip}
 
 /* accessibility: visible keyboard focus everywhere */
 a:focus-visible,button:focus-visible,input:focus-visible,select:focus-visible,textarea:focus-visible,[tabindex]:focus-visible{outline:2px solid var(--gold-bright,#EBD29A);outline-offset:3px;border-radius:2px}
+
+/* Phase 1: compare, power reserve */
+.compare-btn{display:block;width:100%;margin-top:10px;padding:9px 12px;background:transparent;border:1px solid var(--line2);color:var(--muted);font:inherit;font-size:11px;letter-spacing:.22em;text-transform:uppercase;font-weight:600;cursor:pointer;transition:.35s}
+.compare-btn:hover{border-color:var(--gold-dim);color:var(--gold-bright)}
+.compare-btn.on{border-color:var(--gold);color:#050608;background:var(--gold)}
+.compare-tray{position:fixed;left:50%;bottom:22px;transform:translate(-50%,140%);z-index:180;display:flex;gap:14px;align-items:center;flex-wrap:wrap;justify-content:center;max-width:min(94vw,860px);padding:14px 20px;background:rgba(8,9,11,.94);border:1px solid var(--gold-dim);box-shadow:0 24px 60px rgba(0,0,0,.55);transition:transform .5s var(--ease-slow)}
+.compare-tray.show{transform:translate(-50%,0)}
+.compare-names{color:var(--muted);font-size:13.5px}
+.compare-names b{color:var(--ivory)}
+.compare-tray .btn[disabled]{opacity:.45;pointer-events:none}
+.compare-modal{position:fixed;inset:0;z-index:190;background:rgba(3,4,6,.82);display:flex;align-items:center;justify-content:center;padding:20px}
+.compare-box{position:relative;width:min(980px,96vw);max-height:90vh;overflow:auto;background:linear-gradient(165deg,#12141C,#0A0C10);border:1px solid var(--line2);padding:40px}
+.compare-x{position:absolute;top:16px;right:16px}
+.compare-title{font-size:clamp(30px,4vw,44px);margin:14px 0 26px}
+.compare-scroll{overflow-x:auto}
+.compare-table{width:100%;border-collapse:collapse;min-width:560px}
+.compare-table th,.compare-table td{padding:14px 16px;border-bottom:1px solid rgba(255,255,255,.07);text-align:left;vertical-align:top}
+.compare-table thead th{font-family:var(--serif);font-size:21px;color:var(--ivory)}
+.compare-table thead th a{color:var(--ivory)}
+.compare-table thead th a:hover{color:var(--gold-bright)}
+.compare-table tbody th{font-size:10.5px;letter-spacing:.26em;text-transform:uppercase;color:var(--muted);font-weight:600;white-space:nowrap}
+.compare-table td{color:var(--ivory);font-size:15px}
+.reserve-viz{margin-top:34px;border:1px solid var(--line2);background:#0D0F14;padding:24px 26px}
+.reserve-head{display:flex;justify-content:space-between;gap:14px;flex-wrap:wrap;font-size:11px;letter-spacing:.28em;text-transform:uppercase;color:var(--muted);font-weight:600}
+.reserve-head b{color:var(--gold-bright);letter-spacing:.06em;font-size:14px}
+.reserve-track{height:8px;background:#1C1F27;margin:18px 0 10px;overflow:hidden}
+.reserve-fill{display:block;height:100%;background:linear-gradient(90deg,#B8934A,var(--gold-bright),var(--ice));transition:width 1.2s var(--ease-slow)}
+.reserve-scale{display:flex;justify-content:space-between;color:var(--muted);font-size:11px;letter-spacing:.14em}
+@media(max-width:640px){.compare-box{padding:28px 20px}.compare-tray{bottom:12px;padding:12px 14px}}

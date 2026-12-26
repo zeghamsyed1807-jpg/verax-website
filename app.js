@@ -238,6 +238,22 @@ function renderWatches(scope){
 }
 window.veraxRenderWatches=renderWatches;
 
+/* material / movement derived from the real spec text */
+window.veraxMaterial=function(p){var c=((p.specs&&p.specs.Case)||"").toLowerCase();
+ if(c.indexOf("ceramic")>-1)return "Ceramic";
+ if(c.indexOf("gold")>-1)return "Champagne Gold";
+ if(c.indexOf("titanium")>-1)return "Titanium";
+ if(c.indexOf("steel")>-1)return "Steel";
+ return "Other"};
+window.veraxMovementType=function(p){var m=((p.specs&&p.specs.Movement)||"").toLowerCase();
+ if(m.indexOf("tourbillon")>-1)return "Tourbillon";
+ if(m.indexOf("chrono")>-1)return "Chronograph";
+ if(m.indexOf("skeleton")>-1)return "Skeleton";
+ if(m.indexOf("gmt")>-1)return "GMT";
+ if(m.indexOf("moonphase")>-1)return "Moonphase";
+ if(m.indexOf("hand-wound")>-1)return "Hand-Wound";
+ return "Automatic"};
+
 /* ---------------- product card ---------------- */
 window.veraxCard=function(p){
  return '<article class="product-card" data-tilt>'+
@@ -250,7 +266,8 @@ window.veraxCard=function(p){
  '<div class="price">'+(p.oldPrice?'<s>'+money(p.oldPrice)+'</s>':"")+money(p.price)+'</div>'+
  '<div class="product-actions"><button class="btn small buy-now-btn" data-buy-now="'+p.id+'">Buy Now</button>'+
  '<button class="btn small ghost" data-add-cart="'+p.id+'">Add to Cart</button>'+
- '<button class="btn small ghost" data-quick="'+p.id+'">Quick View</button></div></div></article>';
+ '<button class="btn small ghost" data-quick="'+p.id+'">Quick View</button></div>'+
+ '<button class="compare-btn" data-compare="'+p.id+'" type="button" aria-pressed="false">+ Compare</button></div></article>';
 };
 
 /* ---------------- cart + wishlist state ---------------- */
@@ -274,6 +291,74 @@ window.veraxWish={
  items:function(){return wish}
 };
 function syncWishUI(){$$("[data-wish]").forEach(function(b){var on=window.veraxWish.has(b.dataset.wish);b.classList.toggle("on",on);b.textContent=on?"♥":"♡"})}
+
+/* ---------------- compare (2-3 real references, specs table) ---------------- */
+var compare=load("verax_compare",[]).filter(function(id){
+ return VERAX_DATA.products.some(function(p){return p.id===id})}).slice(0,3);
+window.veraxCompare={
+ items:function(){return compare.slice()},
+ has:function(id){return compare.indexOf(id)>-1},
+ toggle:function(id){
+  var i=compare.indexOf(id);
+  if(i>-1)compare.splice(i,1);
+  else{if(compare.length>=3)return "full";compare.push(id)}
+  save("verax_compare",compare);syncCompareUI();return i===-1},
+ clear:function(){compare=[];save("verax_compare",compare);syncCompareUI()}
+};
+var cmpTray=document.createElement("div");cmpTray.className="compare-tray";
+cmpTray.setAttribute("role","region");cmpTray.setAttribute("aria-label","Compare watches");
+document.body.appendChild(cmpTray);
+var cmpModal=document.createElement("div");cmpModal.className="compare-modal";
+cmpModal.setAttribute("role","dialog");cmpModal.setAttribute("aria-modal","true");
+cmpModal.setAttribute("aria-label","Watch comparison");cmpModal.style.display="none";
+document.body.appendChild(cmpModal);
+function syncCompareUI(){
+ $$("[data-compare]").forEach(function(b){
+  var on=window.veraxCompare.has(b.dataset.compare);
+  b.classList.toggle("on",on);b.setAttribute("aria-pressed",on?"true":"false");
+  b.textContent=on?"\u2713 In Compare":"+ Compare"});
+ if(!compare.length){cmpTray.classList.remove("show");cmpTray.innerHTML="";return}
+ var names=compare.map(function(id){return window.veraxProduct(id).name}).join(" \u00b7 ");
+ cmpTray.innerHTML='<span class="compare-names">Compare: <b>'+window.veraxEsc(names)+'</b> ('+compare.length+'/3)</span>'+
+  '<button class="btn small" data-cmp-open type="button" '+(compare.length<2?"disabled":"")+'>Compare Now</button>'+
+  '<button class="btn small ghost" data-cmp-clear type="button">Clear</button>';
+ cmpTray.classList.add("show");
+}
+function openCompare(){
+ if(compare.length<2)return;
+ var ps=compare.map(function(id){return window.veraxProduct(id)});
+ function row(label,fn){return "<tr><th>"+label+"</th>"+ps.map(function(p){
+  return "<td>"+window.veraxEsc(fn(p))+"</td>"}).join("")+"</tr>"}
+ cmpModal.innerHTML='<div class="compare-box"><button class="x-btn compare-x" data-cmp-close aria-label="Close comparison">\u2715</button>'+
+  '<span class="eyebrow">Side by Side</span><h2 class="serif compare-title">Compare <em>references</em></h2>'+
+  '<div class="compare-scroll"><table class="compare-table"><thead><tr><th></th>'+
+  ps.map(function(p){return '<th><a href="product.html?id='+p.id+'">'+window.veraxEsc(p.name)+'</a><div class="ref">REF '+window.veraxEsc(p.ref)+'</div></th>'}).join("")+
+  "</tr></thead><tbody>"+
+  row("Price",function(p){return money(p.price)})+
+  row("Collection",function(p){return window.veraxCollectionName(p.collection)})+
+  row("Availability",function(p){return p.stock>0?(p.stock<=3?"Only "+p.stock+" remaining":"In stock ("+p.stock+")"):"Out of stock"})+
+  row("Case",function(p){return (p.specs&&p.specs.Case)||"\u2014"})+
+  row("Material",function(p){return window.veraxMaterial(p)})+
+  row("Movement",function(p){return (p.specs&&p.specs.Movement)||"\u2014"})+
+  row("Power Reserve",function(p){return (p.specs&&p.specs.Reserve)||"\u2014"})+
+  row("Frequency",function(p){return (p.specs&&p.specs.Frequency)||"\u2014"})+
+  row("Crystal",function(p){return (p.specs&&p.specs.Crystal)||"\u2014"})+
+  row("Water Resistance",function(p){return (p.specs&&p.specs.Water)||"\u2014"})+
+  '<tr><th></th>'+ps.map(function(p){
+   return '<td><button class="btn small buy-now-btn" data-buy-now="'+p.id+'" type="button">Buy Now</button></td>'}).join("")+"</tr>"+
+  "</tbody></table></div></div>";
+ cmpModal.style.display="flex";
+ var x=cmpModal.querySelector("[data-cmp-close]");if(x)x.focus();
+}
+function closeCompare(){cmpModal.style.display="none"}
+cmpTray.addEventListener("click",function(e){
+ if(e.target.closest("[data-cmp-open]"))openCompare();
+ if(e.target.closest("[data-cmp-clear]"))window.veraxCompare.clear();
+});
+cmpModal.addEventListener("click",function(e){
+ if(e.target===cmpModal||e.target.closest("[data-cmp-close]"))closeCompare();
+});
+document.addEventListener("keydown",function(e){if(e.key==="Escape")closeCompare()});
 
 /* ---------------- injected UI: toast, drawer, search, quick view ---------------- */
 var toastEl=document.createElement("div");toastEl.className="toast";document.body.appendChild(toastEl);
@@ -764,7 +849,7 @@ function bindDynamic(scope){
   card.addEventListener("mouseleave",function(){card.style.transform=""});
  });
 }
-window.veraxBind=bindDynamic;
+window.veraxBind=function(root){bindDynamic(root);syncCompareUI();syncWishUI()};
 document.addEventListener("click",function(e){
  var buy=e.target.closest("[data-buy-now]");
  if(buy){var bp=window.veraxProduct(buy.dataset.buyNow);
@@ -777,6 +862,11 @@ document.addEventListener("click",function(e){
  var wishBtn=e.target.closest("[data-wish]");
  if(wishBtn){var on=window.veraxWish.toggle(wishBtn.dataset.wish);
   window.veraxToast(on?"Saved to your <b>wishlist</b>.":"Removed from wishlist.");return}
+ var cmp=e.target.closest("[data-compare]");
+ if(cmp){var r=window.veraxCompare.toggle(cmp.dataset.compare);
+  if(r==="full")window.veraxToast("Compare holds <b>3 watches</b> — remove one first.");
+  else window.veraxToast(r?"Added to <b>compare</b>.":"Removed from compare.");
+  return}
  var quick=e.target.closest("[data-quick]");
  if(quick){window.veraxQuickView(quick.dataset.quick);return}
  if(e.target.closest("[data-open-cart]")){openDrawer();return}
@@ -989,6 +1079,18 @@ function applyContent(c){
    if(fp)fp.textContent=foot.text;
   }
   var contact=c.contact;
+  if(contact){
+   var digits=String(contact.phone||"").replace(/[^0-9]/g,"");
+   if(digits.indexOf("0")===0)digits="92"+digits.slice(1);
+   var hasPhone=digits.length>=10;
+   document.querySelectorAll("[data-contact-phone]").forEach(function(a){
+    if(hasPhone){a.href="tel:+"+digits;a.textContent=contact.phone;a.style.display=""}
+    else a.style.display="none"});
+   document.querySelectorAll("[data-whatsapp]").forEach(function(a){
+    if(hasPhone){a.href="https://wa.me/"+digits+"?text="+encodeURIComponent("Hello V\u00c9RAX, I have a question about a watch.");
+     a.style.display=""}
+    else a.style.display="none"});
+  }
   if(contact&&contact.email){
    document.querySelectorAll('a[href^="mailto:"],a[data-contact-email]').forEach(function(a){
     a.href="mailto:"+contact.email;
