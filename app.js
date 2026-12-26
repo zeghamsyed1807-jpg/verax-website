@@ -827,6 +827,7 @@ $$("[data-tabs]").forEach(function(wrap){
 window.veraxValidate=function(form){
  var ok=true;
  $$("[required]",form).forEach(function(inp){
+  if(inp.checkVisibility&&!inp.checkVisibility())return; /* hidden fields never block */
   var field=inp.closest(".field")||inp.parentElement;
   var v=(inp.value||"").trim(),valid=v.length>0;
   if(inp.type==="email")valid=/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(v);

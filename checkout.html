@@ -93,6 +93,8 @@ var same=document.getElementById("sameBilling");
 ["biLine","biCity","biArea","biZip","biCountry"].forEach(function(id){document.getElementById(id).required=false});
 same.addEventListener("change",function(){
  document.getElementById("billingFields").style.display=same.checked?"none":"";
+ var ba=document.getElementById("biArea"),bc=document.getElementById("biCountry");
+ if(ba&&bc)ba.required=(!same.checked&&bc.value==="Pakistan");
  ["biLine","biCity","biArea","biZip","biCountry"].forEach(function(id){document.getElementById(id).required=!same.checked});});
 renderSummary();
 document.addEventListener("verax:cart",renderSummary);
@@ -140,7 +142,7 @@ function vxAddressHelper(prefix){
  if(!country||!city||!area)return;
  country.innerHTML="";VX_COUNTRIES.forEach(function(c){var o=document.createElement("option");o.value=c;o.textContent=c;country.appendChild(o)});
  country.value="Pakistan";
- function cities(){vxFillList(prefix+"CityList",VX_CITIES[country.value]||[]);area.required=(country.value==="Pakistan");areas()}
+ function cities(){vxFillList(prefix+"CityList",VX_CITIES[country.value]||[]);area.required=(country.value==="Pakistan"&&!(prefix==="bi"&&document.getElementById("sameBilling").checked));areas()}
  function areas(){vxFillList(prefix+"AreaList",VX_AREAS[city.value.trim()]||[]);
    var code=VX_POSTAL[city.value.trim()];if(code&&zip&&!zip.value)zip.value=code}
  country.addEventListener("change",function(){city.value="";area.value="";if(zip)zip.value="";cities()});
