@@ -248,7 +248,8 @@ window.veraxCard=function(p){
  '<h3><a href="product.html?id='+p.id+'">'+p.name+'</a></h3><div class="ref">REF '+p.ref+'</div>'+
  (p.rating>0?'<div class="stars">'+"★★★★★".slice(0,Math.round(p.rating))+' <span class="muted" style="letter-spacing:0">('+p.reviews+')</span></div>':'<div class="muted" style="font-size:12.5px;margin:4px 0">No reviews yet</div>')+
  '<div class="price">'+(p.oldPrice?'<s>'+money(p.oldPrice)+'</s>':"")+money(p.price)+'</div>'+
- '<div class="product-actions"><button class="btn small" data-add-cart="'+p.id+'">Add to Cart</button>'+
+ '<div class="product-actions"><button class="btn small buy-now-btn" data-buy-now="'+p.id+'">Buy Now</button>'+
+ '<button class="btn small ghost" data-add-cart="'+p.id+'">Add to Cart</button>'+
  '<button class="btn small ghost" data-quick="'+p.id+'">Quick View</button></div></div></article>';
 };
 
@@ -389,7 +390,8 @@ window.veraxQuickView=function(id){
    '<p style="margin-bottom:20px"><span class="pill '+(p.stock>5?"green":"red")+'">'+(p.stock>5?"In Stock":"Only "+p.stock+" Remaining")+'</span></p>'+
    '<h3 class="qv-spec-title">Specifications</h3>'+
    '<dl class="spec-list qv-specs">'+qvSpecs(p)+'</dl>'+
-   '<div class="qv-actions"><button class="btn small" data-add-cart="'+p.id+'">Add to Cart</button>'+
+   '<div class="qv-actions"><button class="btn small buy-now-btn" data-buy-now="'+p.id+'">Buy Now</button>'+
+   '<button class="btn small ghost" data-add-cart="'+p.id+'">Add to Cart</button>'+
    '<a class="btn small ghost" href="product.html?id='+p.id+'">Full Details</a></div>'+
   '</div>'+
  '</div>';
@@ -767,6 +769,10 @@ function bindDynamic(scope){
 }
 window.veraxBind=bindDynamic;
 document.addEventListener("click",function(e){
+ var buy=e.target.closest("[data-buy-now]");
+ if(buy){var bp=window.veraxProduct(buy.dataset.buyNow);
+  window.veraxCart.add({key:bp.id,id:bp.id,name:bp.name,ref:bp.ref,price:bp.price,meta:window.veraxCollectionName(bp.collection),dial:bp.dial,caseTone:bp.caseTone,strap:bp.strap,accent:bp.accent});
+  location.href="checkout.html";return}
  var add=e.target.closest("[data-add-cart]");
  if(add){var p=window.veraxProduct(add.dataset.addCart);
   window.veraxCart.add({key:p.id,id:p.id,name:p.name,ref:p.ref,price:p.price,meta:window.veraxCollectionName(p.collection),dial:p.dial,caseTone:p.caseTone,strap:p.strap,accent:p.accent});

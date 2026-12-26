@@ -124,6 +124,10 @@ h1,h2,h3,.serif{font-family:var(--serif);font-weight:500;line-height:1.06}
 .price{font-size:17px;font-weight:600;color:var(--gold-bright);margin:14px 0 18px;letter-spacing:.06em}
 .price s{color:var(--faint);font-weight:300;margin-right:10px;font-size:14px}
 .product-actions{display:flex;gap:10px;justify-content:center;flex-wrap:wrap}
+.product-actions .btn{flex:1 1 42%}
+.product-actions .buy-now-btn{flex:1 1 100%;font-size:14px;padding:14px 22px}
+.buy-now-btn{background:linear-gradient(135deg,#EBD29A,#C6A56B);color:#14100A;border-color:#EBD29A;font-weight:800;letter-spacing:.08em;text-transform:uppercase;box-shadow:0 10px 28px rgba(198,165,107,.28)}
+.buy-now-btn:hover{filter:brightness(1.07)}
 .stars{color:var(--gold);letter-spacing:.24em;font-size:13px}
 .field{margin-bottom:22px}
 .field label{display:block;font-size:10.5px;letter-spacing:.3em;text-transform:uppercase;color:var(--muted);margin-bottom:10px;font-weight:600}
