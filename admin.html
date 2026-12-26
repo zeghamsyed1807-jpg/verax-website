@@ -259,7 +259,7 @@ function fmtDate(d){
 function fmtDateTime(d){
  if(!d)return "—";
  var t=new Date(d); if(isNaN(t))return String(d);
- return fmtDate(d)+" · "+t.toLocaleTimeString("en-GB",{hour:"2-digit",minute:"2-digit"});
+ return fmtDate(d)+" · "+t.toLocaleTimeString("en-US",{hour:"numeric",minute:"2-digit",hour12:true});
 }
 function slugify(s){return String(s||"").toLowerCase().trim().replace(/[^a-z0-9]+/g,"-").replace(/^-+|-+$/g,"")}
 function uid(p){return (p||"id")+"-"+Math.random().toString(36).slice(2,9)}
@@ -718,7 +718,7 @@ function viewDashboard(){
   (recent.length?recent.map(function(o){
    return "<div class='list-row'><div><b>"+esc(o.order_number||o.id)+"</b> "+
     "<span class='mut'>"+esc(orderCustomer(o))+"</span><div class='dim small'>"+
-    esc(orderItemsText(o))+" · "+fmtDate(o.created_at)+"</div></div>"+
+    esc(orderItemsText(o))+" · "+fmtDateTime(o.created_at)+"</div></div>"+
     "<div style='text-align:right'><b>"+money(o.total)+"</b><div>"+statusTag(o.status)+" "+
     statusTag(o.payment_status||"Pending")+"</div></div></div>";
   }).join(""):emptyHTML("No orders yet","New orders will appear here."))+"</div>"+
@@ -1009,7 +1009,7 @@ function viewOrders(){
   list.map(function(o){
    var dup=duplicateTxn(o);
    return "<tr><td><b>"+esc(o.order_number||o.id)+"</b><div class='dim small'>"+
-    fmtDate(o.created_at)+"</div></td>"+
+    fmtDateTime(o.created_at)+"</div></td>"+
     "<td>"+esc(orderCustomer(o))+"<div class='dim small'>"+esc(orderEmail(o))+"</div></td>"+
     "<td class='mut'>"+esc(orderItemsText(o))+"</td>"+
     "<td><b>"+money(o.total)+"</b></td>"+
@@ -1238,7 +1238,7 @@ function openCustomer(email){
    (st.list.length?st.list.map(function(o){
      return "<div class='list-row'><div><b>"+esc(o.order_number||o.id)+"</b> "+
       "<span class='mut'>"+esc(orderItemsText(o))+"</span><div class='dim small'>"+
-      fmtDate(o.created_at)+" · "+esc(o.payment||"")+"</div></div>"+
+      fmtDateTime(o.created_at)+" · "+esc(o.payment||"")+"</div></div>"+
       "<div style='text-align:right'><b>"+money(o.total)+"</b><div>"+
       statusTag(o.status)+" "+statusTag(o.payment_status||"Pending")+"</div></div></div>";
     }).join(""):emptyHTML("No orders yet","This client has not ordered."))+
@@ -1911,7 +1911,7 @@ document.addEventListener("click",function(e){
   var inv=orderById(el.dataset.id);if(!inv)return;
   openDrawer("<div class='dim small' style='letter-spacing:.24em'>VERAX GENÈVE · INVOICE</div>"+
    "<h2>Invoice "+esc(inv.order_number||inv.id)+"</h2>"+
-   "<p class='mut'>"+fmtDate(inv.created_at)+" · "+esc(orderCustomer(inv))+" · "+
+   "<p class='mut'>"+fmtDateTime(inv.created_at)+" · "+esc(orderCustomer(inv))+" · "+
     esc(orderEmail(inv))+"</p>"+
    "<div style='margin:22px 0'>"+
    (Array.isArray(inv.items)?inv.items.map(function(i){
@@ -1931,7 +1931,7 @@ document.addEventListener("click",function(e){
   downloadCSV("verax-orders.csv",
    [["Order","Date","Customer","Email","Items","Total","Payment","Payment Status","Transaction ID","Status"]]
    .concat(S.data.orders.map(function(o){
-    return [o.order_number||o.id,fmtDate(o.created_at),orderCustomer(o),orderEmail(o),
+    return [o.order_number||o.id,fmtDateTime(o.created_at),orderCustomer(o),orderEmail(o),
      orderItemsText(o),o.total,o.payment,o.payment_status||"Pending",
      o.transaction_id||"",o.status]})));
  }
