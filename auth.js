@@ -61,11 +61,15 @@
     if (opts.headers) {
       Object.keys(opts.headers).forEach(function (k) { headers[k] = opts.headers[k]; });
     }
+    var ctrl = ("AbortController" in window) ? new AbortController() : null;
+    var timer = ctrl ? setTimeout(function () { ctrl.abort(); }, 12000) : null;
     return fetch(SUPABASE_URL + path, {
       method: opts.method || "POST",
       headers: headers,
-      body: opts.body ? JSON.stringify(opts.body) : undefined
+      body: opts.body ? JSON.stringify(opts.body) : undefined,
+      signal: ctrl ? ctrl.signal : undefined
     }).then(function (res) {
+      if (timer) clearTimeout(timer);
       return res.text().then(function (text) {
         var data = null;
         try { data = text ? JSON.parse(text) : null; } catch (e) {}
@@ -78,6 +82,12 @@
         }
         return data;
       });
+    }).catch(function (err) {
+      if (timer) clearTimeout(timer);
+      if (err && err.name === "AbortError") {
+        throw new Error("Connection timed out. Please check your internet and try again.");
+      }
+      throw err;
     });
   }
 
@@ -239,8 +249,11 @@
     var session = readSession();
     if (!session || !session.user) return Promise.reject(new Error("Not signed in"));
     var row = Object.assign({ id: session.user.id, email: session.user.email }, fields);
+    var ctrl2 = ("AbortController" in window) ? new AbortController() : null;
+    var timer2 = ctrl2 ? setTimeout(function () { ctrl2.abort(); }, 12000) : null;
     return fetch(SUPABASE_URL + "/rest/v1/profiles", {
       method: "POST",
+      signal: ctrl2 ? ctrl2.signal : undefined,
       headers: {
         "apikey": SUPABASE_KEY,
         "Authorization": "Bearer " + session.access_token,
@@ -249,8 +262,13 @@
       },
       body: JSON.stringify(row)
     }).then(function (res) {
+      if (timer2) clearTimeout(timer2);
       if (!res.ok) throw new Error("Profile save failed (" + res.status + ")");
       return res.json();
+    }).catch(function (err) {
+      if (timer2) clearTimeout(timer2);
+      if (err && err.name === "AbortError") throw new Error("Connection timed out. Please try again.");
+      throw err;
     });
   }
 

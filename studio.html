@@ -373,6 +373,19 @@ function render(){
   }).join("");
   $("#totalPrice").textContent=money(total());
 }
+/* restore a saved configuration opened from the account page */
+(function(){
+ try{
+  var q=new URLSearchParams(location.search),sid=q.get("saved");
+  if(!sid)return;
+  var list=JSON.parse(localStorage.getItem("verax_saved"))||[];
+  var hit=list.filter(function(x){return x&&x.id===sid})[0];
+  if(hit&&hit.config){
+   state=Object.assign({},DEFAULTS,hit.config,{rotY:0});
+   $("#engraving").value=state.engraving||"";
+  }
+ }catch(e){}
+})();
 render();
 stageEl.insertAdjacentHTML("afterbegin",window.veraxWatchSVG(colors()));
 if(window.Verax3D){
@@ -395,7 +408,7 @@ if(window.Verax3D){
 
 $("#saveBtn").addEventListener("click",function(){
   var saved=[];try{saved=JSON.parse(localStorage.getItem("verax_saved"))||[]}catch(e){}
-  saved.push({id:"cfg-"+Date.now(),date:new Date().toISOString(),total:total(),summary:summary(),
+  saved.push({id:"cfg-"+Date.now(),date:new Date().toISOString(),total:total(),price:total(),summary:summary(),
     config:{caseI:state.caseI,dialI:state.dialI,strapMatI:state.strapMatI,strapColI:state.strapColI,
       bezelI:state.bezelI,handsI:state.handsI,engraving:state.engraving}});
   try{localStorage.setItem("verax_saved",JSON.stringify(saved))}catch(e){}
@@ -408,7 +421,8 @@ $("#resetBtn").addEventListener("click",function(){
 $("#addCustom").addEventListener("click",function(){
   var c=colors();
   window.veraxCart.add({key:"custom-"+Date.now(),id:"custom",name:"VÉRAX Custom Studio",ref:"VX-CUSTOM",
-    price:total(),qty:1,meta:summary(),dial:c.dial,caseTone:c.caseTone,strap:c.strap,accent:c.accent});
+    price:total(),qty:1,meta:summary(),engraving:state.engraving.trim(),
+    dial:c.dial,caseTone:c.caseTone,strap:c.strap,accent:c.accent});
   document.dispatchEvent(new CustomEvent("verax:cart"));
   window.veraxToast("Your <b>custom VÉRAX</b> ("+money(total())+") was added to the cart.");
   if(window.veraxOpenCart)window.veraxOpenCart();

@@ -137,7 +137,7 @@ body.gx-lock{overflow:hidden}
 <main>
 <section class="hero" id="heroVideo">
   <div class="hero-video-wrap" id="heroVideoWrap">
-    <img src="verax-promo-poster.jpg" alt="" aria-hidden="true">
+    <img src="verax-promo-poster.jpg" alt="" aria-hidden="true" onerror="this.style.display='none'">
     <video id="heroFilm" poster="verax-promo-poster.jpg" autoplay muted loop playsinline preload="auto" aria-hidden="true">
       <source src="verax-commercial-dark.mp4" type="video/mp4">
     </video>
@@ -707,17 +707,21 @@ window.addEventListener("keydown",function(e){
 
 if(!isNaN(freezeT)){render(freezeT);return}
 document.body.classList.add("gx-lock");
+/* hard wall-clock cap: on a slow device the intro must end by 6s,
+   whatever the frame rate — scroll is never locked longer than that */
+setTimeout(finish,6000);
 /* Timer-driven (not rAF): the 3D watch loading behind the intro can
    starve rAF, which froze the galaxies and then jumped to the end.
    dt is capped so a stall pauses the intro instead of skipping the
    collision, but normal/low frame rates still run in real time. */
-var last=null,elapsed=0;
+var last=null,elapsed=0,wallStart=performance.now();
 function frame(){
   if(finished)return;
   var now=performance.now();
   if(last===null)last=now;
   var dt=Math.min((now-last)/1000,0.1);
   last=now;elapsed+=dt;
+  if(now-wallStart>=6000){finish();return}
   render(Math.min(elapsed,DUR));
   if(elapsed>=FLASH_HOLD_END)finish();
 }

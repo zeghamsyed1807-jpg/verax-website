@@ -118,7 +118,11 @@ document.addEventListener("click",function(e){
  if(dest===(location.pathname.split("/").pop()||"index.html")&&href.indexOf("#")>-1)return;
  e.preventDefault();navigating=true;Snd.tick();
  if(reduced||!window.gsap){location.href=href;return}
- var tl=gsap.timeline({onComplete:function(){location.href=href}});
+ /* fallback: navigation must never be trapped by a stalled timeline */
+ var navDone=false;
+ function go(){if(navDone)return;navDone=true;location.href=href}
+ setTimeout(go,1400);
+ var tl=gsap.timeline({onComplete:go});
  tl.set(curtain,{transformOrigin:"bottom"})
    .to(curtain,{scaleY:1,duration:.55,ease:"power4.inOut"})
    .to("#vxCurtain .vx-word",{opacity:1,duration:.35},"-=.18")

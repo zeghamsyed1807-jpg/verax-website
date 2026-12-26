@@ -35,7 +35,7 @@
 
 <section data-panel="profile" style="display:none"><div class="panel"><span class="eyebrow">Profile</span><h2 class="serif" style="font-size:38px;margin:14px 0 28px">Personal Details</h2>
 <form id="profileForm" novalidate><div class="form-grid">
-<div class="field"><label>Full Name</label><input class="input" id="pfName" required placeholder="Your full name"><div class="error-msg">This field is required.</div></div><div class="field"><label>Email</label><input class="input" id="pfEmail" type="email" required placeholder="you@example.com"><div class="error-msg">Please enter a valid email address.</div></div><div class="field"><label>Phone</label><input class="input" id="pfPhone" placeholder="+41 …"><div class="error-msg">This field is required.</div></div><div class="field"><label>Preferred Boutique</label><select class="input" id="pfBoutique"><option>Geneva Atelier</option><option>London</option><option>Dubai</option><option>Singapore</option><option>New York</option></select><div class="error-msg">This field is required.</div></div>
+<div class="field"><label>Full Name</label><input class="input" id="pfName" required placeholder="Your full name"><div class="error-msg">This field is required.</div></div><div class="field"><label>Email</label><input class="input" id="pfEmail" type="email" required placeholder="you@example.com"><div class="error-msg">Please enter a valid email address.</div></div><div class="field"><label>Phone</label><input class="input" id="pfPhone" placeholder="+92 3XX XXXXXXX"><div class="error-msg">This field is required.</div></div><div class="field"><label>Preferred Boutique</label><select class="input" id="pfBoutique"><option>Geneva Atelier</option><option>London</option><option>Dubai</option><option>Singapore</option><option>New York</option></select><div class="error-msg">This field is required.</div></div>
 </div><button class="btn small" type="submit">Save Profile</button>
 <p class="muted" style="font-size:12.5px;margin-top:14px">Saved to your VÉRAX account (Supabase).</p></form></div></section>
 
@@ -162,8 +162,8 @@ document.getElementById("statSaved").textContent=saved.length;
 document.getElementById("savedGrid").innerHTML=saved.length?saved.map(function(s,i){
  var name=typeof s==="string"?s:(s.name||s.title||"Custom Configuration "+(i+1));
  var meta=typeof s==="string"?"":(s.meta||s.summary||[s.case,s.dial,s.strap,s.accent].filter(Boolean).join(" · "));
- var price=(s&&s.price)?veraxMoney(s.price):"";
- return '<article class="card"><span class="pill ice-p">Custom Studio</span><h3>'+esc(name)+'</h3>'+(meta?'<p>'+esc(meta)+'</p>':"")+(price?'<div class="price">'+price+'</div>':"")+'<p style="margin-top:16px"><a class="link-arrow" href="studio.html">Open in Studio</a></p></article>'}).join("")
+ var price=(s&&(s.price||s.total))?veraxMoney(s.price||s.total):"";
+ return '<article class="card"><span class="pill ice-p">Custom Studio</span><h3>'+esc(name)+'</h3>'+(meta?'<p>'+esc(meta)+'</p>':"")+(price?'<div class="price">'+price+'</div>':"")+'<p style="margin-top:16px"><a class="link-arrow" href="studio.html'+(s&&s.id?'?saved='+encodeURIComponent(s.id):'')+'">Open in Studio</a></p></article>'}).join("")
  :'<div class="empty" style="grid-column:1/-1"><h3>No saved configurations</h3><p>Design your own reference in the Custom Studio and save it here.</p><br><a class="btn small" href="studio.html">Open Custom Studio</a></div>';
 document.querySelectorAll("[data-setting]").forEach(function(t){t.addEventListener("change",function(){veraxToast("<b>"+t.dataset.setting+"</b> "+(t.checked?"enabled":"disabled")+".")})});
 function signOut(){VeraxAuth.signOut().then(function(){veraxToast("You have been <b>signed out</b>.");setTimeout(function(){location.href="login.html"},600)})}

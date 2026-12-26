@@ -22,7 +22,7 @@
 <div id="checkoutRoot">
 <form id="checkoutForm" novalidate><div class="co-layout"><div>
 <section class="panel co-sec"><span class="eyebrow">01 · Contact</span><h2>Contact Details</h2><div class="form-grid">
-<div class="field"><label>Full Name</label><input class="input" id="coName" required placeholder="Your full name"><div class="error-msg">This field is required.</div></div><div class="field"><label>Email</label><input class="input" id="coEmail" type="email" required placeholder="you@example.com"><div class="error-msg">Please enter a valid email address.</div></div><div class="field"><label>Phone</label><input class="input" id="coPhone" required placeholder="+41 …"><div class="error-msg">This field is required.</div></div>
+<div class="field"><label>Full Name</label><input class="input" id="coName" required placeholder="Your full name"><div class="error-msg">This field is required.</div></div><div class="field"><label>Email</label><input class="input" id="coEmail" type="email" required placeholder="you@example.com"><div class="error-msg">Please enter a valid email address.</div></div><div class="field"><label>Phone</label><input class="input" id="coPhone" required placeholder="+92 3XX XXXXXXX"><div class="error-msg">This field is required.</div></div>
 </div></section>
 <section class="panel co-sec"><span class="eyebrow">02 · Shipping</span><h2>Shipping Address</h2>
 <div class="form-grid"><div class="field"><label>Country</label><select class="input" id="shCountry" required></select><div class="error-msg">This field is required.</div></div><div class="field"><label>City</label><input class="input" id="shCity" required placeholder="Start typing your city" list="shCityList" autocomplete="address-level2"><datalist id="shCityList"></datalist><div class="error-msg">This field is required.</div></div><div class="field"><label>Area / Town</label><input class="input" id="shArea" placeholder="Start typing your area" list="shAreaList" autocomplete="address-level3"><datalist id="shAreaList"></datalist><div class="error-msg">This field is required.</div></div><div class="field"><label>Address Line</label><input class="input" id="shLine" required placeholder="House / street / block" autocomplete="street-address"><div class="error-msg">This field is required.</div></div><div class="field"><label>Postal Code</label><input class="input" id="shZip" required placeholder="Postal code" autocomplete="postal-code"><div class="error-msg">This field is required.</div></div></div><p class="muted" style="font-size:12.5px;margin-top:10px">Start typing — country, city and area suggestions will appear. Choose one or type your own.</p>
@@ -216,7 +216,7 @@ document.getElementById("checkoutForm").addEventListener("submit",function(e){
   document.getElementById("shZip").value.trim(),
   document.getElementById("shCountry").value.trim()].filter(Boolean).join(", ");
  var items=veraxCart.items().map(function(i){
-  return {id:i.id,name:i.name,ref:i.ref||"",qty:i.qty,price:i.price,meta:i.meta||""}});
+  return {id:i.id,name:i.name,ref:i.ref||"",qty:i.qty,price:i.price,meta:i.meta||"",engraving:i.engraving||""}});
  var full={
   user_id:session.user.id,order_number:orderNo,items:items,total:t.total,
   status:"Pending",payment:pay?pay.value:"Bank Transfer",payment_status:"Pending",

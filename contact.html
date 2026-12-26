@@ -146,23 +146,23 @@ select.input option{background:#0B0C11;color:var(--ivory)}
 </div>
 
 <div class="cx-pane on" data-cx-pane="message">
-<form data-validate data-success="Thank you. The concierge will reply within one business day. (Sample form — no message was sent.)">
+<form data-validate >
 <div class="form-grid">
 <div class="field"><label>Full Name</label><input class="input" name="name" required placeholder="Your name" autocomplete="name"><div class="error-msg">Please enter your full name.</div></div>
 <div class="field"><label>Email</label><input class="input" type="email" name="email" required placeholder="you@example.com" autocomplete="email"><div class="error-msg">Please enter a valid email address.</div></div>
 </div>
 <div class="form-grid">
-<div class="field"><label>Phone <span style="text-transform:none;letter-spacing:0">(optional)</span></label><input class="input" type="tel" name="phone" placeholder="+41 …" autocomplete="tel"></div>
+<div class="field"><label>Phone <span style="text-transform:none;letter-spacing:0">(optional)</span></label><input class="input" type="tel" name="phone" placeholder="+92 3XX XXXXXXX" autocomplete="tel"></div>
 <div class="field"><label>Subject</label><select class="input" name="subject" required><option value="">Select a topic…</option><option>Order assistance</option><option>Private appointment</option><option>Warranty &amp; servicing</option><option>Custom Studio commission</option><option>Press &amp; partnerships</option><option>Other</option></select><div class="error-msg">Please select a topic.</div></div>
 </div>
 <div class="field"><label>Message</label><textarea class="input" name="message" rows="6" required data-min="10" placeholder="Tell us how we can help…"></textarea><div class="error-msg">Please write a message of at least 10 characters.</div></div>
-<button class="btn block" type="submit">Send Message</button>
-<p class="cx-note">Frontend demonstration form — connect your CRM or email API to receive messages.</p>
+<button class="btn block" type="submit" aria-label="Send message to the atelier">Send Message</button>
+<p class="cx-note">Sending opens your email app addressed to the atelier — press Send there and we will reply.</p>
 </form>
 </div>
 
 <div class="cx-pane" data-cx-pane="appointment">
-<form data-validate data-success="Appointment requested. The concierge will confirm your private viewing by email. (Sample form — nothing was booked.)">
+<form data-validate >
 <div class="form-grid">
 <div class="field"><label>Full Name</label><input class="input" name="name" required placeholder="Your name" autocomplete="name"><div class="error-msg">Please enter your full name.</div></div>
 <div class="field"><label>Email</label><input class="input" type="email" name="email" required placeholder="you@example.com" autocomplete="email"><div class="error-msg">Please enter a valid email address.</div></div>
@@ -176,7 +176,7 @@ select.input option{background:#0B0C11;color:var(--ivory)}
 <div class="field"><label>Guests</label><select class="input" name="guests"><option>Just myself</option><option>2 guests</option><option>3 guests</option><option>4+ guests</option></select></div>
 </div>
 <div class="field"><label>Notes <span style="text-transform:none;letter-spacing:0">(optional)</span></label><textarea class="input" name="notes" rows="4" placeholder="References you wish to view, occasions, preferences…"></textarea></div>
-<button class="btn block" type="submit">Request Appointment</button>
+<button class="btn block" type="submit" aria-label="Request a private appointment">Request Appointment</button>
 <p class="cx-note">Private viewings are held at Rue du Rhône 24, Geneva. Confirmation is sent by the concierge.</p>
 </form>
 </div>

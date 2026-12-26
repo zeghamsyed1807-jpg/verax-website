@@ -1,0 +1,12 @@
+User-agent: *
+Allow: /
+Disallow: /admin.html
+Disallow: /admin-
+Disallow: /account.html
+Disallow: /checkout.html
+Disallow: /cart.html
+Disallow: /login.html
+Disallow: /register.html
+Disallow: /order-tracking.html
+
+Sitemap: https://verax-website-nine.vercel.app/sitemap.xml

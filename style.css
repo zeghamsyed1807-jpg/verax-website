@@ -435,3 +435,6 @@ html,body{overflow-x:clip}
  .steps .step{min-width:0;padding:14px 12px}
  .steps .step b{font-size:17px}
 }
+
+/* accessibility: visible keyboard focus everywhere */
+a:focus-visible,button:focus-visible,input:focus-visible,select:focus-visible,textarea:focus-visible,[tabindex]:focus-visible{outline:2px solid var(--gold-bright,#EBD29A);outline-offset:3px;border-radius:2px}

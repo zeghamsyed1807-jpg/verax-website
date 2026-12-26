@@ -262,7 +262,7 @@ window.veraxCart={
  count:function(){return cart.reduce(function(s,i){return s+i.qty},0)},
  total:function(){return cart.reduce(function(s,i){return s+i.qty*i.price},0)},
  add:function(item){var f=cart.filter(function(i){return i.key===item.key})[0];
-  if(f)f.qty+=item.qty||1;else cart.push({key:item.key,id:item.id||"",name:item.name,ref:item.ref||"",price:item.price,qty:item.qty||1,meta:item.meta||"",dial:item.dial,caseTone:item.caseTone,strap:item.strap,accent:item.accent});
+  if(f)f.qty+=item.qty||1;else cart.push({key:item.key,id:item.id||"",name:item.name,ref:item.ref||"",price:item.price,qty:item.qty||1,meta:item.meta||"",engraving:item.engraving||"",dial:item.dial,caseTone:item.caseTone,strap:item.strap,accent:item.accent});
   save("verax_cart",cart);syncCartUI();},
  setQty:function(key,q){cart.forEach(function(i){if(i.key===key)i.qty=Math.max(1,q)});save("verax_cart",cart);syncCartUI()},
  remove:function(key){cart=cart.filter(function(i){return i.key!==key});save("verax_cart",cart);syncCartUI()},
@@ -559,12 +559,9 @@ if(window.matchMedia("(hover:hover) and (pointer:fine)").matches){
 
 
 /* ---------------- footer hover mega-box ----------------
-   Footer ke kisi link (Collections watches, Maison, Client Care,
-   VÉRAX Circle) par cursor le jao to upar bara floating box khulta
-   hai: left mein live 3D watch, right mein usi cheez ki saari
-   maloomat — collections par specifications + price, baaki par
-   relevant info aur quick links. Cursor hatate hi band. Box ke
-   andar ja kar links click bhi kar sakte ho. Touch par nahi. */
+   Hovering a footer link opens a large floating panel: a live 3D
+   watch on the left, specifications / information and quick links
+   on the right. It closes when the cursor leaves. Desktop only. */
 var fm=document.createElement("div");
 fm.className="footer-mega";fm.setAttribute("aria-hidden","true");
 document.body.appendChild(fm);
@@ -592,18 +589,18 @@ function fmCancelHide(){
  if(fmHideTimer){clearTimeout(fmHideTimer);fmHideTimer=null}
 }
 var FM_INFO={
- "studio.html":{p:"skeleton-prime",eyebrow:"Custom Studio",title:"Build Your Own VÉRAX",desc:"Case, dial, bezel, hands aur strap — har part khud choose karo. Part par click karo, woh apni jagah lock ho jata hai, price live badalti hai.",rows:[["Parts","9 live 3D components"],["Options","Dial · Bezel · Strap · Hands"],["Engraving","Case back, your words"],["From","$14,600"]],links:[["Open Custom Studio","studio.html"],["See Engineering Lab","engineering-lab.html"]]},
- "our-story.html":{p:"aurum-tourbillon",eyebrow:"Maison",title:"Machines Should Have Souls",desc:"214 parts agreeing, 28,800 times an hour, to keep a promise. That agreement is the luxury — Geneva atelier se har watch haath se banti hai.",rows:[["Atelier","Geneva, Switzerland"],["Components","214 per calibre"],["Guarantee","100-year service"],["Flagship","Aurum Tourbillon · 88 pieces"]],links:[["Read Our Story","our-story.html"],["Our Craftsmanship","craftsmanship.html"]]},
- "craftsmanship.html":{p:"heritage-1962",eyebrow:"Maison",title:"Finished By Hand",desc:"Ek bevel par gyarah ghante. Har bridge hand-bevelled, har dial haath se lacquer — is liye koi do VÉRAX bilkul ek jaisi nahi hotin.",rows:[["Bevelling","11 hours per bridge"],["Dial","Hand lacquered"],["Assembly","One watchmaker, start to finish"],["Testing","21 days, 5 positions"]],links:[["Explore Craftsmanship","craftsmanship.html"],["Engineering Lab","engineering-lab.html"]]},
- "engineering-lab.html":{p:"skeleton-prime",eyebrow:"Maison",title:"Inside The Machine",desc:"Watch ke saare parts alag karke dekho, click par part apni jagah lock hota hai. Gear train, balance wheel aur har part ki tolerance — sab live 3D mein.",rows:[["Movement","VX-214 skeleton"],["Components","214, open architecture"],["Power Reserve","80 hours"],["Frequency","21,600 vph"]],links:[["Enter Engineering Lab","engineering-lab.html"],["Custom Studio","studio.html"]]},
- "journal.html":{p:"heritage-ivory",eyebrow:"Maison",title:"The VÉRAX Journal",desc:"Calibre ki anatomy, gold finishing, collector guides aur atelier stories — mahine mein nayi dispatch.",rows:[["Latest","Inside the VX-900"],["Categories","Engineering · Watchmaking"],["Reading","4–10 minute stories"],["Dispatch","One a month"]],links:[["Read The Journal","journal.html"],["Join The Circle","contact.html"]]},
- "contact.html":{p:"obsidian-one",eyebrow:"Client Care",title:"Contact & Support",desc:"Sawal ho, service chahiye ho ya private viewing — hamari client care team har roz jawab deti hai.",rows:[["Response","Within 24 hours"],["Atelier","Geneva, Switzerland"],["Warranty","5-year international"],["Service","100-year guarantee"]],links:[["Contact Us","contact.html"],["Order Tracking","order-tracking.html"]]},
- "order-tracking.html":{p:"titanium-abyss",eyebrow:"Client Care",title:"Track Your Order",desc:"Order number daalo aur dekho tumhari watch kahan hai — atelier se tumhare darwaze tak, har step live.",rows:[["Delivery","Insured, worldwide"],["Duties","Calculated at checkout"],["Packaging","VÉRAX presentation case"],["Returns","30 days, unworn"]],links:[["Track An Order","order-tracking.html"],["My Account","account.html"]]},
- "account.html":{p:"heritage-1962",eyebrow:"Client Care",title:"My Account",desc:"Orders, wishlist, saved configurations aur addresses — sab ek jagah, tumhare naam ke saath.",rows:[["Orders","Full history + tracking"],["Wishlist","Saved references"],["Studio","Your configurations"],["Circle","Member previews"]],links:[["Open My Account","account.html"],["Shopping Cart","cart.html"]]},
- "cart.html":{p:"noir-chronograph",eyebrow:"Client Care",title:"Shopping Cart",desc:"Jo watches choose ki hain woh yahan hain. Checkout par insured delivery aur duties saaf dikhti hain — koi surprise nahi.",rows:[["Delivery","Complimentary, insured"],["Payment","Card · Bank transfer"],["Discount","VERAX10 · 10% off"],["Returns","30 days, unworn"]],links:[["View Cart","cart.html"],["Continue Shopping","collections.html"]]},
- "circle":{p:"aurum-tourbillon",eyebrow:"The VÉRAX Circle",title:"Private Previews First",desc:"Limited editions sab se pehle Circle members ko dikhti hain. Mahine mein ek dispatch — private previews, atelier stories, koi spam nahi.",rows:[["Previews","Before public launch"],["Limited Editions","88-piece runs, first access"],["Dispatch","One a month"],["Joining","Free, email only"]],links:[["Join Below In Footer","contact.html"],["See Limited Edition","collections.html?c=limited"]]},
+ "studio.html":{p:"skeleton-prime",eyebrow:"Custom Studio",title:"Build Your Own VÉRAX",desc:"Choose every part yourself — case, dial, bezel, hands and strap. Click a part and it locks into place while the price updates live.",rows:[["Parts","9 live 3D components"],["Options","Dial · Bezel · Strap · Hands"],["Engraving","Case back, your words"],["From","$16,400"]],links:[["Open Custom Studio","studio.html"],["See Engineering Lab","engineering-lab.html"]]},
+ "our-story.html":{p:"aurum-tourbillon",eyebrow:"Maison",title:"Machines Should Have Souls",desc:"214 parts agreeing, 28,800 times an hour, to keep a promise. That agreement is the luxury — every watch is made by hand in the Geneva atelier.",rows:[["Atelier","Geneva, Switzerland"],["Components","214 per calibre"],["Guarantee","100-year service"],["Flagship","Aurum Tourbillon · 88 pieces"]],links:[["Read Our Story","our-story.html"],["Our Craftsmanship","craftsmanship.html"]]},
+ "craftsmanship.html":{p:"heritage-1962",eyebrow:"Maison",title:"Finished By Hand",desc:"Eleven hours on a single bevel. Every bridge is hand-bevelled and every dial hand-lacquered — which is why no two VÉRAX watches are exactly alike.",rows:[["Bevelling","11 hours per bridge"],["Dial","Hand lacquered"],["Assembly","One watchmaker, start to finish"],["Testing","21 days, 5 positions"]],links:[["Explore Craftsmanship","craftsmanship.html"],["Engineering Lab","engineering-lab.html"]]},
+ "engineering-lab.html":{p:"skeleton-prime",eyebrow:"Maison",title:"Inside The Machine",desc:"Take the watch apart and inspect every component. Click a part to lock it home — gear train, balance wheel and tolerances, all in live 3D.",rows:[["Movement","VX-214 skeleton"],["Components","214, open architecture"],["Power Reserve","80 hours"],["Frequency","21,600 vph"]],links:[["Enter Engineering Lab","engineering-lab.html"],["Custom Studio","studio.html"]]},
+ "journal.html":{p:"heritage-ivory",eyebrow:"Maison",title:"The VÉRAX Journal",desc:"Calibre anatomy, gold finishing, collector guides and atelier stories — a new dispatch every month.",rows:[["Latest","Inside the VX-900"],["Categories","Engineering · Watchmaking"],["Reading","4–10 minute stories"],["Dispatch","One a month"]],links:[["Read The Journal","journal.html"],["Join The Circle","contact.html"]]},
+ "contact.html":{p:"obsidian-one",eyebrow:"Client Care",title:"Contact & Support",desc:"Questions, servicing or a private viewing — our client care team replies every day.",rows:[["Response","Within 24 hours"],["Atelier","Geneva, Switzerland"],["Warranty","5-year international"],["Service","100-year guarantee"]],links:[["Contact Us","contact.html"],["Order Tracking","order-tracking.html"]]},
+ "order-tracking.html":{p:"titanium-abyss",eyebrow:"Client Care",title:"Track Your Order",desc:"Enter your order number and follow your watch from the atelier to your door, step by step.",rows:[["Delivery","Insured, worldwide"],["Duties","Calculated at checkout"],["Packaging","VÉRAX presentation case"],["Returns","30 days, unworn"]],links:[["Track An Order","order-tracking.html"],["My Account","account.html"]]},
+ "account.html":{p:"heritage-1962",eyebrow:"Client Care",title:"My Account",desc:"Orders, wishlist, saved configurations and addresses — everything in one place, under your name.",rows:[["Orders","Full history + tracking"],["Wishlist","Saved references"],["Studio","Your configurations"],["Circle","Member previews"]],links:[["Open My Account","account.html"],["Shopping Cart","cart.html"]]},
+ "cart.html":{p:"noir-chronograph",eyebrow:"Client Care",title:"Shopping Cart",desc:"Your chosen watches live here. Delivery and payment are shown clearly at checkout — no surprises.",rows:[["Delivery","Complimentary, insured"],["Payment","Bank · JazzCash · Easypaisa · COD"],["Discount","VERAX10 · 10% off"],["Returns","30 days, unworn"]],links:[["View Cart","cart.html"],["Continue Shopping","collections.html"]]},
+ "circle":{p:"aurum-tourbillon",eyebrow:"The VÉRAX Circle",title:"Private Previews First",desc:"Limited editions are shown to Circle members first. One dispatch a month — private previews and atelier stories, never spam.",rows:[["Previews","Before public launch"],["Limited Editions","88-piece runs, first access"],["Dispatch","One a month"],["Joining","Free, email only"]],links:[["Join Below In Footer","contact.html"],["See Limited Edition","collections.html?c=limited"]]},
 
- "index.html":{p:"aurum-tourbillon",eyebrow:"VÉRAX Genève",title:"Engineered Beyond Time",desc:"Futuristic Swiss watchmaking. Galaxy se shuru hone wali kahani, haath se bani mechanical art par khatam hoti hai.",rows:[["Flagship","Aurum Tourbillon"],["Collections","6 · 20 references"],["Atelier","Geneva, Switzerland"],["Warranty","5-year international"]],links:[["Explore Collections","collections.html"],["Custom Studio","studio.html"]]}
+ "index.html":{p:"aurum-tourbillon",eyebrow:"VÉRAX Genève",title:"Engineered Beyond Time",desc:"Futuristic Swiss watchmaking — a story that begins with colliding galaxies and ends as hand-finished mechanical art.",rows:[["Flagship","Aurum Tourbillon"],["Collections","6 · 12 references"],["Atelier","Geneva, Switzerland"],["Warranty","5-year international"]],links:[["Explore Collections","collections.html"],["Custom Studio","studio.html"]]}
 };
 function fmContent(anchor){
  var href=(anchor.getAttribute&&anchor.getAttribute("href"))||"";
@@ -791,7 +788,10 @@ var nav=$(".nav");
 function onScroll(){if(nav)nav.classList.toggle("scrolled",window.scrollY>40)}
 window.addEventListener("scroll",onScroll,{passive:true});onScroll();
 var menuBtn=$(".menu-btn"),navLinks=$(".nav-links");
-if(menuBtn&&navLinks)menuBtn.addEventListener("click",function(){navLinks.classList.toggle("open");menuBtn.textContent=navLinks.classList.contains("open")?"✕":"☰"});
+if(menuBtn){menuBtn.setAttribute("aria-label","Open menu");menuBtn.setAttribute("aria-expanded","false")}
+$$("[data-open-search]").forEach(function(b){b.setAttribute("aria-label","Search watches")});
+$$("[data-open-cart]").forEach(function(b){b.setAttribute("aria-label","Open shopping cart")});
+if(menuBtn&&navLinks)menuBtn.addEventListener("click",function(){navLinks.classList.toggle("open");var open=navLinks.classList.contains("open");menuBtn.textContent=open?"✕":"☰";menuBtn.setAttribute("aria-expanded",open?"true":"false");menuBtn.setAttribute("aria-label",open?"Close menu":"Open menu")});
 var page=(location.pathname.split("/").pop()||"index.html").toLowerCase();
 $$(".nav-links a,.side-link").forEach(function(a){
  var href=(a.getAttribute("href")||"").split("#")[0].toLowerCase();
@@ -842,22 +842,77 @@ window.veraxValidate=function(form){
   pw.classList.toggle("err",!match);var f=pw.closest(".field");if(f)f.classList.toggle("invalid",!match);if(!match)ok=false}
  return ok;
 };
+/* Honest contact route: messages go through the visitor's own email
+   app to the contact email published in the admin Content Manager
+   (site_content.contact.email). If no contact email is published yet,
+   say so plainly — never pretend a message was sent or saved. */
+function veraxContactEmail(){
+ try{
+  var c=JSON.parse(localStorage.getItem("verax_site_content")||"null");
+  if(c&&c.contact&&/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(c.contact.email||""))return Promise.resolve(c.contact.email);
+ }catch(e){}
+ var ctrl=("AbortController" in window)?new AbortController():null;
+ var timer=ctrl?setTimeout(function(){ctrl.abort()},6000):null;
+ return fetch("https://vnafwdcxjqrrbealhiub.supabase.co/rest/v1/site_content?select=value&key=eq.contact&published=eq.true",
+  {headers:{"apikey":"sb_publishable_8YEPYx7F4wQ8hCn6OqfyWw_ybTGdCm5",
+            "Authorization":"Bearer sb_publishable_8YEPYx7F4wQ8hCn6OqfyWw_ybTGdCm5"},
+   signal:ctrl?ctrl.signal:undefined})
+  .then(function(r){return r.ok?r.json():[]})
+  .then(function(rows){
+   var em=rows&&rows[0]&&rows[0].value?rows[0].value.email:"";
+   return /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(em||"")?em:"";
+  }).catch(function(){return ""})
+  .then(function(em){if(timer)clearTimeout(timer);return em});
+}
+function veraxMailto(subject,bodyLines){
+ return veraxContactEmail().then(function(email){
+  if(!email){
+   window.veraxToast("Our contact email is <b>not published yet</b>, so nothing was sent. Please try again soon.");
+   return false;
+  }
+  location.href="mailto:"+encodeURIComponent(email)+
+   "?subject="+encodeURIComponent(subject)+
+   "&body="+encodeURIComponent(bodyLines.join("\n"));
+  window.veraxToast("Opening your email app — press <b>Send</b> there to reach the atelier.");
+  return true;
+ });
+}
 $$("form[data-validate]").forEach(function(form){
  form.addEventListener("submit",function(e){
   e.preventDefault();
   if(!window.veraxValidate(form)){window.veraxToast("Please complete the highlighted fields.");return}
-  var msg=form.dataset.success||"Thank you. Your request has been received.";
-  window.veraxToast(msg);
-  if(form.dataset.redirect)setTimeout(function(){location.href=form.dataset.redirect},1100);
-  else form.reset();
+  var lines=[],subject="VÉRAX website message";
+  $$("input,select,textarea",form).forEach(function(inp){
+   var v=(inp.value||"").trim();if(!v)return;
+   var label=inp.name||inp.id||"Field";
+   if(label==="subject"||label==="type")subject="VÉRAX — "+v;
+   lines.push(label+": "+v);
+  });
+  veraxMailto(subject,lines);
  });
 });
 $$(".newsletter").forEach(function(f){
  f.addEventListener("submit",function(e){e.preventDefault();
   var inp=$("input",f);
   if(!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(inp.value)){window.veraxToast("Please enter a valid email address.");return}
-  window.veraxToast("Welcome to the <b>VÉRAX Circle</b>. First dispatch arrives soon.");f.reset()});
+  veraxMailto("Join the VÉRAX Circle",["Please add this email to the VÉRAX Circle: "+inp.value.trim()])
+   .then(function(ok){if(ok)f.reset()});
+ });
 });
+
+/* favicon + Terms/Privacy footer links on every storefront page */
+(function(){
+ if(!document.querySelector('link[rel="icon"]')){
+  var fav=document.createElement("link");fav.rel="icon";fav.type="image/svg+xml";fav.href="favicon.svg";
+  document.head.appendChild(fav);
+ }
+ $$(".footer-bottom").forEach(function(fb){
+  if(fb.querySelector('a[href="terms.html"]'))return;
+  var span=document.createElement("span");
+  span.innerHTML='<a href="terms.html">Terms of Sale</a> · <a href="privacy.html">Privacy Policy</a>';
+  fb.appendChild(span);
+ });
+})();
 
 /* init */
 bindDynamic(document);window.veraxReveal(document);syncCartUI();syncWishUI();

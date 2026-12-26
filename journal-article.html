@@ -22,5 +22,19 @@ artBody.innerHTML='<p class="drop">'+a.excerpt+' It is a story we have wanted to
 +'<p>Time, after all, is the only material none of us can manufacture. We simply build the most beautiful possible vessel for it — engineered, as ever, beyond time.</p>';
 related.innerHTML=others.slice(0,3).map(function(r){return '<article class="card" style="cursor:pointer" onclick="location.href=\'journal-article.html?id='+r.id+'\'"><figure class="img-frame" style="height:210px;margin:-38px -34px 24px"><img src="'+imgUrl(r,800)+'" alt="'+r.title+'" loading="lazy" onerror="this.style.display=\'none\'"></figure><span class="pill">'+r.cat+'</span><h3>'+r.title+'</h3><p>'+r.excerpt+'</p><p class="mono muted" style="margin-top:18px">'+r.date.toUpperCase()+' · '+r.read.toUpperCase()+'</p></article>'}).join('');
 document.querySelectorAll('[data-share]').forEach(function(b){b.onclick=function(){var l=b.dataset.share;
-if(l==='Copy Link'&&navigator.clipboard)navigator.clipboard.writeText(location.href).catch(function(){});
-veraxToast(l==='Copy Link'?'Link <b>copied</b> — share it anywhere.':'Opening <b>'+l+'</b> share… (demo)');}});</script></body></html>
+var url=encodeURIComponent(location.href),title=encodeURIComponent(document.title);
+if(l==='Copy Link'){
+ if(navigator.clipboard&&navigator.clipboard.writeText){
+  navigator.clipboard.writeText(location.href).then(function(){veraxToast('Link <b>copied</b> — share it anywhere.')})
+   .catch(function(){veraxToast('Copy failed — copy the address from your browser bar.')});
+ }else{veraxToast('Copy the address from your browser bar to share.')}
+ return;
+}
+var targets={
+ 'X':'https://twitter.com/intent/tweet?text='+title+'&url='+url,
+ 'Facebook':'https://www.facebook.com/sharer/sharer.php?u='+url,
+ 'WhatsApp':'https://wa.me/?text='+title+'%20'+url,
+ 'Email':'mailto:?subject='+title+'&body='+url
+};
+if(targets[l])window.open(targets[l],'_blank','noopener');
+}});</script></body></html>
