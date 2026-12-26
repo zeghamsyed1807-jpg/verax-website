@@ -446,7 +446,7 @@ function statusTag(st){
  return "<span class='tag "+(map[st]||"")+"'>"+esc(st||"—")+"</span>";
 }
 function watchThumb(p,size){
- if(p.image_url)return "<div class='thumb'><img src='"+esc(p.image_url)+"' alt=''></div>";
+ if(p.image_url)return "<div class='thumb'><img src='"+esc(p.image_url)+"' alt='' loading='lazy' decoding='async'></div>";
  var s=size||44;
  return "<div class='thumb'><svg width='"+s+"' height='"+Math.round(s*1.25)+"' viewBox='0 0 60 76'>"+
   "<rect x='22' y='2' width='16' height='72' rx='5' fill='"+esc(p.strap||"#101116")+"' stroke='"+esc(p.accent||"#C6A56B")+"' stroke-opacity='.35'/>"+

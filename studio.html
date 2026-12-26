@@ -288,7 +288,7 @@ if(window.Verax3D)PRESETS.forEach(function(pr,i){
     strapStyle:STRAP_MATS[c.strapMatI].style,caseMaterial:CASES[c.caseI].mat,
     dialFinish:DIALS[c.dialI].finish,strapMaterial:STRAP_MATS[c.strapMatI].mat}).then(function(url){
     var el=document.querySelector('[data-preset-watch="'+i+'"]');
-    if(el)el.innerHTML='<img class="watch3d-snap" alt="'+pr.name+' 3D watch" src="'+url+'">';
+    if(el)el.innerHTML='<img class="watch3d-snap" loading="lazy" decoding="async" alt="'+pr.name+' 3D watch" src="'+url+'">';
   }).catch(function(){});
 });
 

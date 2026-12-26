@@ -15,7 +15,7 @@ var id=new URLSearchParams(location.search).get('id');
 var a=VERAX_DATA.articles.filter(function(x){return x.id===id})[0]||VERAX_DATA.articles[0];
 document.title=a.title+' — VÉRAX Journal';crumbCat.textContent=a.cat;
 artHead.innerHTML='<span class="pill" style="margin-top:22px">'+a.cat+'</span><h1>'+a.title+'</h1><p class="lead">'+a.excerpt+'</p><p class="mono muted" style="margin-top:26px">BY THE VÉRAX ATELIER · '+a.date.toUpperCase()+' · '+a.read.toUpperCase()+' READ</p>';
-artHero.innerHTML='<figure class="img-frame" style="height:min(64vh,560px)"><img src="'+imgUrl(a,1600)+'" alt="'+a.title+'" onerror="this.style.display=\'none\'"><figcaption class="img-cap">'+a.cat+' · VÉRAX Genève</figcaption></figure>';
+artHero.innerHTML='<figure class="img-frame" style="height:min(64vh,560px)"><img src="'+imgUrl(a,1600)+'" alt="'+a.title+'" decoding="async" onerror="this.style.display=\'none\'"><figcaption class="img-cap">'+a.cat+' · VÉRAX Genève</figcaption></figure>';
 var others=VERAX_DATA.articles.filter(function(x){return x.id!==a.id&&x.cat===a.cat}).concat(VERAX_DATA.articles.filter(function(x){return x.id!==a.id&&x.cat!==a.cat}));
 artBody.innerHTML='<p class="drop">'+a.excerpt+' It is a story we have wanted to tell properly for some time — not as marketing, but as a record of how decisions are actually made on the bench, under the loupe, when nobody is watching and the easy option is right there.</p>'
 +'<p>Every VÉRAX begins as an argument. Engineering argues for tolerance; design argues for light; the master watchmaker argues for the hand. The watch you eventually wear is the treaty those three sign — and like all good treaties, it holds because each side gave something up.</p>'

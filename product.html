@@ -272,7 +272,7 @@ function renderThumbs(){
     var opts=watchOpts();
     window.Verax3D.snapshot(opts).then(function(url){
       document.querySelectorAll("#thumbs [data-thumb-img]").forEach(function(sp){
-        sp.innerHTML='<img class="watch3d-snap" alt="VÉRAX 3D watch" src="'+url+'">';});
+        sp.innerHTML='<img class="watch3d-snap" loading="lazy" decoding="async" alt="VÉRAX 3D watch" src="'+url+'">';});
     }).catch(function(){});
   }
 }
