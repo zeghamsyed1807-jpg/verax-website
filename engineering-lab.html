@@ -1,4 +1,4 @@
-<!DOCTYPE html><html lang="en"><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Engineering Lab — VÉRAX</title><meta name="description" content="Inside a VÉRAX calibre: exploded view, gear train and balance wheel demonstrations."><link rel="stylesheet" href="style.css"><style>.lab-wrap{display:grid;grid-template-columns:1.15fr .85fr;gap:54px;align-items:start}@media(max-width:980px){.lab-wrap{grid-template-columns:1fr}}
+<!DOCTYPE html><html lang="en"><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Engineering Lab — VÉRAX</title><meta name="description" content="Inside a VÉRAX calibre: exploded view, gear train and balance wheel demonstrations."><link rel="canonical" href="https://verax-website-nine.vercel.app/engineering-lab.html"><meta property="og:type" content="website"><meta property="og:site_name" content="VÉRAX Genève"><meta property="og:title" content="Engineering Lab — VÉRAX"><meta property="og:description" content="Inside a VÉRAX calibre: exploded view, gear train and balance wheel demonstrations."><meta property="og:url" content="https://verax-website-nine.vercel.app/engineering-lab.html"><meta property="og:image" content="https://verax-website-nine.vercel.app/verax-promo-poster.jpg"><meta name="twitter:card" content="summary_large_image"><meta name="twitter:title" content="Engineering Lab — VÉRAX"><meta name="twitter:description" content="Inside a VÉRAX calibre: exploded view, gear train and balance wheel demonstrations."><meta name="twitter:image" content="https://verax-website-nine.vercel.app/verax-promo-poster.jpg"><link rel="stylesheet" href="style.css"><style>.lab-wrap{display:grid;grid-template-columns:1.15fr .85fr;gap:54px;align-items:start}@media(max-width:980px){.lab-wrap{grid-template-columns:1fr}}
 .explode-stage{position:relative;border:1px solid var(--line);background:radial-gradient(600px 500px at 50% 45%,rgba(214,180,106,.14),transparent 65%),radial-gradient(400px 300px at 85% 90%,rgba(140,235,255,.08),transparent),#0B0D12;padding:56px 20px 30px;overflow:hidden}
 .explode-stage::before{content:"";position:absolute;inset:0;background:linear-gradient(rgba(140,235,255,.045) 1px,transparent 1px),linear-gradient(90deg,rgba(140,235,255,.045) 1px,transparent 1px);background-size:44px 44px}
 .watch-holder{position:relative;width:min(380px,78vw);margin:0 auto;transition:transform 1.2s var(--ease-slow)}.watch-holder svg{width:100%}
@@ -47,7 +47,12 @@
 @media(max-width:560px){.comp-marker span{display:none}}
 .explode-slider{position:relative;z-index:6;margin-top:16px;text-align:left}
 .explode-slider label{display:flex;justify-content:space-between;font-size:10px;letter-spacing:.24em;text-transform:uppercase;color:var(--muted)}
-.explode-slider input[type=range]{width:100%;margin-top:10px;accent-color:var(--gold)}</style></head><body><header class="nav"><a class="logo" href="index.html">VÉRA<span>X</span><small>ENGINEERED BEYOND TIME</small></a><nav class="nav-links"><a href="collections.html">Collections</a><a href="studio.html">Custom Studio</a><a href="engineering-lab.html">Engineering Lab</a><a href="our-story.html">Our Story</a><a href="journal.html">Journal</a><a href="contact.html">Contact</a></nav><div class="nav-icons"><button data-open-search>Search</button><a href="login.html" class="hide-m">Account</a><button data-open-cart>Cart <span class="cart-count">0</span></button><button class="menu-btn" aria-label="Menu">☰</button></div></header>
+.explode-slider input[type=range]{width:100%;margin-top:10px;accent-color:var(--gold)}
+.macro-btns{position:relative;z-index:6;display:flex;gap:10px;justify-content:center;flex-wrap:wrap;margin-top:18px}
+.macro-btns button{background:rgba(5,6,8,.72);border:1px solid rgba(214,180,106,.32);color:var(--titanium);padding:11px 16px;font-size:10px;letter-spacing:.24em;text-transform:uppercase;font-weight:800;cursor:pointer;transition:.35s}
+.macro-btns button:hover{border-color:var(--gold);color:var(--gold-bright);transform:translateY(-2px)}
+.macro-btns button.on{background:linear-gradient(115deg,#C4A25A,#EBD29A);color:#050608;border-color:transparent}
+@media(prefers-reduced-motion:reduce){.macro-btns button{transition:none}.macro-btns button:hover{transform:none}}</style></head><body><header class="nav"><a class="logo" href="index.html">VÉRA<span>X</span><small>ENGINEERED BEYOND TIME</small></a><nav class="nav-links"><a href="collections.html">Collections</a><a href="studio.html">Custom Studio</a><a href="engineering-lab.html">Engineering Lab</a><a href="our-story.html">Our Story</a><a href="journal.html">Journal</a><a href="contact.html">Contact</a></nav><div class="nav-icons"><button data-open-search>Search</button><a href="login.html" class="hide-m">Account</a><button data-open-cart>Cart <span class="cart-count">0</span></button><button class="menu-btn" aria-label="Menu">☰</button></div></header>
 <section class="page-hero"><div class="container"><div class="crumb"><a href="index.html">Home</a> / Engineering Lab</div><span class="eyebrow ice">The Engineering Lab</span><h1>Inside the <em>machine.</em></h1><p class="lead">Nine systems. 214 components. Tolerances measured in microns. Step inside a VÉRAX calibre — click a floating component and watch it fly home and lock — then pull the whole watch apart and rebuild it your way.</p><div style="display:flex;gap:14px;flex-wrap:wrap;margin-top:34px"><a class="btn" href="#exploded">Explore the Calibre</a><a class="btn ghost" href="studio.html">Build Your Own</a></div></div></section>
 <div class="marquee"><div class="marquee-track">28,800 VPH &nbsp;<b>✦</b>&nbsp; 214 COMPONENTS &nbsp;<b>✦</b>&nbsp; ±2 SECONDS / DAY &nbsp;<b>✦</b>&nbsp; 72-HOUR RESERVE &nbsp;<b>✦</b>&nbsp; 28,800 VPH &nbsp;<b>✦</b>&nbsp; 214 COMPONENTS &nbsp;<b>✦</b>&nbsp; ±2 SECONDS / DAY &nbsp;<b>✦</b>&nbsp; 72-HOUR RESERVE &nbsp;<b>✦</b>&nbsp;</div></div>
 <section class="section" id="exploded"><div class="container"><div class="sec-head reveal"><span class="eyebrow">Interactive Exploded View</span><h2>Pull time <em>apart.</em></h2><p class="lead">The calibre floats in nine real parts. Click any part — in the scene, on its label, or below — and it animates into place and locks. Click it again to release it. Edit dial, bezel, strap and hands live.</p></div>
@@ -63,6 +68,11 @@
 <button class="btn small ghost" id="explodeBtn">Explode Parts</button></div>
 <div class="explode-slider"><label for="explodeRange"><span>Exploded View</span><span id="explodeVal">0%</span></label>
 <input type="range" id="explodeRange" min="0" max="100" step="1" value="0" aria-label="Exploded view amount"></div>
+<div class="macro-btns" role="group" aria-label="Macro camera views">
+<button type="button" data-macro="dial">Dial Macro</button>
+<button type="button" data-macro="movement">Movement Macro</button>
+<button type="button" data-macro="crown">Crown Macro</button>
+<button type="button" data-macro="full" class="on">Full Watch</button></div>
 <p class="mono muted" style="position:relative;z-index:6;text-align:center;margin-top:14px">NUMBERED MARKERS INSPECT THE MOVEMENT — BALANCE, ESCAPEMENT, BARREL, GEARS, CROWN</p>
 </div>
 <aside class="panel part-panel reveal d1"><span class="eyebrow ice" id="partKicker">Component 01 / 09</span><h3 id="partName"></h3><p class="muted" id="partDesc"></p><dl class="spec-list" style="margin-top:26px"><div><dt>Function</dt><dd id="partFn"></dd></div><div><dt>Material</dt><dd id="partMat"></dd></div><div><dt>Tolerance</dt><dd id="partTol" class="gold"></dd></div></dl><div style="display:flex;gap:10px;margin-top:28px"><button class="btn small ghost" id="prevPart">← Prev</button><button class="btn small ghost" id="nextPart">Next →</button>
@@ -170,6 +180,18 @@ explodeRange.addEventListener("input",function(){
   PARTS.forEach(function(m){
     labelEls[m.id].classList.toggle("locked",v<5&&ctrl3d&&ctrl3d.partProgress().states[m.id]);});
   asmState.textContent=v===0?"Assembled":v===100?"Fully exploded":"Exploding \u00B7 "+v+"%";});
+/* macro camera views — smooth tween in watch3d, drag cancels it */
+var pendingMacro=null;
+document.querySelectorAll("[data-macro]").forEach(function(b){
+  b.addEventListener("click",function(){
+    document.querySelectorAll("[data-macro]").forEach(function(x){
+      x.classList.toggle("on",x===b);});
+    if(ctrl3d&&ctrl3d.macroTo)ctrl3d.macroTo(b.dataset.macro);
+    else pendingMacro=b.dataset.macro;
+  });});
+stageEl.addEventListener("pointerdown",function(){
+  document.querySelectorAll("[data-macro]").forEach(function(x){
+    x.classList.remove("on");});});
 showPart(4);
 /* ---- live edit controls ---- */
 var DIALS=[["Obsidian Black","#0B0C10","#D6B46A"],["Ice Blue","#0A1620","#8CEBFF"],
@@ -211,6 +233,7 @@ if(window.Verax3D){
     PARTS.forEach(function(m){stageEl.appendChild(labelEls[m.id])});
     COMPONENTS.forEach(function(m){stageEl.appendChild(markerEls[m.id])});
     syncPartsUI();layoutLabels();layoutMarkers();
+    if(pendingMacro&&ctrl.macroTo){ctrl.macroTo(pendingMacro);pendingMacro=null;}
     setTimeout(function(){veraxToast("Nine real parts, floating. <b>Click one</b> — it locks itself home.");},700);
   }).catch(function(){PARTS.forEach(function(m){stageEl.appendChild(labelEls[m.id])});COMPONENTS.forEach(function(m){stageEl.appendChild(markerEls[m.id])});});
 }

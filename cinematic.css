@@ -69,3 +69,12 @@ a:focus-visible,button:focus-visible,input:focus-visible,select:focus-visible,te
 /* sound toggle never clipped / overlapping the scroll hint */
 #vxSound{max-width:calc(100vw - 28px);white-space:nowrap}
 @media(max-width:700px){#vxSound{left:14px;bottom:14px}}
+
+/* Phase 6: reduced motion — no curtain/aura/progress/magnetic shine */
+@media(prefers-reduced-motion:reduce){
+ #vxCurtain{display:none!important}
+ .vx-bar{display:none}
+ .btn::after,.card::before{display:none}
+ .vx-macro button{transition:none}
+ .vx-macro button:hover{transform:none}
+}

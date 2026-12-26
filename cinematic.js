@@ -75,8 +75,11 @@ if(!reduced&&!$("#galaxyIntro")){
   if(m==="none"||/matrix\(1, 0, 0, 0/.test(m))return; /* already lifted */
   curtain.style.transition="transform .8s cubic-bezier(.22,1,.36,1)";
   curtain.style.transformOrigin="top";
-  curtain.style.transform="scaleY(0)";},4200);
+  curtain.style.transform="scaleY(0)";},1600);
 }
+
+/* reduced motion: never autoplay moving imagery */
+if(reduced){$$("video[autoplay]").forEach(function(v){v.removeAttribute("autoplay");try{v.pause()}catch(e){}});}
 
 function onScrollProg(){
  var h=document.documentElement,max=h.scrollHeight-innerHeight;

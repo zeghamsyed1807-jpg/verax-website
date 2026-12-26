@@ -1000,6 +1000,40 @@ $$(".newsletter").forEach(function(f){
  });
 });
 
+
+/* Phase 6 accessibility + loader release: skip link, main landmark,
+   aria-current on the active nav item, canonical follows query ids. */
+(function(){
+ document.body.classList.add("vx-loaded");
+ var main=document.querySelector("main");
+ if(!main){
+  main=document.querySelector(".page-hero,.section,section");
+  if(main)main.setAttribute("role","main");
+ }
+ if(main){
+  if(!main.id)main.id="main-content";
+  main.setAttribute("tabindex","-1");
+  if(!document.querySelector(".skip-link")){
+   var skip=document.createElement("a");
+   skip.className="skip-link";skip.href="#"+main.id;
+   skip.textContent="Skip to content";
+   document.body.insertBefore(skip,document.body.firstChild);
+  }
+ }
+ var page=(location.pathname.split("/").pop()||"index.html").toLowerCase();
+ $$(".nav-links a[href]").forEach(function(a){
+  var href=(a.getAttribute("href")||"").split(/[?#]/)[0].toLowerCase();
+  if(href===page)a.setAttribute("aria-current","page");
+ });
+ if(/^(product|journal-article|collections)\.html$/.test(page)&&location.search){
+  var url=location.origin+location.pathname+location.search;
+  var can=document.querySelector('link[rel="canonical"]');
+  if(can)can.href=url;
+  var og=document.querySelector('meta[property="og:url"]');
+  if(og)og.setAttribute("content",url);
+ }
+})();
+
 /* favicon + Terms/Privacy footer links on every storefront page */
 (function(){
  if(!document.querySelector('link[rel="icon"]')){

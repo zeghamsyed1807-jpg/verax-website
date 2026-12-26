@@ -970,6 +970,7 @@ function mount(el,opts,cfg){
     var rotY=baseY,rotX=baseX,velY=0,velX=0,dragging=false,lastX=0,lastY=0,lastInteract=performance.now();
     var explodeT=0,explodeTarget=0,zoom=1,disposed=false,visible=true,sliderK=null,tourTimers=[];
     var viewTween=null; /* {y,x,z,fromY,fromX,fromZ,t} smooth camera move */
+    var scrollCamP=null,userRotated=false; /* homepage scroll camera */
     /* per-part assembly state: asmT 0 = separated floating, 1 = locked in place */
     var partState={};
     function initParts(preserve){
@@ -998,7 +999,7 @@ function mount(el,opts,cfg){
     if(cfg.drag!==false&&cfg.interactive!==false){
       canvas.style.cursor="grab";canvas.style.touchAction="pan-y";
       canvas.addEventListener("pointerdown",function(e){
-        dragging=true;viewTween=null;
+        dragging=true;viewTween=null;userRotated=true;scrollCamP=null;
         tourTimers.forEach(clearTimeout);tourTimers=[];
         lastX=e.clientX;lastY=e.clientY;velY=velX=0;
         canvas.setPointerCapture(e.pointerId);canvas.style.cursor="grabbing";
@@ -1088,6 +1089,12 @@ function mount(el,opts,cfg){
         zoom=viewTween.fromZ+(viewTween.z-viewTween.fromZ)*ve;
         velY=velX=0;lastInteract=performance.now();
         if(viewTween.t>=1)viewTween=null;
+      }else if(scrollCamP!=null&&!dragging&&!userRotated&&!reduced){
+        /* subtle scroll-driven camera: arc + gentle push-in, capped */
+        var sp=scrollCamP,sy=(-20+40*sp)*Math.PI/180,sx=(11-6*sp)*Math.PI/180,
+            sz=.94+.18*Math.sin(Math.PI*sp);
+        rotY+=(sy-rotY)*.055;rotX+=(sx-rotX)*.055;zoom+=(sz-zoom)*.055;
+        velY=velX=0;
       }else if(!dragging){
         rotY+=velY;rotX+=velX;velY*=.94;velX*=.94;
         rotX=Math.max(-.75,Math.min(.75,rotX));
@@ -1201,6 +1208,16 @@ function mount(el,opts,cfg){
         var v=V[name]||V.front;
         viewTween={y:v.y*Math.PI/180,x:v.x*Math.PI/180,z:v.z,
           fromY:rotY,fromX:rotX,fromZ:zoom,t:reduced?1:0};
+        velY=velX=0;lastInteract=performance.now();return name;},
+      setScrollCamera:function(p){
+        if(reduced||userRotated)return;
+        scrollCamP=Math.max(0,Math.min(1,p));},
+      macroTo:function(name){
+        var V={dial:{y:-8,x:8,z:1.75},movement:{y:152,x:14,z:1.65},
+               crown:{y:62,x:12,z:1.6},full:{y:-14,x:6,z:1}};
+        var v=V[name]||V.full;
+        viewTween={y:v.y*Math.PI/180,x:v.x*Math.PI/180,z:v.z,
+          fromY:rotY,fromX:rotX,fromZ:zoom,t:reduced?1:0,dur:1.35};
         velY=velX=0;lastInteract=performance.now();return name;},
       getRotation:function(){return{y:rotY*180/Math.PI,x:rotX*180/Math.PI,zoom:zoom};},
       setZoom:function(z){zoom=z;},

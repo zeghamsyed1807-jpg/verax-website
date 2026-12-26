@@ -477,3 +477,60 @@ a:focus-visible,button:focus-visible,input:focus-visible,select:focus-visible,te
 .sec-head h2{line-height:1.06}
 .lead{line-height:1.72}
 @media(max-width:700px){.product-media{padding:30px 18px 2px}.product-info{padding:16px 18px 24px}}
+
+/* ============================================================
+   Phase 6 — loading wordmark, footer hierarchy, accessibility,
+   reduced-motion hardening. Loader is CSS-first with a hard
+   animation fallback, so it can never trap the page; app.js
+   adds .vx-loaded as soon as the DOM layer is ready.
+   ============================================================ */
+body:not(:has(#galaxyIntro))::before{
+ content:"VÉRAX";position:fixed;inset:0;z-index:1400;display:grid;place-items:center;
+ background:radial-gradient(720px 420px at 50% 42%,rgba(214,180,106,.10),transparent 62%),#030405;
+ color:#F1EDE3;font-family:var(--serif,Georgia,serif);font-size:clamp(30px,5vw,52px);
+ letter-spacing:.42em;padding-left:.42em;pointer-events:none;
+ animation:vxLoaderFallback .5s ease 1.25s forwards}
+body:not(:has(#galaxyIntro))::after{
+ content:"";position:fixed;left:50%;top:calc(50% + 52px);z-index:1401;
+ width:min(300px,58vw);height:1px;transform:translateX(-50%) scaleX(0);transform-origin:center;
+ background:linear-gradient(90deg,transparent,var(--gold),transparent);pointer-events:none;
+ animation:vxLoaderRule .9s cubic-bezier(.22,1,.36,1) .08s forwards,vxLoaderFallback .5s ease 1.25s forwards}
+@keyframes vxLoaderRule{to{transform:translateX(-50%) scaleX(1)}}
+@keyframes vxLoaderFallback{to{opacity:0;visibility:hidden}}
+body.vx-loaded:not(:has(#galaxyIntro))::before,body.vx-loaded:not(:has(#galaxyIntro))::after{
+ animation:none;opacity:0;visibility:hidden;transition:opacity .35s ease,visibility .35s}
+.skip-link{position:fixed;left:16px;top:-80px;z-index:1600;background:#0B0D12;color:var(--gold-bright);
+ border:1px solid var(--gold-dim);padding:12px 18px;font-size:11px;font-weight:800;
+ letter-spacing:.22em;text-transform:uppercase;transition:top .25s ease}
+.skip-link:focus{top:16px}
+#main-content:focus{outline:none}
+.nav-links a[aria-current="page"]{color:var(--gold-bright)}
+.nav-links a[aria-current="page"]::after{transform:scaleX(1)}
+/* immersive footer: clearer hierarchy, mega-box untouched */
+.footer{position:relative;background:radial-gradient(900px 360px at 18% 0,rgba(214,180,106,.07),transparent 60%),linear-gradient(180deg,#050608,#020304)}
+.footer::before{content:"";position:absolute;top:-1px;left:0;right:0;height:1px;
+ background:linear-gradient(90deg,transparent,rgba(214,180,106,.75),rgba(140,235,255,.35),transparent)}
+.footer-grid{gap:clamp(34px,4vw,58px)}
+.footer h4{display:flex;align-items:center;gap:12px}
+.footer h4::after{content:"";height:1px;flex:1;background:linear-gradient(90deg,var(--gold-dim),transparent)}
+.footer .logo{font-size:24px}
+.footer-grid>div:first-child p{line-height:1.75}
+.footer .newsletter{display:flex;gap:0;margin-top:20px;max-width:360px}
+.footer .newsletter .input{flex:1;min-width:0;padding:14px 16px;background:rgba(10,11,15,.72)}
+.footer .newsletter .btn{white-space:nowrap}
+.footer-bottom{align-items:center}
+.footer-bottom a{color:var(--muted)}
+.footer-bottom a:hover{color:var(--gold-bright)}
+@media(max-width:640px){
+ .footer{padding-top:68px}.footer-grid{grid-template-columns:1fr;gap:36px;padding-bottom:52px}
+ .footer .newsletter{max-width:none}.footer-bottom{flex-direction:column;align-items:flex-start;gap:10px}
+}
+@media(prefers-reduced-motion:reduce){
+ html{scroll-behavior:auto!important}
+ body::before,body::after{display:none!important}
+ .marquee-track,.watch-svg,.watch-stage::after,.qv-viewer::after,.hp-viewer::after,
+ .asm-ring,.asm-hint .arr,.hero-scroll .arr{animation:none!important}
+ .reveal,.card,.btn,.footer a,.footer-mega,.img-frame img,.macro-card img,.journal-card img{
+  transition:none!important}
+ .card:hover,.footer a:hover{transform:none!important}
+}
