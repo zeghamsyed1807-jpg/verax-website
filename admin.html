@@ -4,253 +4,2303 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <meta name="robots" content="noindex,nofollow">
-<title>Admin — VÉRAX Genève</title>
-<link rel="stylesheet" href="style.css">
+<title>VERAX — Atelier Console</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,500;0,600;1,500&family=Manrope:wght@400;500;600;700;800&display=swap" rel="stylesheet">
 <style>
-body{background:#050608}
-#gate{min-height:100vh;display:flex;align-items:center;justify-content:center;color:#9aa0ab;font-family:Manrope,system-ui,sans-serif;letter-spacing:.2em;font-size:12px}
-#panel{display:none;max-width:1180px;margin:0 auto;padding:28px 20px 70px}
-.top{display:flex;justify-content:space-between;align-items:center;gap:16px;flex-wrap:wrap;margin-bottom:8px}
-.top h1{font-family:'Cormorant Garamond',serif;font-size:44px;margin:4px 0;color:#F1EDE3}
-.top h1 span{color:#D6B46A}
-.eyebrow{letter-spacing:.35em;color:#D6B46A;font-size:11px}
-.who{color:#9aa0ab;font-size:13px}
-.btn{display:inline-block;border:1px solid #D6B46A;color:#D6B46A;background:none;padding:11px 22px;letter-spacing:.14em;font-size:12px;cursor:pointer;text-decoration:none;font-family:inherit}
-.btn:hover{background:#D6B46A;color:#050608}
-.btn.ghost{border-color:#3a3e4a;color:#F1EDE3}
-.tabs{display:flex;gap:10px;flex-wrap:wrap;margin:22px 0}
-.tab{flex:1;min-width:140px;padding:18px 10px;background:#0D0F14;border:1px solid #23262F;color:#F1EDE3;font-size:16px;font-weight:700;cursor:pointer;font-family:inherit}
-.tab small{display:block;font-weight:400;color:#9aa0ab;font-size:12px;margin-top:4px}
-.tab.on{border-color:#D6B46A;color:#D6B46A;background:#14110a}
-.cards{display:grid;grid-template-columns:repeat(auto-fit,minmax(210px,1fr));gap:14px;margin:18px 0}
-.card{background:#0D0F14;border:1px solid #23262F;padding:22px}
-.card .n{font-family:'Cormorant Garamond',serif;font-size:40px;color:#D6B46A}
-.card .l{color:#9aa0ab;font-size:13px;margin-top:4px}
-.abadge{display:inline-block;padding:3px 10px;border:1px solid #D6B46A;color:#D6B46A;font-size:11px;letter-spacing:.12em}
-.abadge.live{border-color:#8FE3AC;color:#8FE3AC}
-.note{color:#9aa0ab;font-size:13px;line-height:1.6;margin:10px 0 18px}
-table{width:100%;border-collapse:collapse;background:#0D0F14;border:1px solid #23262F}
-th,td{padding:13px 14px;text-align:left;border-bottom:1px solid #1b1e26;font-size:14px;color:#F1EDE3;vertical-align:middle}
-th{color:#D6B46A;letter-spacing:.1em;font-size:11px;text-transform:uppercase}
-td.mut{color:#9aa0ab}
-.search{width:100%;max-width:420px;background:#0D0F14;border:1px solid #23262F;color:#F1EDE3;padding:13px 16px;font-size:15px;margin:6px 0 16px;font-family:inherit}
-select,input.num{background:#050608;border:1px solid #3a3e4a;color:#F1EDE3;padding:8px 10px;font-family:inherit}
-input.num{width:110px}
-.save{border:1px solid #D6B46A;color:#D6B46A;background:none;padding:8px 16px;cursor:pointer;font-family:inherit}
-.save:hover{background:#D6B46A;color:#050608}
-h2{font-family:'Cormorant Garamond',serif;font-size:32px;color:#F1EDE3;margin:8px 0 4px}
-.links{display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:14px;margin-top:16px}
-.links a{background:#0D0F14;border:1px solid #23262F;padding:20px;color:#F1EDE3;text-decoration:none;font-weight:700}
-.links a small{display:block;color:#9aa0ab;font-weight:400;margin-top:5px}
-.links a:hover{border-color:#D6B46A;color:#D6B46A}
-#toast{position:fixed;bottom:24px;left:50%;transform:translateX(-50%);background:#14110a;border:1px solid #D6B46A;color:#F1EDE3;padding:14px 26px;display:none;z-index:9;font-size:14px}
-#vxSound{display:none!important}
-@media(max-width:700px){th,td{padding:10px 8px;font-size:13px}.top h1{font-size:34px}}
+:root{
+ --bg:#08090B;--bg2:#0C0E12;--panel:#101218;--panel2:#14161F;--line:#22242F;--line2:#2C2F3D;
+ --gold:#C6A56B;--gold2:#EBD29A;--ivory:#F1EDE3;--mut:#9AA0AE;--dim:#6E7484;
+ --green:#8FE3AC;--red:#E58A7A;--amber:#E8C47A;--ice:#8CEBFF;
+ --serif:'Cormorant Garamond',Georgia,serif;--sans:'Manrope',system-ui,sans-serif;
+ --ease:cubic-bezier(.22,1,.36,1);--side:248px;
+}
+*{box-sizing:border-box;margin:0;padding:0}
+html{scroll-behavior:smooth}
+body{background:var(--bg);color:var(--ivory);font-family:var(--sans);font-size:14.5px;line-height:1.55;min-height:100vh}
+body::before{content:"";position:fixed;inset:0;pointer-events:none;z-index:0;
+ background:radial-gradient(900px 520px at 85% -10%,rgba(198,165,107,.07),transparent 60%),
+ radial-gradient(700px 500px at -10% 110%,rgba(140,235,255,.035),transparent 60%)}
+a{color:var(--gold);text-decoration:none}
+button{font-family:inherit;cursor:pointer}
+input,select,textarea{font-family:inherit}
+::selection{background:rgba(198,165,107,.35)}
+::-webkit-scrollbar{width:10px;height:10px}::-webkit-scrollbar-thumb{background:#262936;border-radius:6px;border:2px solid var(--bg)}
+#gate{min-height:100vh;display:flex;flex-direction:column;gap:14px;align-items:center;justify-content:center;color:var(--mut);letter-spacing:.3em;font-size:11px;text-transform:uppercase;position:relative;z-index:1}
+#gate .brand{font-family:var(--serif);font-size:40px;letter-spacing:.28em;color:var(--ivory)}
+#gate .brand span{color:var(--gold)}
+.spin{width:34px;height:34px;border:1px solid var(--line2);border-top-color:var(--gold);border-radius:50%;animation:sp 1s linear infinite}
+@keyframes sp{to{transform:rotate(360deg)}}
+#app{display:none;position:relative;z-index:1}
+#side{position:fixed;inset:0 auto 0 0;width:var(--side);background:rgba(10,11,15,.94);backdrop-filter:blur(14px);
+ border-right:1px solid var(--line);display:flex;flex-direction:column;z-index:40;transition:transform .45s var(--ease),width .45s var(--ease)}
+.logo{padding:26px 24px 18px;border-bottom:1px solid var(--line)}
+.logo .name{font-family:var(--serif);font-size:30px;letter-spacing:.24em;line-height:1}
+.logo .name span{color:var(--gold)}
+.logo .sub{font-size:9.5px;letter-spacing:.34em;color:var(--dim);text-transform:uppercase;margin-top:7px}
+nav#nav{flex:1;overflow-y:auto;padding:14px 12px 20px}
+.nav-sec{font-size:9.5px;letter-spacing:.3em;color:var(--dim);text-transform:uppercase;padding:16px 12px 7px}
+.nav-item{display:flex;align-items:center;gap:11px;width:100%;text-align:left;background:none;border:0;border-left:2px solid transparent;
+ color:var(--mut);padding:9px 12px;font-size:13.5px;font-weight:600;border-radius:0 8px 8px 0;transition:all .25s}
+.nav-item:hover{color:var(--ivory);background:rgba(255,255,255,.03)}
+.nav-item.on{color:var(--gold2);border-left-color:var(--gold);background:linear-gradient(90deg,rgba(198,165,107,.13),transparent)}
+.nav-item .ic{width:17px;text-align:center;font-size:13px;opacity:.9;flex:none}
+.nav-item .ct{margin-left:auto;font-size:10.5px;background:rgba(198,165,107,.16);color:var(--gold2);padding:1px 8px;border-radius:20px}
+.side-foot{padding:16px;border-top:1px solid var(--line)}
+.whoami{font-size:12px;color:var(--mut);word-break:break-all;margin-bottom:11px}
+.whoami b{color:var(--ivory);display:block;font-size:13px}
+body.collapsed{--side:66px}
+body.collapsed .logo .sub,body.collapsed .nav-sec,body.collapsed .nav-item .lb,body.collapsed .nav-item .ct,
+body.collapsed .whoami{display:none}
+body.collapsed .logo{padding:22px 0 16px;text-align:center}
+body.collapsed .logo .name{font-size:19px;letter-spacing:.08em}
+body.collapsed .nav-item{justify-content:center;padding:11px 0}
+#main{margin-left:var(--side);transition:margin .45s var(--ease);min-height:100vh;display:flex;flex-direction:column}
+#top{position:sticky;top:0;z-index:30;display:flex;align-items:center;gap:14px;padding:14px 28px;
+ background:rgba(8,9,11,.85);backdrop-filter:blur(14px);border-bottom:1px solid var(--line)}
+#top h1{font-family:var(--serif);font-size:27px;font-weight:600;letter-spacing:.04em;white-space:nowrap}
+#top .crumb{color:var(--dim);font-size:11px;letter-spacing:.22em;text-transform:uppercase}
+.icon-btn{background:var(--panel);border:1px solid var(--line);color:var(--mut);width:38px;height:38px;border-radius:9px;font-size:15px;flex:none;transition:all .25s}
+.icon-btn:hover{color:var(--gold2);border-color:var(--gold)}
+#globalSearch{flex:1;max-width:430px;margin-left:auto;position:relative}
+#globalSearch input{width:100%;background:var(--panel);border:1px solid var(--line);color:var(--ivory);
+ padding:10px 64px 10px 38px;border-radius:10px;font-size:13.5px;outline:none;transition:border .25s}
+#globalSearch input:focus{border-color:var(--gold)}
+#globalSearch .mag{position:absolute;left:13px;top:50%;transform:translateY(-50%);color:var(--dim);font-size:13px}
+#globalSearch kbd{position:absolute;right:10px;top:50%;transform:translateY(-50%);font-family:var(--sans);
+ font-size:10px;color:var(--dim);border:1px solid var(--line2);border-radius:5px;padding:2px 6px}
+#view{padding:28px;max-width:1460px;width:100%;margin:0 auto;animation:vin .5s var(--ease)}
+@keyframes vin{from{opacity:0;transform:translateY(10px)}to{opacity:1;transform:none}}
+.banner{display:flex;gap:14px;align-items:flex-start;border:1px solid rgba(232,196,122,.45);background:rgba(232,196,122,.07);
+ padding:15px 18px;border-radius:12px;margin-bottom:22px;font-size:13.5px;color:#EFE3C8}
+.banner.live{border-color:rgba(143,227,172,.4);background:rgba(143,227,172,.06);color:#DDF3E4}
+.banner b{color:var(--gold2)} .banner.live b{color:var(--green)}
+.btn{display:inline-flex;align-items:center;gap:8px;border:1px solid var(--gold);color:var(--gold2);background:rgba(198,165,107,.06);
+ padding:10px 20px;letter-spacing:.1em;font-size:11.5px;font-weight:700;text-transform:uppercase;border-radius:9px;transition:all .25s;text-decoration:none}
+.btn:hover{background:var(--gold);color:#141005}
+.btn.ghost{border-color:var(--line2);color:var(--ivory);background:var(--panel)}
+.btn.ghost:hover{border-color:var(--gold);color:var(--gold2);background:var(--panel)}
+.btn.danger{border-color:rgba(229,138,122,.55);color:var(--red);background:rgba(229,138,122,.05)}
+.btn.danger:hover{background:#8A3B2E;color:#FFF;border-color:#8A3B2E}
+.btn.sm{padding:7px 13px;font-size:10.5px}
+.btn.block{width:100%;justify-content:center}
+.row{display:flex;gap:12px;align-items:center;flex-wrap:wrap}
+.spread{display:flex;justify-content:space-between;align-items:center;gap:14px;flex-wrap:wrap}
+h2.sec{font-family:var(--serif);font-size:31px;font-weight:600;margin:4px 0 2px}
+.sub{color:var(--mut);font-size:13.5px;margin-bottom:20px;max-width:780px}
+.panel{background:linear-gradient(180deg,var(--panel2),var(--panel));border:1px solid var(--line);border-radius:14px;padding:22px}
+.panel h3{font-family:var(--serif);font-size:21px;font-weight:600;margin-bottom:4px}
+.panel .hint{color:var(--dim);font-size:12.5px;margin-bottom:16px}
+.grid{display:grid;gap:16px}
+.g4{grid-template-columns:repeat(4,1fr)} .g3{grid-template-columns:repeat(3,1fr)} .g2{grid-template-columns:repeat(2,1fr)}
+.kpi{background:linear-gradient(180deg,var(--panel2),var(--panel));border:1px solid var(--line);border-radius:14px;padding:20px 22px;position:relative;overflow:hidden}
+.kpi::after{content:"";position:absolute;left:0;top:0;bottom:0;width:2px;background:linear-gradient(180deg,var(--gold),transparent)}
+.kpi .l{font-size:10.5px;letter-spacing:.24em;text-transform:uppercase;color:var(--dim)}
+.kpi .n{font-family:var(--serif);font-size:37px;line-height:1.15;color:var(--ivory);margin-top:5px}
+.kpi .n em{font-style:normal;color:var(--gold2)}
+.kpi .d{font-size:12px;color:var(--mut);margin-top:3px}
+.tag{display:inline-block;padding:2px 10px;border-radius:20px;font-size:10.5px;font-weight:700;letter-spacing:.08em;text-transform:uppercase;border:1px solid var(--line2);color:var(--mut);white-space:nowrap}
+.tag.gold{color:var(--gold2);border-color:rgba(198,165,107,.55);background:rgba(198,165,107,.08)}
+.tag.green{color:var(--green);border-color:rgba(143,227,172,.45)}
+.tag.red{color:var(--red);border-color:rgba(229,138,122,.5)}
+.tag.amber{color:var(--amber);border-color:rgba(232,196,122,.5)}
+.tag.ice{color:var(--ice);border-color:rgba(140,235,255,.4)}
+table{width:100%;border-collapse:collapse}
+th{font-size:10.5px;letter-spacing:.2em;text-transform:uppercase;color:var(--dim);text-align:left;padding:11px 12px;border-bottom:1px solid var(--line2);white-space:nowrap}
+td{padding:13px 12px;border-bottom:1px solid var(--line);vertical-align:middle}
+tr:last-child td{border-bottom:0}
+tbody tr{transition:background .2s} tbody tr:hover{background:rgba(255,255,255,.022)}
+.tbl-wrap{overflow-x:auto;border:1px solid var(--line);border-radius:14px;background:var(--panel)}
+.tbl-wrap table{min-width:720px}
+.mut{color:var(--mut)} .dim{color:var(--dim)} .gold{color:var(--gold2)} .small{font-size:12.5px}
+.thumb{width:44px;height:56px;border-radius:8px;background:#0A0B0F;border:1px solid var(--line);display:flex;align-items:center;justify-content:center;overflow:hidden;flex:none}
+.thumb img{width:100%;height:100%;object-fit:cover}
+.prod-cell{display:flex;gap:13px;align-items:center;min-width:210px}
+.prod-cell b{display:block;font-size:14px}
+.toolbar{display:flex;gap:11px;flex-wrap:wrap;align-items:center;margin-bottom:16px}
+.toolbar .search{flex:1;min-width:200px;max-width:380px}
+input.in,select.in,textarea.in{background:#0A0B0F;border:1px solid var(--line2);color:var(--ivory);padding:10px 13px;border-radius:9px;font-size:13.5px;outline:none;transition:border .25s;width:100%}
+input.in:focus,select.in:focus,textarea.in:focus{border-color:var(--gold)}
+select.in{width:auto}
+label.f{display:block;margin-bottom:15px}
+label.f>span{display:block;font-size:10.5px;letter-spacing:.2em;text-transform:uppercase;color:var(--dim);margin-bottom:7px}
+label.f .note{font-size:11.5px;color:var(--dim);margin-top:5px;display:block;letter-spacing:0;text-transform:none}
+.form-grid{display:grid;grid-template-columns:1fr 1fr;gap:0 18px}
+.check{display:flex;align-items:center;gap:10px;padding:9px 0;cursor:pointer;font-size:13.5px}
+.check input{accent-color:var(--gold);width:16px;height:16px}
+.tabs{display:flex;gap:6px;flex-wrap:wrap;margin-bottom:16px}
+.tab{background:var(--panel);border:1px solid var(--line);color:var(--mut);padding:8px 16px;border-radius:20px;font-size:12.5px;font-weight:700;transition:all .25s}
+.tab:hover{color:var(--ivory)} .tab.on{color:#141005;background:var(--gold);border-color:var(--gold)}
+.pager{display:flex;gap:8px;align-items:center;justify-content:flex-end;margin-top:14px;font-size:12.5px;color:var(--mut)}
+.empty{text-align:center;padding:52px 20px;color:var(--dim)}
+.empty .big{font-family:var(--serif);font-size:27px;color:var(--mut);margin-bottom:6px}
+.skel{border-radius:12px;background:linear-gradient(100deg,var(--panel) 40%,var(--panel2) 50%,var(--panel) 60%);background-size:200% 100%;animation:sk 1.3s infinite;min-height:110px}
+@keyframes sk{to{background-position:-200% 0}}
+.legend{display:flex;gap:18px;font-size:12px;color:var(--mut);flex-wrap:wrap}
+.legend i{display:inline-block;width:9px;height:9px;border-radius:50%;margin-right:6px}
+.list-row{display:flex;justify-content:space-between;gap:14px;align-items:center;padding:12px 0;border-bottom:1px solid var(--line)}
+.list-row:last-child{border-bottom:0}
+.avatar{width:38px;height:38px;border-radius:50%;background:rgba(198,165,107,.14);border:1px solid rgba(198,165,107,.45);
+ color:var(--gold2);display:flex;align-items:center;justify-content:center;font-weight:800;font-size:13px;flex:none}
+.progress{height:6px;background:#1C1E28;border-radius:4px;overflow:hidden;min-width:90px}
+.progress i{display:block;height:100%;background:linear-gradient(90deg,var(--gold),var(--gold2));border-radius:4px;transition:width .7s var(--ease)}
+#scrim{position:fixed;inset:0;background:rgba(3,4,6,.66);backdrop-filter:blur(3px);z-index:50;display:none}
+#drawer{position:fixed;top:0;right:0;bottom:0;width:min(560px,94vw);background:var(--bg2);border-left:1px solid var(--line2);
+ z-index:60;transform:translateX(105%);transition:transform .5s var(--ease);overflow-y:auto;padding:28px}
+#drawer.open{transform:none}
+#drawer h2{font-family:var(--serif);font-size:30px;font-weight:600;margin:2px 0 4px}
+.x{position:absolute;top:18px;right:18px}
+#modal{position:fixed;inset:0;z-index:70;display:none;align-items:center;justify-content:center;padding:20px;background:rgba(3,4,6,.6)}
+#modal .box{background:var(--bg2);border:1px solid var(--line2);border-radius:16px;max-width:480px;width:100%;padding:30px;animation:vin .35s var(--ease)}
+#modal h3{font-family:var(--serif);font-size:26px;font-weight:600;margin-bottom:8px}
+#palette{position:fixed;inset:0;z-index:80;display:none;justify-content:center;padding:12vh 18px 18px;background:rgba(3,4,6,.7);backdrop-filter:blur(4px)}
+#palette .box{width:min(620px,100%);height:fit-content;background:var(--bg2);border:1px solid var(--line2);border-radius:16px;overflow:hidden;animation:vin .3s var(--ease)}
+#palette input{width:100%;background:none;border:0;border-bottom:1px solid var(--line);color:var(--ivory);padding:18px 22px;font-size:16px;outline:none}
+.pal-item{display:flex;gap:12px;align-items:center;width:100%;text-align:left;background:none;border:0;color:var(--mut);padding:13px 22px;font-size:14px}
+.pal-item:hover,.pal-item.sel{background:rgba(198,165,107,.09);color:var(--ivory)}
+.pal-item small{margin-left:auto;color:var(--dim)}
+#toasts{position:fixed;bottom:24px;left:50%;transform:translateX(-50%);z-index:90;display:flex;flex-direction:column;gap:9px;align-items:center;width:max-content;max-width:92vw}
+.toast{background:#16130B;border:1px solid var(--gold);color:var(--ivory);padding:13px 24px;border-radius:11px;font-size:13.5px;box-shadow:0 18px 44px rgba(0,0,0,.55);animation:vin .35s var(--ease);text-align:center}
+.toast.err{border-color:var(--red);background:#1D100D}
+.timeline{border-left:1px solid var(--line2);margin:8px 0 8px 6px;padding-left:22px}
+.timeline .ev{position:relative;padding:0 0 18px}
+.timeline .ev::before{content:"";position:absolute;left:-27px;top:5px;width:9px;height:9px;border-radius:50%;background:var(--bg);border:2px solid var(--gold)}
+.timeline .ev b{display:block}
+.preview-card{background:#050608;border:1px solid var(--line);border-radius:14px;padding:26px;text-align:center;position:relative;overflow:hidden}
+.preview-card::before{content:"";position:absolute;inset:0;background:radial-gradient(420px 260px at 50% 0%,rgba(198,165,107,.13),transparent 65%)}
+.preview-card>*{position:relative}
+.stars{color:var(--gold);letter-spacing:2px}
+.notif-dot{width:8px;height:8px;border-radius:50%;background:var(--gold);flex:none}
+@media(max-width:1180px){.g4{grid-template-columns:repeat(2,1fr)}.g3{grid-template-columns:repeat(2,1fr)}}
+@media(max-width:860px){
+ #side{transform:translateX(-105%);width:262px} body.side-open #side{transform:none;box-shadow:30px 0 70px rgba(0,0,0,.6)}
+ #main{margin-left:0}
+ #view{padding:20px 16px 44px} #top{padding:12px 16px} #top h1{font-size:22px}
+ #globalSearch{display:none}
+ .g4,.g3,.g2{grid-template-columns:1fr} .form-grid{grid-template-columns:1fr}
+ .kpi .n{font-size:31px}
+}
+@media print{
+ #side,#top,#toasts,.no-print{display:none!important} #main{margin:0}
+ body{background:#fff;color:#111} #view{padding:0}
+ .panel,.kpi{border-color:#ccc;background:#fff;color:#111}
+}
 </style>
 </head>
 <body>
-<div id="gate">CHECKING ADMIN ACCESS…</div>
-<div id="panel">
-  <div class="top">
-    <div>
-      <div class="eyebrow">VÉRAX GENÈVE · ADMIN</div>
-      <h1>Welcome, <span>Zaigham</span></h1>
-      <div class="who" id="who"></div>
-    </div>
-    <div>
-      <a class="btn ghost" href="index.html">View Website</a>
-      <button class="btn" id="signOut" type="button">Sign Out</button>
-    </div>
-  </div>
-  <div class="tabs" id="tabs">
-    <button class="tab on" data-tab="dashboard" type="button">Dashboard<small>Everything at a glance</small></button>
-    <button class="tab" data-tab="products" type="button">Products<small>Watches &amp; prices</small></button>
-    <button class="tab" data-tab="orders" type="button">Orders<small>Customer orders</small></button>
-    <button class="tab" data-tab="customers" type="button">Customers<small>Registered clients</small></button>
-    <button class="tab" data-tab="content" type="button">Content<small>Pages &amp; journal</small></button>
-  </div>
-  <section data-pane="dashboard">
-    <span class="abadge" id="dashBadge">LOADING…</span>
-    <div class="cards" id="dashCards"></div>
-    <p class="note" id="dashNote"></p>
-    <h2>Quick actions</h2>
-    <div class="links">
-      <a href="#" data-goto="orders">Check orders<small>See new customer orders</small></a>
-      <a href="#" data-goto="customers">See customers<small>Who registered on the site</small></a>
-      <a href="#" data-goto="products">Edit prices<small>Change watch prices &amp; stock</small></a>
-      <a href="index.html">Open website<small>See the live boutique</small></a>
-    </div>
-  </section>
-  <section data-pane="products" hidden>
-    <h2>Products</h2>
-    <p class="note">These are the watches shown on the website. Price / stock changes you save here are kept in <b>this browser only</b> for now — tell shah gee the new price and it will be put into the website files.</p>
-    <input class="search" id="prodSearch" placeholder="Search watch name…">
-    <div style="overflow-x:auto"><table><thead><tr><th>Watch</th><th>Ref</th><th>Collection</th><th>Price ($)</th><th>Stock</th><th></th></tr></thead><tbody id="prodBody"></tbody></table></div>
-  </section>
-  <section data-pane="orders" hidden>
-    <h2>Orders</h2>
-    <span class="abadge" id="ordBadge">LOADING…</span>
-    <p class="note" id="ordNote"></p>
-    <input class="search" id="ordSearch" placeholder="Search order / customer…">
-    <div style="overflow-x:auto"><table><thead><tr><th>Order</th><th>Customer</th><th>Items</th><th>Total</th><th>Date</th><th>Status</th></tr></thead><tbody id="ordBody"></tbody></table></div>
-  </section>
-  <section data-pane="customers" hidden>
-    <h2>Customers</h2>
-    <span class="abadge" id="cusBadge">LOADING…</span>
-    <p class="note" id="cusNote"></p>
-    <input class="search" id="cusSearch" placeholder="Search name / email…">
-    <div style="overflow-x:auto"><table><thead><tr><th>Name</th><th>Email</th><th>Phone</th><th>Joined</th></tr></thead><tbody id="cusBody"></tbody></table></div>
-  </section>
-  <section data-pane="content" hidden>
-    <h2>Content</h2>
-    <p class="note">Website pages and journal stories. To change any text or photo, tell shah gee what to change — it will be updated in the files and pushed live.</p>
-    <div class="links" id="contentLinks"></div>
-    <h2 style="margin-top:34px">Journal stories <span class="abadge">SAMPLE</span></h2>
-    <div style="overflow-x:auto"><table><thead><tr><th>Story</th><th>Category</th><th>Date</th></tr></thead><tbody id="artBody"></tbody></table></div>
-  </section>
+<div id="gate">
+ <div class="brand">VÉRA<span>X</span></div>
+ <div class="spin"></div>
+ <div>Checking admin access</div>
 </div>
-<div id="toast"></div>
-<script src="app.js"></script>
+
+<div id="app">
+ <aside id="side">
+  <div class="logo">
+   <div class="name">VÉRA<span>X</span></div>
+   <div class="sub">Atelier Console · Genève</div>
+  </div>
+  <nav id="nav"></nav>
+  <div class="side-foot">
+   <div class="whoami"><b id="whoName">Admin</b><span id="whoEmail"></span></div>
+   <div class="row" style="gap:8px">
+    <a class="btn ghost sm" href="index.html" style="flex:1;justify-content:center">Website</a>
+    <button class="btn sm" id="signOutBtn" type="button" style="flex:1;justify-content:center">Sign Out</button>
+   </div>
+  </div>
+ </aside>
+ <div id="main">
+  <header id="top">
+   <button class="icon-btn" id="sideToggle" type="button" title="Menu" aria-label="Menu">☰</button>
+   <div>
+    <div class="crumb">VERAX · Admin</div>
+    <h1 id="pageTitle">Dashboard</h1>
+   </div>
+   <div id="globalSearch">
+    <span class="mag">⌕</span>
+    <input id="gsInput" type="search" placeholder="Search watches, orders, customers…" autocomplete="off">
+    <kbd>Ctrl K</kbd>
+   </div>
+   <button class="icon-btn" id="bellBtn" type="button" title="Notifications" aria-label="Notifications">♪</button>
+  </header>
+  <main id="view"></main>
+ </div>
+</div>
+
+<div id="scrim"></div>
+<aside id="drawer" aria-label="Detail panel"></aside>
+<div id="modal"><div class="box" id="modalBox"></div></div>
+<div id="palette"><div class="box">
+ <input id="palInput" type="text" placeholder="Type a page, watch, order or customer…" autocomplete="off">
+ <div id="palList"></div>
+</div></div>
+<div id="toasts"></div>
+
 <script src="auth.js"></script>
 <script>
-(function(){
 "use strict";
-var SUPABASE_URL="https://vnafwdcxjqrrbealhiub.supabase.co";
-var SUPABASE_KEY="sb_publishable_8YEPYx7F4wQ8hCn6OqfyWw_ybTGdCm5";
-var $=function(s){return document.querySelector(s)};
-var esc=function(s){return window.VeraxAuth?VeraxAuth.escHtml(s):String(s==null?"":s)};
-var money=function(n){return "$"+Number(n||0).toLocaleString("en-US")};
-function toast(m){var t=$("#toast");t.textContent=m;t.style.display="block";setTimeout(function(){t.style.display="none"},3200)}
-function session(){try{return JSON.parse(localStorage.getItem("verax_session"))}catch(e){return null}}
-function rest(path,opts){
-  opts=opts||{};var s=session();
-  return fetch(SUPABASE_URL+"/rest/v1/"+path,{
-    method:opts.method||"GET",
-    headers:{"apikey":SUPABASE_KEY,"Authorization":"Bearer "+(s?s.access_token:""),"Content-Type":"application/json","Prefer":"return=representation"},
-    body:opts.body?JSON.stringify(opts.body):undefined
-  }).then(function(r){if(!r.ok)throw new Error(r.status);return r.json()});
+/* ================================================================
+   VERAX Atelier Console — Ultimate Luxury Admin Panel
+   Data: Supabase REST via VeraxAuth.db (RLS enforced server-side).
+   No demo/sample data anywhere: if admin-setup.sql has not been
+   run yet, sections show a SETUP NEEDED state with empty data.
+   ================================================================ */
+var $=function(s,c){return (c||document).querySelector(s)};
+var $$=function(s,c){return Array.prototype.slice.call((c||document).querySelectorAll(s))};
+function esc(s){return String(s==null?"":s).replace(/[&<>"]/g,function(c){
+ return {"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]})}
+function money(n){return "$"+Number(n||0).toLocaleString("en-US",{maximumFractionDigits:0})}
+function num(n){return Number(n||0).toLocaleString("en-US")}
+function fmtDate(d){
+ if(!d)return "—";
+ var t=new Date(d); if(isNaN(t))return String(d);
+ return t.toLocaleDateString("en-GB",{day:"numeric",month:"short",year:"numeric"});
 }
-function showTab(name){
-  document.querySelectorAll(".tab").forEach(function(b){b.classList.toggle("on",b.dataset.tab===name)});
-  document.querySelectorAll("[data-pane]").forEach(function(p){p.hidden=p.dataset.pane!==name});
-  if(location.hash!=="#"+name)history.replaceState(null,"","#"+name);
+function fmtDateTime(d){
+ if(!d)return "—";
+ var t=new Date(d); if(isNaN(t))return String(d);
+ return fmtDate(d)+" · "+t.toLocaleTimeString("en-GB",{hour:"2-digit",minute:"2-digit"});
 }
-$("#tabs").addEventListener("click",function(e){var b=e.target.closest(".tab");if(b)showTab(b.dataset.tab)});
-document.querySelectorAll("[data-goto]").forEach(function(a){a.addEventListener("click",function(e){e.preventDefault();showTab(a.dataset.goto)})});
-var overrides={};try{overrides=JSON.parse(localStorage.getItem("verax_admin_overrides"))||{}}catch(e){}
-function renderProducts(q){
-  var list=(window.VERAX_DATA?VERAX_DATA.products:[]).filter(function(p){
-    return !q||(p.name+" "+p.ref).toLowerCase().indexOf(q)>-1});
-  $("#prodBody").innerHTML=list.map(function(p){
-    var o=overrides[p.id]||{};
-    return "<tr><td><b>"+esc(p.name)+"</b></td><td class='mut'>"+esc(p.ref)+"</td><td class='mut'>"+
-      esc(window.veraxCollectionName?veraxCollectionName(p.collection):p.collection)+"</td>"+
-      "<td><input class='num' type='number' min='0' id='price-"+p.id+"' value='"+(o.price!=null?o.price:p.price)+"'></td>"+
-      "<td><input class='num' style='width:70px' type='number' min='0' id='stock-"+p.id+"' value='"+(o.stock!=null?o.stock:p.stock)+"'></td>"+
-      "<td><button class='save' data-save='"+p.id+"' type='button'>Save</button></td></tr>";
-  }).join("")||"<tr><td colspan='6' class='mut'>No watch found.</td></tr>";
+function slugify(s){return String(s||"").toLowerCase().trim().replace(/[^a-z0-9]+/g,"-").replace(/^-+|-+$/g,"")}
+function uid(p){return (p||"id")+"-"+Math.random().toString(36).slice(2,9)}
+
+/* ---------------- empty defaults (NO demo data) ----------------
+   content/settings below are the website's current real copy,
+   shown until published rows exist in the database. */
+var DEFAULTS={
+ products:[],orders:[],customers:[],collections:[],discounts:[],
+ reviews:[],notifications:[],roles:[],movements:[],audit:[],notes:{},
+ content:{
+  announcement:{enabled:false,text:"Private previews now open for the Limited Edition.",linkText:"Discover",link:"collections.html?c=limited"},
+  hero:{eyebrow:"VERAX GENEVE — ENGINEERED BEYOND TIME",lead:"Time, re-engineered as mechanical art.",ctaText:"Explore the Collection",ctaLink:"collections.html"},
+  story:{heading:"The Maison",text:"Futuristic Swiss watchmaking. Mechanical art, engineered beyond time in our Geneva atelier."},
+  footer:{text:"Futuristic Swiss watchmaking. Mechanical art, engineered beyond time in our Geneva atelier."},
+  contact:{email:"",phone:"",address:"Geneva Atelier"},
+  featured:{productSlug:"aurum-tourbillon"},
+  nav:{collections:"Collections",studio:"Custom Studio",lab:"Engineering Lab",story:"Our Story"},
+  payment:{bank:"",jazzcash:"",easypaisa:"",cod:"Pay in cash when your piece is delivered."}
+ },
+ settings:{
+  store:{currency:"USD",maintenance:false,lowStockThreshold:5},
+  shipping:{flatRate:0,freeAbove:0},
+  tax:{ratePercent:0},
+  email:{orderNotifications:true,lowStockAlerts:true},
+  seo:{title:"VERAX Geneve — Engineered Beyond Time",description:"Premium Swiss-futuristic luxury watches."}
+ },
+ notes:{}
+};
+
+/* ---------------- state ---------------- */
+var S={
+ user:null,view:"dashboard",period:"month",
+ sources:{},            /* per-dataset: 'live' | 'setup' */
+ data:null,
+ ui:{prodQ:"",prodCol:"all",prodSort:"name",prodPage:1,orderTab:"All",orderQ:"",
+     custQ:"",custSeg:"all",custSort:"spent",custFiltered:null,invQ:"",revTab:"all",editing:null}
+};
+function clone(o){return JSON.parse(JSON.stringify(o))}
+function emptyData(){
+ /* purge any old browser-saved demo edits from earlier versions */
+ try{localStorage.removeItem("verax_admin_fallback_v2");
+     localStorage.removeItem("verax_admin_fallback_v1")}catch(e){}
+ return clone(DEFAULTS);
 }
-$("#prodSearch").addEventListener("input",function(){renderProducts(this.value.trim().toLowerCase())});
-$("#prodBody").addEventListener("click",function(e){
-  var b=e.target.closest("[data-save]");if(!b)return;
-  var id=b.dataset.save;
-  overrides[id]={price:Number($("#price-"+id).value)||0,stock:Number($("#stock-"+id).value)||0};
-  localStorage.setItem("verax_admin_overrides",JSON.stringify(overrides));
-  toast("Saved in this browser. Tell shah gee to put it on the website.");
-});
-var realOrders=null,realCustomers=null;
-function orderRows(list){
-  return list.map(function(o){
-    var items=typeof o.items==="string"?o.items:(Array.isArray(o.items)?o.items.map(function(i){return (i.name||i.id||"Item")+" ×"+(i.qty||1)}).join(", "):"—");
-    var cust=o.customer||o.customer_name||o.email||(o.user_id?"Registered client":"—");
-    var date=o.date||(o.created_at?new Date(o.created_at).toLocaleDateString("en-GB",{day:"numeric",month:"short",year:"numeric"}):"—");
-    var num=o.order_number||o.id||"—";
-    var st=o.status||"Processing";
-    var opts=["Processing","Shipped","Delivered","Cancelled"].map(function(x){
-      return "<option"+(x===st?" selected":"")+">"+x+"</option>"}).join("");
-    return "<tr><td><b>"+esc(num)+"</b></td><td>"+esc(cust)+"</td><td class='mut'>"+esc(items)+"</td><td>"+
-      money(o.total)+"</td><td class='mut'>"+esc(date)+"</td><td>"+
-      (realOrders?"<select data-order='"+esc(o.id)+"'>"+opts+"</select>":esc(st))+"</td></tr>";
-  }).join("")||"<tr><td colspan='6' class='mut'>No orders yet.</td></tr>";
+function setupError(dataset){
+ return new Error("Setup needed: run admin-setup.sql in Supabase first ("+dataset+" table is not available yet). Nothing was saved.");
 }
-function renderOrders(q){
-  var list=realOrders||(window.VERAX_DATA?VERAX_DATA.orders:[]);
-  if(q)list=list.filter(function(o){return JSON.stringify(o).toLowerCase().indexOf(q)>-1});
-  $("#ordBody").innerHTML=orderRows(list);
+function isLive(key){return S.sources[key]==="live"}
+function anySetup(){return Object.keys(S.sources).some(function(k){return S.sources[k]==="setup"})}
+function lowThreshold(){
+ var t=S.data&&S.data.settings&&S.data.settings.store&&S.data.settings.store.lowStockThreshold;
+ return Number(t)||5;
 }
-$("#ordSearch").addEventListener("input",function(){renderOrders(this.value.trim().toLowerCase())});
-$("#ordBody").addEventListener("change",function(e){
-  var sel=e.target.closest("[data-order]");if(!sel)return;
-  rest("orders?id=eq."+encodeURIComponent(sel.dataset.order),{method:"PATCH",body:{status:sel.value}})
-    .then(function(){toast("Order status updated online.")})
-    .catch(function(){toast("Could not update — check internet and try again.")});
-});
-function renderCustomers(q){
-  var list=realCustomers||(window.VERAX_DATA?VERAX_DATA.customers:[]);
-  if(q)list=list.filter(function(c){return JSON.stringify(c).toLowerCase().indexOf(q)>-1});
-  $("#cusBody").innerHTML=list.map(function(c){
-    var joined=c.joined||(c.created_at?new Date(c.created_at).toLocaleDateString("en-GB",{day:"numeric",month:"short",year:"numeric"}):"—");
-    return "<tr><td><b>"+esc(c.full_name||c.name||"—")+"</b></td><td class='mut'>"+esc(c.email||"—")+
-      "</td><td class='mut'>"+esc(c.phone||"—")+"</td><td class='mut'>"+esc(joined)+"</td></tr>";
-  }).join("")||"<tr><td colspan='4' class='mut'>No customers yet.</td></tr>";
+
+/* ---------------- database helpers (RLS enforced server-side) ---------------- */
+function db(path,opts){return window.VeraxAuth.db(path,opts)}
+function dbGet(table,query){
+ return db("/rest/v1/"+table+"?"+(query||"select=*"));
 }
-$("#cusSearch").addEventListener("input",function(){renderCustomers(this.value.trim().toLowerCase())});
-function dashboard(){
-  var orders=realOrders||(window.VERAX_DATA?VERAX_DATA.orders:[]);
-  var customers=realCustomers||(window.VERAX_DATA?VERAX_DATA.customers:[]);
-  var revenue=orders.reduce(function(a,o){return a+Number(o.total||0)},0);
-  var live=!!(realOrders||realCustomers);
-  var badge=$("#dashBadge");
-  badge.textContent=live?"LIVE DATA — SUPABASE":"SAMPLE DATA";
-  badge.className="abadge"+(live?" live":"");
-  $("#dashNote").textContent=live
-    ?"Numbers below come from your real Supabase database."
-    :"No real orders/customers in the database yet, so sample numbers are shown. Real data will appear here automatically.";
-  $("#dashCards").innerHTML=
-    "<div class='card'><div class='n'>"+money(revenue)+"</div><div class='l'>Total revenue"+(live?"":" (sample)")+"</div></div>"+
-    "<div class='card'><div class='n'>"+orders.length+"</div><div class='l'>Orders"+(live?"":" (sample)")+"</div></div>"+
-    "<div class='card'><div class='n'>"+customers.length+"</div><div class='l'>Customers"+(live?"":" (sample)")+"</div></div>"+
-    "<div class='card'><div class='n'>"+(window.VERAX_DATA?VERAX_DATA.products.length:0)+"</div><div class='l'>Watches on website</div></div>";
+function dbUpsert(table,row,conflict){
+ return db("/rest/v1/"+table+(conflict?"?on_conflict="+conflict:""),{
+  method:"POST",body:row,
+  headers:{"Prefer":"resolution=merge-duplicates,return=representation"}
+ });
 }
-function loadReal(){
-  return Promise.all([
-    rest("orders?select=*&order=created_at.desc").then(function(r){if(r&&r.length)realOrders=r}).catch(function(){}),
-    rest("profiles?select=*&order=created_at.desc").then(function(r){if(r&&r.length)realCustomers=r}).catch(function(){})
-  ]).then(function(){
-    var ob=$("#ordBadge"),cb=$("#cusBadge");
-    ob.textContent=realOrders?"LIVE DATA — SUPABASE":"SAMPLE DATA";ob.className="abadge"+(realOrders?" live":"");
-    cb.textContent=realCustomers?"LIVE DATA — SUPABASE":"SAMPLE DATA";cb.className="abadge"+(realCustomers?" live":"");
-    $("#ordNote").textContent=realOrders?"Real orders from your database. Change status with the dropdown — it saves online."
-      :"No real orders yet — sample orders shown so you can see how it will look.";
-    $("#cusNote").textContent=realCustomers?"Real registered clients from your database."
-      :"No registered clients yet — sample customers shown so you can see how it will look.";
-    renderOrders("");renderCustomers("");dashboard();
+function dbPatch(table,filter,row){
+ return db("/rest/v1/"+table+"?"+filter,{
+  method:"PATCH",body:row,headers:{"Prefer":"return=representation"}
+ });
+}
+function dbDelete(table,filter){
+ return db("/rest/v1/"+table+"?"+filter,{method:"DELETE"});
+}
+/* Save one record: database when that dataset is live, otherwise
+   labelled browser fallback. Returns a promise of 'live'|'local'. */
+function persist(dataset,table,row,conflict){
+ if(isLive(dataset)){
+  return dbUpsert(table,row,conflict).then(function(){return "live"});
+ }
+ return Promise.reject(setupError(dataset));
+}
+function persistPatch(dataset,table,filter,row){
+ if(isLive(dataset)){
+  return dbPatch(table,filter,row).then(function(){return "live"});
+ }
+ return Promise.reject(setupError(dataset));
+}
+function logAudit(action,entity,entityId){
+ var row={id:uid("a"),actor_email:S.user?S.user.email:"",action:action,entity:entity,
+  entity_id:String(entityId||""),detail:{},created_at:new Date().toISOString()};
+ S.data.audit.unshift(row);
+ if(isLive("audit")){
+  db("/rest/v1/audit_logs",{method:"POST",
+   body:{actor_email:row.actor_email,action:action,entity:entity,entity_id:row.entity_id,detail:{}}
+  }).catch(function(){});
+ }/* audit/notify only persist when live */
+}
+function notify(kind,title,body){
+ var row={id:uid("n"),kind:kind,title:title,body:body||"",is_read:false,
+  created_at:new Date().toISOString()};
+ S.data.notifications.unshift(row);
+ if(isLive("notifications")){
+  db("/rest/v1/notifications",{method:"POST",
+   body:{kind:kind,title:title,body:body||""}}).catch(function(){});
+ }
+ updateNav();
+}
+
+/* ---------------- load everything ---------------- */
+function rowsToMap(rows){
+ var m={};(rows||[]).forEach(function(r){m[r.key]=r.value});return m;
+}
+function loadAll(){
+ S.data=emptyData();
+ var jobs=[];
+ function job(key,table,query,apply){
+  jobs.push(dbGet(table,query).then(function(rows){
+   S.sources[key]="live";apply(rows||[]);
+  }).catch(function(){S.sources[key]="setup"}));
+ }
+ job("products","products","select=*&order=name.asc",function(r){S.data.products=r});
+ job("collections","collections","select=*&order=sort_order.asc",function(r){S.data.collections=r});
+ job("orders","orders","select=*&order=created_at.desc",function(r){S.data.orders=r});
+ job("customers","profiles","select=*&order=created_at.desc",function(r){S.data.customers=r});
+ job("discounts","discounts","select=*&order=created_at.desc",function(r){S.data.discounts=r});
+ job("reviews","reviews","select=*&order=created_at.desc",function(r){S.data.reviews=r});
+ job("notifications","notifications","select=*&order=created_at.desc&limit=100",function(r){S.data.notifications=r});
+ job("roles","admin_roles","select=*",function(r){S.data.roles=r});
+ job("movements","inventory_movements","select=*&order=created_at.desc&limit=200",function(r){S.data.movements=r});
+ job("audit","audit_logs","select=*&order=created_at.desc&limit=200",function(r){S.data.audit=r});
+ job("content","site_content","select=*",function(r){
+  var m=rowsToMap(r);
+  Object.keys(DEFAULTS.content).forEach(function(k){if(m[k])S.data.content[k]=m[k]});
+ });
+ job("settings","site_settings","select=*",function(r){
+  var m=rowsToMap(r);
+  Object.keys(DEFAULTS.settings).forEach(function(k){if(m[k])S.data.settings[k]=m[k]});
+ });
+ job("notes","customer_notes","select=*",function(r){
+  S.data.notes={};
+  r.forEach(function(n){S.data.notes[n.customer_email]=n});
+ });
+ return Promise.all(jobs);
+}
+
+/* ---------------- UI helpers ---------------- */
+function toast(msg,err){
+ var t=document.createElement("div");
+ t.className="toast"+(err?" err":"");t.innerHTML=msg;
+ $("#toasts").appendChild(t);
+ setTimeout(function(){t.style.opacity="0";t.style.transition="opacity .4s";
+  setTimeout(function(){t.remove()},420)},3600);
+}
+function savedToast(where,what){
+ toast("<b>"+esc(what)+"</b> saved to the database.");
+}
+function confirmBox(title,body,okLabel){
+ return new Promise(function(resolve){
+  var m=$("#modal"),box=$("#modalBox");
+  box.innerHTML="<h3>"+esc(title)+"</h3><p class='mut' style='margin-bottom:24px'>"+esc(body)+"</p>"+
+   "<div class='row' style='justify-content:flex-end'>"+
+   "<button class='btn ghost' id='mCancel' type='button'>Cancel</button>"+
+   "<button class='btn danger' id='mOk' type='button'>"+esc(okLabel||"Confirm")+"</button></div>";
+  m.style.display="flex";
+  function done(v){m.style.display="none";resolve(v)}
+  $("#mCancel").onclick=function(){done(false)};
+  $("#mOk").onclick=function(){done(true)};
+  m.onclick=function(e){if(e.target===m)done(false)};
+ });
+}
+function openDrawer(html){
+ var d=$("#drawer");
+ d.innerHTML="<button class='icon-btn x' type='button' data-act='close-drawer' aria-label='Close'>✕</button>"+html;
+ d.classList.add("open");$("#scrim").style.display="block";
+}
+function closeDrawer(){
+ $("#drawer").classList.remove("open");$("#scrim").style.display="none";
+}
+function statusTag(st){
+ var map={Pending:"amber",Confirmed:"ice",Processing:"ice",Shipped:"gold",Delivered:"green",
+  Cancelled:"red",Returned:"red",Paid:"green",Unpaid:"red",Refunded:"red",
+  approved:"green",pending:"amber",rejected:"red"};
+ return "<span class='tag "+(map[st]||"")+"'>"+esc(st||"—")+"</span>";
+}
+function watchThumb(p,size){
+ if(p.image_url)return "<div class='thumb'><img src='"+esc(p.image_url)+"' alt=''></div>";
+ var s=size||44;
+ return "<div class='thumb'><svg width='"+s+"' height='"+Math.round(s*1.25)+"' viewBox='0 0 60 76'>"+
+  "<rect x='22' y='2' width='16' height='72' rx='5' fill='"+esc(p.strap||"#101116")+"' stroke='"+esc(p.accent||"#C6A56B")+"' stroke-opacity='.35'/>"+
+  "<circle cx='30' cy='38' r='21' fill='"+esc(p.case_tone||"#2A2D36")+"'/>"+
+  "<circle cx='30' cy='38' r='17.5' fill='"+esc(p.dial||"#0B0C10")+"'/>"+
+  "<circle cx='30' cy='38' r='17.5' fill='none' stroke='"+esc(p.accent||"#C6A56B")+"' stroke-width='1'/>"+
+  "<line x1='30' y1='38' x2='30' y2='27' stroke='"+esc(p.accent||"#C6A56B")+"' stroke-width='2'/>"+
+  "<line x1='30' y1='38' x2='38' y2='42' stroke='"+esc(p.accent||"#C6A56B")+"' stroke-width='2'/>"+
+  "<circle cx='30' cy='38' r='2' fill='"+esc(p.accent||"#C6A56B")+"'/></svg></div>";
+}
+function collectionName(slug){
+ var c=S.data.collections.filter(function(x){return x.slug===slug})[0];
+ return c?c.name:slug;
+}
+function productBySlug(slug){
+ return S.data.products.filter(function(p){return p.slug===slug})[0]||null;
+}
+function orderItemsText(o){
+ if(Array.isArray(o.items))return o.items.map(function(i){
+  return (i.name||i.id||"Item")+" ×"+(i.qty||1)}).join(", ");
+ return String(o.items||"");
+}
+function orderCustomer(o){return o.customer_name||o.customer||"Customer"}
+function orderEmail(o){return o.customer_email||o.email||""}
+function customerStats(email){
+ var os=S.data.orders.filter(function(o){return orderEmail(o)===email})
+  .sort(function(a,b){return new Date(b.created_at)-new Date(a.created_at)});
+ var spent=os.filter(function(o){return o.status!=="Cancelled"})
+  .reduce(function(a,o){return a+Number(o.total||0)},0);
+ var favMap={},fav=null;
+ os.forEach(function(o){
+  if(!Array.isArray(o.items))return;
+  o.items.forEach(function(i){
+   var k=i.name||i.id;favMap[k]=(favMap[k]||0)+Number(i.qty||1);
+   if(!fav||favMap[k]>favMap[fav])fav=k;
   });
+ });
+ var last=os.length?os[0].created_at:null;
+ var inactive=!last||(Date.now()-new Date(last).getTime()>30*86400000);
+ return {orders:os.length,spent:spent,list:os,
+  avg:os.length?spent/os.length:0,
+  first:os.length?os[os.length-1].created_at:null,
+  last:last,favourite:fav,inactive:inactive,
+  vip:os.length>=3||spent>=50000};
 }
-var pages=[["Homepage","index.html","Galaxy intro, hero video, collections"],["Collections","collections.html","All watches, search & filters"],
-["Custom Studio","studio.html","Visitors design their watch"],["Engineering Lab","engineering-lab.html","3D movement & parts"],
-["Our Story","our-story.html","Brand story page"],["Journal","journal.html","Stories & articles"],["Contact","contact.html","Contact & appointments"]];
-$("#contentLinks").innerHTML=pages.map(function(p){
-  return "<a href='"+p[1]+"'>"+p[0]+"<small>"+p[2]+"</small></a>"}).join("");
-$("#artBody").innerHTML=(window.VERAX_DATA?VERAX_DATA.articles:[]).map(function(a){
-  return "<tr><td><b>"+esc(a.title)+"</b></td><td class='mut'>"+esc(a.cat)+"</td><td class='mut'>"+esc(a.date)+"</td></tr>"}).join("");
-function start(){
-  if(!window.VeraxAuth){setTimeout(start,80);return}
-  VeraxAuth.requireAdmin().then(function(s){
-    if(!s)return;
-    $("#gate").style.display="none";
-    $("#panel").style.display="block";
-    $("#who").textContent="Signed in as "+s.user.email;
-    renderProducts("");renderOrders("");renderCustomers("");dashboard();loadReal();
-    var h=(location.hash||"").replace("#","");
-    if(["dashboard","products","orders","customers","content"].indexOf(h)>-1)showTab(h);
+function downloadCSV(name,rows){
+ var csv=rows.map(function(r){
+  return r.map(function(c){
+   var v=String(c==null?"":c);
+   return /[",\n]/.test(v)?'"'+v.replace(/"/g,'""')+'"':v;
+  }).join(",");
+ }).join("\n");
+ var a=document.createElement("a");
+ a.href=URL.createObjectURL(new Blob([csv],{type:"text/csv"}));
+ a.download=name;a.click();
+ setTimeout(function(){URL.revokeObjectURL(a.href)},800);
+ toast("CSV exported: <b>"+esc(name)+"</b>");
+}
+function bannerHTML(){
+ if(!anySetup()){
+  return "<div class='banner live'><span>●</span><div><b>LIVE DATA.</b> "+
+   "Connected to the database — only real customers, orders and products are shown. Edits save online.</div></div>";
+ }
+ var missing=Object.keys(S.sources).filter(function(k){return S.sources[k]==="setup"});
+ return "<div class='banner'><span>◆</span><div><b>SETUP NEEDED</b> for: "+esc(missing.join(", "))+
+  ". Run <b>admin-setup.sql</b> once in Supabase → SQL Editor → New query, then reload this panel. "+
+  "No demo data is shown — those sections stay empty until the database is ready.</div></div>";
+}
+function emptyHTML(title,sub){
+ return "<div class='empty'><div class='big'>"+esc(title)+"</div><div>"+esc(sub||"")+"</div></div>";
+}
+function pagerHTML(page,pages,act){
+ if(pages<=1)return "";
+ return "<div class='pager'><button class='btn ghost sm' data-act='"+act+"' data-dir='-1' "+
+  (page<=1?"disabled style='opacity:.4'":"")+">← Prev</button>"+
+  "<span>Page "+page+" of "+pages+"</span>"+
+  "<button class='btn ghost sm' data-act='"+act+"' data-dir='1' "+
+  (page>=pages?"disabled style='opacity:.4'":"")+">Next →</button></div>";
+}
+
+/* ---------------- charts (animated SVG) ---------------- */
+function lineChart(points,label){
+ var w=760,h=240,pad=34;
+ var max=Math.max.apply(null,points.map(function(p){return p.v}).concat([1]));
+ var step=(w-pad*2)/Math.max(1,points.length-1);
+ var pts=points.map(function(p,i){
+  return [pad+i*step,h-pad-(p.v/max)*(h-pad*2)];
+ });
+ var line=pts.map(function(p,i){return (i?"L":"M")+p[0].toFixed(1)+" "+p[1].toFixed(1)}).join(" ");
+ var area=line+" L"+pts[pts.length-1][0].toFixed(1)+" "+(h-pad)+" L"+pad+" "+(h-pad)+" Z";
+ var dots=pts.map(function(p,i){
+  return "<circle cx='"+p[0]+"' cy='"+p[1]+"' r='3.5' fill='#08090B' stroke='#C6A56B' stroke-width='2'>"+
+   "<title>"+esc(points[i].l)+": "+money(points[i].v)+"</title></circle>"+
+   "<text x='"+p[0]+"' y='"+(h-10)+"' fill='#6E7484' font-size='10.5' text-anchor='middle'>"+esc(points[i].l)+"</text>";
+ }).join("");
+ return "<svg viewBox='0 0 "+w+" "+h+"' style='width:100%;height:auto' role='img' aria-label='"+esc(label||"Revenue chart")+"'>"+
+  "<defs><linearGradient id='vxArea' x1='0' y1='0' x2='0' y2='1'>"+
+  "<stop offset='0' stop-color='#C6A56B' stop-opacity='.32'/><stop offset='1' stop-color='#C6A56B' stop-opacity='0'/></linearGradient></defs>"+
+  [0.25,0.5,0.75,1].map(function(f){
+   var y=h-pad-f*(h-pad*2);
+   return "<line x1='"+pad+"' y1='"+y+"' x2='"+(w-pad)+"' y2='"+y+"' stroke='#22242F'/>";
+  }).join("")+
+  "<path d='"+area+"' fill='url(#vxArea)'/>"+
+  "<path d='"+line+"' fill='none' stroke='#C6A56B' stroke-width='2.4' stroke-linejoin='round' "+
+  "stroke-dasharray='1600' stroke-dashoffset='1600'><animate attributeName='stroke-dashoffset' from='1600' to='0' dur='1.2s' fill='freeze'/></path>"+
+  dots+"</svg>";
+}
+function barChart(points){
+ var w=760,h=220,pad=30;
+ var max=Math.max.apply(null,points.map(function(p){return p.v}).concat([1]));
+ var bw=(w-pad*2)/points.length;
+ return "<svg viewBox='0 0 "+w+" "+h+"' style='width:100%;height:auto' role='img' aria-label='Orders chart'>"+
+  points.map(function(p,i){
+   var bh=(p.v/max)*(h-pad*2),x=pad+i*bw+bw*0.22,y=h-pad-bh;
+   return "<rect x='"+x+"' y='"+y+"' width='"+(bw*0.56)+"' height='"+bh+"' rx='4' fill='rgba(198,165,107,.75)'>"+
+    "<title>"+esc(p.l)+": "+p.v+"</title>"+
+    "<animate attributeName='height' from='0' to='"+bh+"' dur='.8s' fill='freeze'/>"+
+    "<animate attributeName='y' from='"+(h-pad)+"' to='"+y+"' dur='.8s' fill='freeze'/></rect>"+
+    "<text x='"+(x+bw*0.28)+"' y='"+(h-10)+"' fill='#6E7484' font-size='10.5' text-anchor='middle'>"+esc(p.l)+"</text>";
+  }).join("")+"</svg>";
+}
+function periodBuckets(period){
+ var now=new Date(),buckets=[],i,d;
+ if(period==="week"){
+  for(i=6;i>=0;i--){d=new Date(now);d.setDate(now.getDate()-i);
+   buckets.push({l:d.toLocaleDateString("en-GB",{weekday:"short"}),from:d.toDateString(),v:0,n:0})}
+ }else if(period==="year"){
+  for(i=11;i>=0;i--){d=new Date(now.getFullYear(),now.getMonth()-i,1);
+   buckets.push({l:d.toLocaleDateString("en-GB",{month:"short"}),y:d.getFullYear(),m:d.getMonth(),v:0,n:0})}
+ }else{
+  for(i=3;i>=0;i--){
+   var end=new Date(now.getFullYear(),now.getMonth(),now.getDate()-i*7,23,59,59);
+   var start=new Date(end.getFullYear(),end.getMonth(),end.getDate()-6,0,0,0);
+   buckets.push({l:"W"+(4-i),from:start,to:end,v:0,n:0});
+  }
+ }
+ S.data.orders.forEach(function(o){
+  if(o.status==="Cancelled")return;
+  var t=new Date(o.created_at);if(isNaN(t))return;
+  buckets.forEach(function(b){
+   var hit=false;
+   if(period==="week")hit=t.toDateString()===b.from;
+   else if(period==="year")hit=t.getFullYear()===b.y&&t.getMonth()===b.m;
+   else hit=t>=b.from&&t<=b.to;
+   if(hit){b.v+=Number(o.total||0);b.n++}
   });
+ });
+ return buckets;
 }
-$("#signOut").addEventListener("click",function(){
-  VeraxAuth.signOut().then(function(){location.href="index.html"});
+function periodTabs(){
+ return "<div class='tabs' style='margin:0'>"+["week","month","year"].map(function(p){
+  return "<button class='tab"+(S.period===p?" on":"")+"' data-act='period' data-p='"+p+"' type='button'>"+
+   p[0].toUpperCase()+p.slice(1)+"</button>";
+ }).join("")+"</div>";
+}
+
+/* ---------------- navigation ---------------- */
+var NAV=[
+ ["Overview",[["dashboard","◈","Dashboard"],["analytics","↗","Analytics"],["notifications","♪","Notifications"]]],
+ ["Commerce",[["products","◇","Products"],["inventory","▦","Inventory"],["orders","▤","Orders"],
+   ["customers","◎","Customers"],["collections","❖","Collections"],["discounts","%","Discounts"],
+   ["reviews","★","Reviews"]]],
+ ["Maison",[["content","✎","Website Content"],["settings","⚙","System Settings"]]],
+ ["Security",[["users","♟","Admin Users"],["security","⛨","Security Center"],
+   ["activity","☰","Activity Logs"],["profile","◉","Profile"]]]
+];
+var TITLES={dashboard:"Dashboard",analytics:"Analytics & Reports",notifications:"Notifications",
+ products:"Products",productEdit:"Product Editor",inventory:"Inventory",orders:"Orders",
+ customers:"Customers",collections:"Collections & Categories",discounts:"Discounts & Promotions",
+ reviews:"Reviews & Feedback",content:"Website Content Manager",settings:"System Settings",
+ users:"Admin Users & Permissions",security:"Security Center",activity:"Activity Logs",
+ profile:"Profile & Account"};
+function unreadCount(){return S.data.notifications.filter(function(n){return !n.is_read}).length}
+function updateNav(){
+ var html="";
+ NAV.forEach(function(sec){
+  html+="<div class='nav-sec'>"+esc(sec[0])+"</div>";
+  sec[1].forEach(function(it){
+   var ct="";
+   if(it[0]==="notifications"&&unreadCount())ct="<span class='ct'>"+unreadCount()+"</span>";
+   if(it[0]==="orders"){
+    var pend=S.data.orders.filter(function(o){return o.status==="Pending"}).length;
+    if(pend)ct="<span class='ct'>"+pend+"</span>";
+   }
+   if(it[0]==="reviews"){
+    var pr=S.data.reviews.filter(function(r){return r.status==="pending"}).length;
+    if(pr)ct="<span class='ct'>"+pr+"</span>";
+   }
+   html+="<button class='nav-item"+(S.view===it[0]||(it[0]==="products"&&S.view==="productEdit")?" on":"")+
+    "' data-act='nav' data-view='"+it[0]+"' type='button'><span class='ic'>"+it[1]+
+    "</span><span class='lb'>"+esc(it[2])+"</span>"+ct+"</button>";
+  });
+ });
+ $("#nav").innerHTML=html;
+}
+function go(view){
+ S.view=view;
+ document.body.classList.remove("side-open");
+ $("#pageTitle").textContent=TITLES[view]||view;
+ try{history.replaceState(null,"","#"+view)}catch(e){}
+ updateNav();render();
+ window.scrollTo({top:0});
+}
+
+/* ---------------- dashboard ---------------- */
+function metrics(){
+ var orders=S.data.orders.filter(function(o){return o.status!=="Cancelled"});
+ var revenue=orders.reduce(function(a,o){return a+Number(o.total||0)},0);
+ var paid=S.data.orders.filter(function(o){return o.payment_status==="Paid"})
+  .reduce(function(a,o){return a+Number(o.total||0)},0);
+ var pending=S.data.orders.filter(function(o){return o.status==="Pending"}).length;
+ var low=S.data.products.filter(function(p){return !p.archived&&p.stock<=lowThreshold()});
+ return {revenue:revenue,paid:paid,orders:S.data.orders.length,
+  customers:S.data.customers.length,products:S.data.products.filter(function(p){return !p.archived}).length,
+  aov:orders.length?revenue/orders.length:0,pending:pending,low:low,
+  conversion:S.data.customers.length?Math.min(100,S.data.orders.length/S.data.customers.length*100):0};
+}
+function bestSellers(){
+ var map={};
+ S.data.orders.forEach(function(o){
+  if(o.status==="Cancelled"||!Array.isArray(o.items))return;
+  o.items.forEach(function(i){
+   var k=i.id||i.slug||i.name;
+   map[k]=map[k]||{name:i.name||k,qty:0,revenue:0};
+   map[k].qty+=Number(i.qty||1);
+   map[k].revenue+=Number(i.price||0)*Number(i.qty||1);
+  });
+ });
+ var list=Object.keys(map).map(function(k){return map[k]})
+  .sort(function(a,b){return b.revenue-a.revenue}).slice(0,5);
+ return list;
+}
+function viewDashboard(){
+ var m=metrics(),buckets=periodBuckets(S.period),best=bestSellers();
+ var recent=S.data.orders.slice(0,6);
+ var activity=S.data.audit.slice(0,6);
+ var maxBest=Math.max.apply(null,best.map(function(b){return b.revenue}).concat([1]));
+ return bannerHTML()+
+ "<div class='spread'><div><h2 class='sec'>The Maison at a glance</h2>"+
+ "<p class='sub' style='margin-bottom:0'>Revenue, orders, clients and stock — "+
+ (anySetup()?"setup needed — figures appear after admin-setup.sql is run.":"live from the database.")+"</p></div>"+
+ periodTabs()+"</div>"+
+ "<div class='grid g4' style='margin:22px 0 16px'>"+
+  kpi("Total Revenue",money(m.revenue),"Paid so far: "+money(m.paid))+
+  kpi("Orders",num(m.orders),m.pending+" pending confirmation")+
+  kpi("Customers",num(m.customers),"Registered clients")+
+  kpi("Products",num(m.products),m.low.length+" low / out of stock")+
+ "</div>"+
+ "<div class='grid g4' style='margin-bottom:16px'>"+
+  kpi("Average Order",money(m.aov),"Per non-cancelled order")+
+  kpi("Conversion",m.conversion.toFixed(0)+"%","Orders per registered client")+
+  kpi("Pending Orders",num(m.pending),"Awaiting payment verification")+
+  kpi("Low Stock",num(m.low.length),"At or below "+lowThreshold()+" pieces")+
+ "</div>"+
+ "<div class='grid g2' style='align-items:start'>"+
+  "<div class='panel'><div class='spread'><div><h3>Revenue</h3>"+
+  "<div class='hint'>"+esc(S.period)+" view · cancelled orders excluded</div></div>"+
+  "<span class='tag gold'>"+money(buckets.reduce(function(a,b){return a+b.v},0))+"</span></div>"+
+  lineChart(buckets,"Revenue")+
+  "<div class='legend'><span><i style='background:#C6A56B'></i>Revenue</span></div></div>"+
+  "<div class='panel'><h3>Best-selling watches</h3><div class='hint'>By order revenue</div>"+
+   (best.length?best.map(function(b){
+    return "<div class='list-row'><div><b>"+esc(b.name)+"</b>"+
+     "<div class='progress' style='margin-top:7px'><i style='width:"+Math.round(b.revenue/maxBest*100)+"%'></i></div></div>"+
+     "<div style='text-align:right'><b class='gold'>"+money(b.revenue)+"</b>"+
+     "<div class='dim small'>"+num(b.qty)+" sold</div></div></div>";
+   }).join(""):emptyHTML("No sales yet","Best sellers appear after real orders."))+"</div>"+
+ "</div>"+
+ "<div class='grid g2' style='margin-top:16px;align-items:start'>"+
+  "<div class='panel'><div class='spread'><h3>Recent orders</h3>"+
+  "<button class='btn ghost sm' data-act='nav' data-view='orders' type='button'>All Orders</button></div>"+
+  (recent.length?recent.map(function(o){
+   return "<div class='list-row'><div><b>"+esc(o.order_number||o.id)+"</b> "+
+    "<span class='mut'>"+esc(orderCustomer(o))+"</span><div class='dim small'>"+
+    esc(orderItemsText(o))+" · "+fmtDate(o.created_at)+"</div></div>"+
+    "<div style='text-align:right'><b>"+money(o.total)+"</b><div>"+statusTag(o.status)+" "+
+    statusTag(o.payment_status||"Pending")+"</div></div></div>";
+  }).join(""):emptyHTML("No orders yet","New orders will appear here."))+"</div>"+
+  "<div class='panel'><div class='spread'><h3>Recent activity</h3>"+
+  "<button class='btn ghost sm' data-act='nav' data-view='activity' type='button'>Activity Logs</button></div>"+
+  (activity.length?activity.map(function(a){
+   return "<div class='list-row'><div><b>"+esc(a.action)+"</b> <span class='mut'>"+
+    esc(a.entity)+" "+esc(a.entity_id)+"</span><div class='dim small'>by "+
+    esc(a.actor_email||"system")+"</div></div><span class='dim small'>"+
+    fmtDateTime(a.created_at)+"</span></div>";
+  }).join(""):emptyHTML("No activity yet","Panel actions will be recorded here."))+
+  (m.low.length?"<h3 style='margin-top:22px'>Stock attention</h3>"+
+   m.low.slice(0,5).map(function(p){
+    return "<div class='list-row'><span>"+esc(p.name)+" <span class='dim'>"+esc(p.sku)+"</span></span>"+
+     (p.stock<=0?"<span class='tag red'>Out of stock</span>":
+      "<span class='tag amber'>"+p.stock+" left</span>")+"</div>";
+   }).join(""):"")+
+  "</div>"+
+ "</div>";
+}
+function kpi(label,value,sub){
+ return "<div class='kpi'><div class='l'>"+esc(label)+"</div><div class='n'>"+esc(value)+
+  "</div><div class='d'>"+esc(sub)+"</div></div>";
+}
+
+/* ---------------- products ---------------- */
+function filteredProducts(){
+ var q=S.ui.prodQ.toLowerCase();
+ var list=S.data.products.filter(function(p){
+  if(S.ui.prodCol!=="all"&&p.collection!==S.ui.prodCol)return false;
+  if(q&&(p.name+" "+p.sku+" "+p.slug).toLowerCase().indexOf(q)<0)return false;
+  return true;
+ });
+ var s=S.ui.prodSort;
+ list.sort(function(a,b){
+  if(s==="price-desc")return b.price-a.price;
+  if(s==="price-asc")return a.price-b.price;
+  if(s==="stock")return a.stock-b.stock;
+  return a.name.localeCompare(b.name);
+ });
+ return list;
+}
+function viewProducts(){
+ var list=filteredProducts(),per=8;
+ var pages=Math.max(1,Math.ceil(list.length/per));
+ if(S.ui.prodPage>pages)S.ui.prodPage=pages;
+ var page=list.slice((S.ui.prodPage-1)*per,S.ui.prodPage*per);
+ return bannerHTML()+
+ "<div class='spread'><div><h2 class='sec'>Products</h2>"+
+ "<p class='sub' style='margin-bottom:0'>"+S.data.products.length+" watches · "+
+ (isLive("products")?"live database rows. Price and stock changes reach the website.":"setup needed — run admin-setup.sql to load the real catalogue.")+
+ "</p></div><div class='row'>"+
+ "<button class='btn ghost' data-act='export-products' type='button'>Export CSV</button>"+
+ "<button class='btn' data-act='product-new' type='button'>+ Add Watch</button></div></div>"+
+ "<div class='toolbar' style='margin-top:22px'>"+
+  "<input class='in search' id='prodQ' type='search' placeholder='Search name, SKU…' value='"+esc(S.ui.prodQ)+"'>"+
+  "<select class='in' id='prodCol'><option value='all'>All collections</option>"+
+   S.data.collections.map(function(c){
+    return "<option value='"+esc(c.slug)+"'"+(S.ui.prodCol===c.slug?" selected":"")+">"+esc(c.name)+"</option>";
+   }).join("")+"</select>"+
+  "<select class='in' id='prodSort'>"+
+   [["name","Sort: Name"],["price-desc","Price: High to Low"],["price-asc","Price: Low to High"],["stock","Stock: Lowest first"]]
+   .map(function(o){return "<option value='"+o[0]+"'"+(S.ui.prodSort===o[0]?" selected":"")+">"+o[1]+"</option>"}).join("")+
+  "</select></div>"+
+ (page.length?"<div class='tbl-wrap'><table><thead><tr><th>Watch</th><th>Collection</th><th>Price</th>"+
+  "<th>Stock</th><th>Status</th><th style='text-align:right'>Actions</th></tr></thead><tbody>"+
+  page.map(function(p){
+   return "<tr><td><div class='prod-cell'>"+watchThumb(p)+"<div><b>"+esc(p.name)+"</b>"+
+    "<span class='dim small'>"+esc(p.sku)+" · "+esc(p.slug)+"</span>"+
+    (p.badge?" <span class='tag gold'>"+esc(p.badge)+"</span>":"")+"</div></div></td>"+
+    "<td class='mut'>"+esc(collectionName(p.collection))+"</td>"+
+    "<td><b>"+money(p.price)+"</b>"+(p.old_price?"<div class='dim small'><s>"+money(p.old_price)+"</s></div>":"")+"</td>"+
+    "<td>"+(p.stock<=0?"<span class='tag red'>Out</span>":
+      p.stock<=lowThreshold()?"<span class='tag amber'>"+p.stock+" left</span>":p.stock)+"</td>"+
+    "<td>"+(p.archived?"<span class='tag red'>Archived</span>":
+      p.published?"<span class='tag green'>Published</span>":"<span class='tag'>Draft</span>")+
+      (p.featured?" <span class='tag gold'>Featured</span>":"")+"</td>"+
+    "<td style='text-align:right;white-space:nowrap'>"+
+     "<button class='btn ghost sm' data-act='product-edit' data-slug='"+esc(p.slug)+"' type='button'>Edit</button> "+
+     "<button class='btn ghost sm' data-act='product-archive' data-slug='"+esc(p.slug)+"' type='button'>"+
+      (p.archived?"Restore":"Archive")+"</button> "+
+     "<button class='btn danger sm' data-act='product-delete' data-slug='"+esc(p.slug)+"' type='button'>Delete</button>"+
+    "</td></tr>";
+  }).join("")+"</tbody></table></div>"+pagerHTML(S.ui.prodPage,pages,"prod-page")
+  :emptyHTML("No watches match","Try a different search or collection."));
+}
+function specRows(specs){
+ specs=specs||{};
+ var keys=["Movement","Case","Crystal","Water","Reserve","Frequency"];
+ return keys.map(function(k){
+  return "<label class='f'><span>"+k+"</span><input class='in' data-spec='"+k+
+   "' value='"+esc(specs[k]||"")+"'></label>";
+ }).join("");
+}
+function viewProductEdit(){
+ var p=S.ui.editing||{};
+ var isNew=!p.slug;
+ return "<button class='btn ghost sm' data-act='nav' data-view='products' type='button'>← Products</button>"+
+ "<h2 class='sec' style='margin-top:16px'>"+(isNew?"Add a watch":"Edit — "+esc(p.name))+"</h2>"+
+ "<p class='sub'>"+(isLive("products")
+   ?"Saving writes to the database. Published price, stock and name reach the website."
+   :"Setup needed: run admin-setup.sql first — saving is disabled until the database is ready.")+"</p>"+
+ "<div class='grid' style='grid-template-columns:1.7fr 1fr;align-items:start' id='editorGrid'>"+
+ "<form id='productForm' class='panel'>"+
+  "<div class='form-grid'>"+
+   fld("Watch name","name",p.name,"text",true)+
+   fld("SKU / Reference","sku",p.sku,"text",true)+
+   fld("Slug (URL id)","slug",p.slug,"text",true)+
+   "<label class='f'><span>Collection</span><select class='in' name='collection' style='width:100%'>"+
+    S.data.collections.map(function(c){
+     return "<option value='"+esc(c.slug)+"'"+(p.collection===c.slug?" selected":"")+">"+esc(c.name)+"</option>";
+    }).join("")+"</select></label>"+
+   fld("Price (USD)","price",p.price,"number",true)+
+   fld("Old price (discount, optional)","old_price",p.old_price,"number")+
+   fld("Stock","stock",p.stock,"number")+
+   fld("Badge (e.g. New Arrival)","badge",p.badge,"text")+
+  "</div>"+
+  "<label class='f'><span>Description</span><textarea class='in' name='description' rows='3'>"+
+   esc(p.description||"")+"</textarea></label>"+
+  "<h3 style='margin:8px 0 14px'>Specifications</h3><div class='form-grid'>"+specRows(p.specs)+"</div>"+
+  "<h3 style='margin:8px 0 14px'>Media & colours</h3>"+
+  "<label class='f'><span>Image URL (optional)</span><input class='in' name='image_url' value='"+
+   esc(p.image_url||"")+"' placeholder='https://…'><span class='note'>Or upload below — the image is stored with the product record.</span></label>"+
+  "<label class='f'><span>Upload image</span><input class='in' type='file' id='imgUpload' accept='image/*'></label>"+
+  "<div class='form-grid'>"+
+   fld("Dial colour","dial",p.dial||"#0B0C10","color")+
+   fld("Case colour","case_tone",p.case_tone||"#2A2D36","color")+
+   fld("Strap colour","strap",p.strap||"#101116","color")+
+   fld("Accent colour","accent",p.accent||"#D6B46A","color")+
+  "</div>"+
+  "<h3 style='margin:8px 0 14px'>SEO</h3><div class='form-grid'>"+
+   fld("SEO title","seo_title",p.seo&&p.seo.title,"text")+
+   fld("SEO description","seo_desc",p.seo&&p.seo.description,"text")+
+  "</div>"+
+  "<label class='check'><input type='checkbox' name='published'"+(p.published!==false?" checked":"")+"> Published on website</label>"+
+  "<label class='check'><input type='checkbox' name='featured'"+(p.featured?" checked":"")+"> Featured watch</label>"+
+  "<label class='check'><input type='checkbox' name='is_new'"+(p.is_new?" checked":"")+"> New arrival</label>"+
+  "<div class='row' style='margin-top:20px'>"+
+   "<button class='btn' type='submit'>"+(isNew?"Add Watch":"Save Changes")+"</button>"+
+   "<button class='btn ghost' data-act='nav' data-view='products' type='button'>Cancel</button>"+
+  "</div></form>"+
+ "<div class='panel'><h3>Storefront preview</h3><div class='hint'>How the card reads on the website</div>"+
+  "<div id='prodPreview'></div></div>"+
+ "</div>"+
+ "<style>@media(max-width:900px){#editorGrid{grid-template-columns:1fr!important}}</style>";
+}
+function fld(label,name,value,type,required){
+ return "<label class='f'><span>"+esc(label)+"</span><input class='in' name='"+name+
+  "' type='"+(type||"text")+"' value='"+esc(value==null?"":value)+"'"+
+  (type==="number"?" min='0' step='any'":"")+(required?" required":"")+"></label>";
+}
+function productPreviewHTML(p){
+ return "<div class='preview-card'>"+
+  "<div style='display:flex;justify-content:center'>"+watchThumb(p,110)+"</div>"+
+  (p.badge?"<div style='margin-top:10px'><span class='tag gold'>"+esc(p.badge)+"</span></div>":"")+
+  "<div style='font-family:var(--serif);font-size:29px;margin-top:10px'>"+esc(p.name||"New Watch")+"</div>"+
+  "<div class='dim small' style='letter-spacing:.2em'>"+esc(p.sku||"VX-0000")+" · "+
+   esc(collectionName(p.collection||"obsidian")).toUpperCase()+"</div>"+
+  "<p class='mut small' style='margin:12px auto;max-width:320px'>"+esc(p.description||"")+"</p>"+
+  "<div class='gold' style='font-size:21px;font-weight:800'>"+money(p.price)+
+   (p.old_price?" <s class='dim' style='font-size:15px'>"+money(p.old_price)+"</s>":"")+"</div>"+
+  "<div class='small' style='margin-top:6px'>"+(Number(p.stock)>0
+    ?"<span class='tag green'>In stock · "+p.stock+"</span>"
+    :"<span class='tag red'>Out of stock</span>")+"</div></div>";
+}
+function readProductForm(){
+ var f=$("#productForm"),d={};
+ ["name","sku","slug","collection","badge","description","image_url",
+  "dial","case_tone","strap","accent"].forEach(function(k){
+  d[k]=f.elements[k].value.trim();
+ });
+ d.slug=slugify(d.slug||d.name);
+ d.price=Number(f.elements.price.value)||0;
+ d.old_price=f.elements.old_price.value?Number(f.elements.old_price.value):null;
+ d.stock=Math.max(0,parseInt(f.elements.stock.value,10)||0);
+ d.published=f.elements.published.checked;
+ d.featured=f.elements.featured.checked;
+ d.is_new=f.elements.is_new.checked;
+ d.specs={};
+ $$("[data-spec]",f).forEach(function(i){d.specs[i.dataset.spec]=i.value.trim()});
+ d.seo={title:f.elements.seo_title.value.trim(),
+        description:f.elements.seo_desc.value.trim()};
+ var old=S.ui.editing||{};
+ d.reserved=old.reserved||0;d.sold=old.sold||0;
+ d.rating=old.rating||0;d.reviews_count=old.reviews_count||0;
+ d.archived=!!old.archived;
+ return d;
+}
+
+/* ---------------- inventory ---------------- */
+function viewInventory(){
+ var q=S.ui.invQ.toLowerCase();
+ var list=S.data.products.filter(function(p){
+  return !q||(p.name+" "+p.sku).toLowerCase().indexOf(q)>=0});
+ var low=S.data.products.filter(function(p){return !p.archived&&p.stock>0&&p.stock<=lowThreshold()});
+ var out=S.data.products.filter(function(p){return !p.archived&&p.stock<=0});
+ return bannerHTML()+
+ "<h2 class='sec'>Inventory</h2><p class='sub'>Stock, reserved and sold pieces. "+
+ "Every adjustment is written to the movement history — history is never overwritten.</p>"+
+ "<div class='grid g3' style='margin-bottom:16px'>"+
+  kpi("Pieces in stock",num(S.data.products.reduce(function(a,p){return a+Number(p.stock||0)},0)),"Across all watches")+
+  kpi("Low stock",num(low.length),"At or below "+lowThreshold()+" pieces")+
+  kpi("Out of stock",num(out.length),out.length?out.map(function(p){return p.name}).join(", "):"Nothing sold out")+
+ "</div>"+
+ "<div class='toolbar'><input class='in search' id='invQ' type='search' placeholder='Search SKU or watch…' value='"+esc(S.ui.invQ)+"'>"+
+ "<button class='btn ghost' data-act='export-inventory' type='button'>Export CSV</button></div>"+
+ "<div class='tbl-wrap'><table><thead><tr><th>Watch</th><th>SKU</th><th>Available</th>"+
+ "<th>Reserved</th><th>Sold</th><th>Adjust stock</th></tr></thead><tbody>"+
+ list.map(function(p){
+  return "<tr><td><div class='prod-cell'>"+watchThumb(p)+"<b>"+esc(p.name)+"</b></div></td>"+
+   "<td class='mut'>"+esc(p.sku)+"</td>"+
+   "<td>"+(p.stock<=0?"<span class='tag red'>0 · Out</span>":
+     p.stock<=lowThreshold()?"<span class='tag amber'>"+p.stock+"</span>":"<b>"+p.stock+"</b>")+"</td>"+
+   "<td class='mut'>"+num(p.reserved)+"</td><td class='mut'>"+num(p.sold)+"</td>"+
+   "<td style='white-space:nowrap'><input class='in' type='number' value='0' data-adj='"+esc(p.slug)+
+    "' style='width:82px;display:inline-block'> "+
+    "<button class='btn sm' data-act='stock-adjust' data-slug='"+esc(p.slug)+"' type='button'>Apply</button></td></tr>";
+ }).join("")+"</tbody></table></div>"+
+ "<div class='panel' style='margin-top:16px'><h3>Movement history</h3>"+
+ "<div class='hint'>Latest stock changes"+(isLive("movements")?" (database)":" (setup needed)")+"</div>"+
+ (S.data.movements.length?S.data.movements.slice(0,14).map(function(mv){
+   return "<div class='list-row'><div><b class='"+(mv.change>=0?"gold":"")+"'>"+
+    (mv.change>=0?"+":"")+mv.change+"</b> <span class='mut'>"+esc(mv.product_slug)+
+    " · "+esc(mv.reason||"Adjustment")+"</span><div class='dim small'>by "+
+    esc(mv.created_by||"admin")+" · stock after: "+esc(mv.stock_after==null?"—":mv.stock_after)+
+    "</div></div><span class='dim small'>"+fmtDateTime(mv.created_at)+"</span></div>";
+  }).join(""):emptyHTML("No movements yet","Adjust stock above and the history starts here."))+
+ "</div>";
+}
+
+/* ---------------- collections ---------------- */
+function viewCollections(){
+ return bannerHTML()+
+ "<div class='spread'><div><h2 class='sec'>Collections</h2>"+
+ "<p class='sub' style='margin-bottom:0'>The families of the Maison.</p></div>"+
+ "<button class='btn' data-act='collection-new' type='button'>+ Add Collection</button></div>"+
+ "<div class='grid g3' style='margin-top:22px'>"+
+ S.data.collections.map(function(c){
+  var items=S.data.products.filter(function(p){return p.collection===c.slug&&!p.archived});
+  return "<div class='panel'><div class='spread'><h3>"+esc(c.name)+"</h3>"+
+   (c.published?"<span class='tag green'>Published</span>":"<span class='tag'>Draft</span>")+"</div>"+
+   "<p class='mut small' style='margin:6px 0 14px'>"+esc(c.tagline||"")+"</p>"+
+   "<div class='row' style='gap:6px;margin-bottom:16px'>"+
+    items.slice(0,4).map(function(p){return watchThumb(p,34)}).join("")+
+    "<span class='dim small'>"+items.length+" watches · stock "+
+    items.reduce(function(a,p){return a+Number(p.stock||0)},0)+"</span></div>"+
+   "<div class='row'><button class='btn ghost sm' data-act='collection-edit' data-slug='"+
+    esc(c.slug)+"' type='button'>Edit</button>"+
+   "<button class='btn ghost sm' data-act='collection-toggle' data-slug='"+esc(c.slug)+
+    "' type='button'>"+(c.published?"Unpublish":"Publish")+"</button></div></div>";
+ }).join("")+"</div>";
+}
+
+/* ---------------- orders ---------------- */
+var ORDER_STATUSES=["Pending","Confirmed","Processing","Shipped","Delivered","Cancelled","Returned"];
+function duplicateTxn(o){
+ if(!o.transaction_id)return null;
+ var t=String(o.transaction_id).trim().toLowerCase();
+ return S.data.orders.filter(function(x){
+  return x!==o&&x.transaction_id&&
+   String(x.transaction_id).trim().toLowerCase()===t;
+ })[0]||null;
+}
+function viewOrders(){
+ var tabs=["All"].concat(ORDER_STATUSES);
+ var q=S.ui.orderQ.toLowerCase();
+ var list=S.data.orders.filter(function(o){
+  if(S.ui.orderTab!=="All"&&o.status!==S.ui.orderTab)return false;
+  if(q&&((o.order_number||"")+" "+orderCustomer(o)+" "+orderEmail(o)+" "+
+    (o.transaction_id||"")).toLowerCase().indexOf(q)<0)return false;
+  return true;
+ });
+ return bannerHTML()+
+ "<div class='spread'><div><h2 class='sec'>Orders</h2>"+
+ "<p class='sub' style='margin-bottom:0'>An order is confirmed only after payment is verified "+
+ "(Cash on Delivery excepted). "+(isLive("orders")?"Live orders from the database.":"Setup needed — orders appear after admin-setup.sql is run.")+
+ "</p></div><button class='btn ghost' data-act='export-orders' type='button'>Export CSV</button></div>"+
+ "<div class='tabs' style='margin-top:20px'>"+tabs.map(function(t){
+   var n=t==="All"?S.data.orders.length:
+    S.data.orders.filter(function(o){return o.status===t}).length;
+   return "<button class='tab"+(S.ui.orderTab===t?" on":"")+"' data-act='order-tab' data-tab='"+
+    t+"' type='button'>"+t+" · "+n+"</button>";
+  }).join("")+"</div>"+
+ "<div class='toolbar'><input class='in search' id='orderQ' type='search' "+
+ "placeholder='Search order, customer, transaction ID…' value='"+esc(S.ui.orderQ)+"'></div>"+
+ (list.length?"<div class='tbl-wrap'><table><thead><tr><th>Order</th><th>Customer</th>"+
+  "<th>Items</th><th>Total</th><th>Payment</th><th>Status</th><th></th></tr></thead><tbody>"+
+  list.map(function(o){
+   var dup=duplicateTxn(o);
+   return "<tr><td><b>"+esc(o.order_number||o.id)+"</b><div class='dim small'>"+
+    fmtDate(o.created_at)+"</div></td>"+
+    "<td>"+esc(orderCustomer(o))+"<div class='dim small'>"+esc(orderEmail(o))+"</div></td>"+
+    "<td class='mut'>"+esc(orderItemsText(o))+"</td>"+
+    "<td><b>"+money(o.total)+"</b></td>"+
+    "<td>"+esc(o.payment||"—")+"<div>"+statusTag(o.payment_status||"Pending")+
+     (o.transaction_id?" <span class='dim small'>TXN "+esc(o.transaction_id)+"</span>":"")+
+     (dup?" <span class='tag red'>Duplicate TXN</span>":"")+"</div></td>"+
+    "<td>"+statusTag(o.status)+"</td>"+
+    "<td style='text-align:right'><button class='btn ghost sm' data-act='order-open' data-id='"+
+     esc(o.id)+"' type='button'>Open</button></td></tr>";
+  }).join("")+"</tbody></table></div>"
+  :emptyHTML("No orders here","Orders in this state will appear here."));
+}
+function orderById(id){
+ return S.data.orders.filter(function(o){return String(o.id)===String(id)})[0]||null;
+}
+function openOrder(id){
+ var o=orderById(id);if(!o)return;
+ var dup=duplicateTxn(o);
+ var timeline=(Array.isArray(o.timeline)&&o.timeline.length)?o.timeline:
+  [{status:o.status,at:o.created_at,note:"Order placed"}];
+ openDrawer(
+  "<div class='dim small' style='letter-spacing:.24em'>ORDER DETAIL</div>"+
+  "<h2>"+esc(o.order_number||o.id)+"</h2>"+
+  "<div class='row' style='margin:8px 0 20px'>"+statusTag(o.status)+
+   statusTag(o.payment_status||"Pending")+
+   "<span class='tag gold'>"+esc(o.payment||"—")+"</span>"+
+   (dup?"<span class='tag red'>Duplicate transaction ID</span>":"")+"</div>"+
+  (dup?"<div class='banner' style='margin-bottom:18px'><span>⚠</span><div>"+
+   "<b>Duplicate transaction ID.</b> The same ID also appears on order "+
+   esc(dup.order_number||dup.id)+". Verify carefully before marking Paid.</div></div>":"")+
+  "<div class='panel' style='margin-bottom:14px'><h3>Payment verification</h3>"+
+   "<div class='list-row'><span class='mut'>Method</span><b>"+esc(o.payment||"—")+"</b></div>"+
+   "<div class='list-row'><span class='mut'>Amount due</span><b class='gold'>"+money(o.total)+"</b></div>"+
+   "<div class='list-row'><span class='mut'>Transaction ID</span><b>"+
+    esc(o.transaction_id||"— not provided —")+"</b></div>"+
+   "<div class='list-row'><span class='mut'>Payment status</span>"+statusTag(o.payment_status||"Pending")+"</div>"+
+   (o.payment_verified_by?"<div class='list-row'><span class='mut'>Verified by</span><span>"+
+    esc(o.payment_verified_by)+" · "+fmtDateTime(o.payment_verified_at)+"</span></div>":"")+
+   "<div class='row' style='margin-top:16px'>"+
+    "<button class='btn sm' data-act='order-pay' data-id='"+esc(o.id)+"' data-ps='Paid' type='button'>Mark Paid</button>"+
+    "<button class='btn ghost sm' data-act='order-pay' data-id='"+esc(o.id)+"' data-ps='Unpaid' type='button'>Mark Unpaid</button>"+
+    "<button class='btn danger sm' data-act='order-pay' data-id='"+esc(o.id)+"' data-ps='Refunded' type='button'>Refund</button>"+
+   "</div>"+
+   "<p class='dim small' style='margin-top:12px'>Customers can never mark their own order Paid — "+
+   "the database forces new orders to Pending and only this admin account can verify payment.</p></div>"+
+  "<div class='panel' style='margin-bottom:14px'><h3>Customer</h3>"+
+   "<div class='list-row'><span class='mut'>Name</span><b>"+esc(orderCustomer(o))+"</b></div>"+
+   "<div class='list-row'><span class='mut'>Email</span><span>"+esc(orderEmail(o)||"—")+"</span></div>"+
+   "<div class='list-row'><span class='mut'>Phone</span><span>"+esc(o.phone||"—")+"</span></div>"+
+   "<div class='list-row'><span class='mut'>Shipping address</span><span style='text-align:right'>"+
+    esc(o.shipping_address||"—")+"</span></div>"+
+   "<div class='list-row'><span class='mut'>Shipping method</span><span>"+
+    esc(o.shipping_method||"—")+"</span></div></div>"+
+  "<div class='panel' style='margin-bottom:14px'><h3>Items</h3>"+
+   (Array.isArray(o.items)?o.items.map(function(i){
+     return "<div class='list-row'><span>"+esc(i.name||i.id)+" <span class='dim'>×"+(i.qty||1)+
+      "</span></span><b>"+money(Number(i.price||0)*Number(i.qty||1))+"</b></div>";
+    }).join(""):"<div class='list-row'><span>"+esc(orderItemsText(o))+"</span></div>")+
+   (o.subtotal!=null?"<div class='list-row'><span class='mut'>Subtotal</span><span>"+money(o.subtotal)+"</span></div>":"")+
+   (o.shipping?"<div class='list-row'><span class='mut'>Shipping</span><span>"+money(o.shipping)+"</span></div>":"")+
+   (o.discount_code?"<div class='list-row'><span class='mut'>Discount code</span><span>"+esc(o.discount_code)+"</span></div>":"")+
+   "<div class='list-row'><b>Total</b><b class='gold' style='font-size:18px'>"+money(o.total)+"</b></div></div>"+
+  "<div class='panel' style='margin-bottom:14px'><h3>Order status</h3>"+
+   "<div class='hint'>Confirmed and beyond require Paid payment (Cash on Delivery excepted).</div>"+
+   "<div class='row'><select class='in' id='orderStatusSel'>"+
+    ORDER_STATUSES.map(function(st){
+     return "<option"+(o.status===st?" selected":"")+">"+st+"</option>"}).join("")+
+   "</select><button class='btn sm' data-act='order-status' data-id='"+esc(o.id)+
+   "' type='button'>Update Status</button></div>"+
+   "<label class='f' style='margin-top:18px'><span>Internal notes</span>"+
+   "<textarea class='in' id='orderNotes' rows='3'>"+esc(o.notes||"")+"</textarea></label>"+
+   "<button class='btn ghost sm' data-act='order-notes' data-id='"+esc(o.id)+
+   "' type='button'>Save Notes</button></div>"+
+  "<div class='panel' style='margin-bottom:14px'><h3>Timeline</h3><div class='timeline'>"+
+   timeline.map(function(ev){
+    return "<div class='ev'><b>"+esc(ev.status)+"</b><span class='dim small'>"+
+     fmtDateTime(ev.at)+(ev.note?" · "+esc(ev.note):"")+"</span></div>";
+   }).join("")+"</div></div>"+
+  "<button class='btn ghost block' data-act='order-invoice' data-id='"+esc(o.id)+
+   "' type='button'>Print Invoice</button>"
+ );
+}
+function saveOrder(o,what){
+ var row={status:o.status,payment_status:o.payment_status||"Pending",
+  notes:o.notes||"",timeline:o.timeline||[]};
+ return persistPatch("orders","orders","id=eq."+encodeURIComponent(o.id),row)
+  .then(function(where){savedToast(where,what);logAudit("update","orders",o.order_number||o.id);
+   updateNav();return where});
+}
+
+/* ---------------- customers / CRM ---------------- */
+function viewCustomers(){
+ var q=S.ui.custQ.toLowerCase();
+ var enriched=S.data.customers.map(function(c){
+  return {c:c,st:customerStats(c.email),note:S.data.notes[c.email]||{tags:[]}};
+ });
+ var list=enriched.filter(function(x){
+  if(S.ui.custSeg==="vip"&&!x.st.vip)return false;
+  if(S.ui.custSeg==="regular"&&(x.st.vip||x.st.inactive))return false;
+  if(S.ui.custSeg==="inactive"&&!x.st.inactive)return false;
+  if(q){
+   var hay=((x.c.full_name||"")+" "+(x.c.email||"")+" "+(x.c.phone||"")+" "+
+    (x.note.tags||[]).join(" ")+" "+(x.note.segment||"")).toLowerCase();
+   if(hay.indexOf(q)<0)return false;
+  }
+  return true;
+ });
+ var sort=S.ui.custSort;
+ list.sort(function(a,b){
+  if(sort==="orders")return b.st.orders-a.st.orders;
+  if(sort==="recent")return new Date(b.st.last||b.c.created_at)-new Date(a.st.last||a.c.created_at);
+  if(sort==="name")return (a.c.full_name||a.c.email).localeCompare(b.c.full_name||b.c.email);
+  return b.st.spent-a.st.spent;
+ });
+ S.ui.custFiltered=list.map(function(x){return x.c.email});
+ var vip=enriched.filter(function(x){return x.st.vip}).length;
+ var repeat=enriched.filter(function(x){return x.st.orders>=2}).length;
+ var totalSpent=enriched.reduce(function(a,x){return a+x.st.spent},0);
+ var avgSpend=enriched.length?totalSpent/enriched.length:0;
+ return bannerHTML()+
+ "<h2 class='sec'>Customers · CRM</h2><p class='sub'>Registered clients, lifetime value, "+
+ "segments, notes and tags. "+(isLive("customers")
+  ?"Live profiles + orders from the database; notes save to the database."
+  :"Setup needed — real registered customers appear after admin-setup.sql is run.")+"</p>"+
+ "<div class='grid g4' style='margin-bottom:16px'>"+
+  kpi("Total Customers",num(enriched.length),"Registered clients")+
+  kpi("VIP Customers",num(vip),"3+ orders or $50,000+ spent")+
+  kpi("Repeat Customers",num(repeat),"2+ orders")+
+  kpi("Avg Spend / Customer",money(avgSpend),"Lifetime "+money(totalSpent))+
+ "</div>"+
+ "<div class='toolbar'><input class='in search' id='custQ' type='search' "+
+ "placeholder='Search name, email, phone, tag…' value='"+esc(S.ui.custQ)+"'>"+
+ "<div class='tabs' style='margin:0'>"+
+  [["all","All"],["vip","VIP"],["regular","Regular"],["inactive","Inactive 30d+"]].map(function(t){
+   return "<button class='tab"+(S.ui.custSeg===t[0]?" on":"")+"' data-act='cust-seg' data-seg='"+
+    t[0]+"' type='button'>"+t[1]+"</button>";
+  }).join("")+"</div>"+
+ "<select class='in' id='custSort'>"+
+  [["spent","Sort: Most spent"],["orders","Sort: Most orders"],
+   ["recent","Sort: Most recent"],["name","Sort: Name"]].map(function(o){
+   return "<option value='"+o[0]+"'"+(S.ui.custSort===o[0]?" selected":"")+">"+o[1]+"</option>";
+  }).join("")+"</select>"+
+ "<button class='btn ghost' data-act='export-customers' type='button'>Export Filtered CSV</button></div>"+
+ (list.length?"<div class='tbl-wrap'><table><thead><tr><th>Client</th><th>Orders</th>"+
+  "<th>Total Spent</th><th>Avg Order</th><th>Segment</th><th>Last Order</th><th></th></tr></thead><tbody>"+
+  list.map(function(x){
+   var c=x.c,st=x.st;
+   var initials=(c.full_name||c.email||"?").split(" ").map(function(w){return w[0]}).join("").slice(0,2).toUpperCase();
+   return "<tr><td><div class='prod-cell'><div class='avatar'>"+esc(initials)+"</div><div>"+
+    "<b>"+esc(c.full_name||"Client")+"</b><span class='dim small'>"+esc(c.email)+
+    (c.phone?" · "+esc(c.phone):"")+"</span>"+
+    ((x.note.tags||[]).length?"<div>"+x.note.tags.map(function(t){
+      return "<span class='tag' style='margin-right:4px'>"+esc(t)+"</span>"}).join("")+"</div>":"")+
+    "</div></div></td>"+
+    "<td>"+st.orders+"</td><td><b>"+money(st.spent)+"</b></td>"+
+    "<td class='mut'>"+money(st.avg)+"</td>"+
+    "<td>"+(st.vip?"<span class='tag gold'>VIP</span>":"")+
+     (st.inactive?" <span class='tag amber'>Inactive 30d+</span>":
+      st.vip?"":st.orders>=2?" <span class='tag ice'>Repeat</span>":
+      st.orders===1?" <span class='tag'>Regular</span>":" <span class='tag'>New</span>")+"</td>"+
+    "<td class='mut'>"+fmtDate(st.last)+"</td>"+
+    "<td style='text-align:right;white-space:nowrap'>"+
+     "<button class='btn ghost sm' data-act='copy-email' data-email='"+esc(c.email)+
+      "' type='button'>Copy Email</button> "+
+     "<button class='btn ghost sm' data-act='customer-open' data-email='"+
+      esc(c.email)+"' type='button'>Profile</button></td></tr>";
+  }).join("")+"</tbody></table></div>"
+  :emptyHTML("No customers match","Try a different search or filter."));
+}
+function offerMailto(c,st){
+ var first=(c.full_name||"there").split(" ")[0];
+ var subject,body;
+ if(st.vip){
+  subject="A private preview, reserved for you — VERAX";
+  body="Dear "+first+",\n\nAs one of our most valued collectors, you are invited to a private preview of our newest limited pieces before they open to the public.\n\nReply to this email and the atelier will arrange your viewing.\n\nVERAX Geneve";
+ }else if(st.inactive){
+  subject="We miss you at the atelier — VERAX";
+  body="Dear "+first+",\n\nIt has been a while since your last piece. New references have arrived at the atelier, and we would be delighted to show you what is new.\n\nReply to this email for a private viewing.\n\nVERAX Geneve";
+ }else{
+  subject="New arrivals at VERAX";
+  body="Dear "+first+",\n\nNew watches have arrived in the collections. Reply to this email and the atelier will help you choose your next piece.\n\nVERAX Geneve";
+ }
+ return "mailto:"+encodeURIComponent(c.email)+"?subject="+
+  encodeURIComponent(subject)+"&body="+encodeURIComponent(body);
+}
+function openCustomer(email){
+ var c=S.data.customers.filter(function(x){return x.email===email})[0];
+ if(!c)return;
+ var st=customerStats(email);
+ var note=S.data.notes[email]||{notes:"",tags:[],segment:""};
+ openDrawer(
+  "<div class='dim small' style='letter-spacing:.24em'>CUSTOMER PROFILE</div>"+
+  "<h2>"+esc(c.full_name||"Client")+"</h2>"+
+  "<div class='row' style='margin:8px 0 20px'>"+
+   (st.vip?"<span class='tag gold'>VIP</span>":"<span class='tag'>Member</span>")+
+   "<span class='tag'>"+st.orders+" orders</span>"+
+   "<span class='tag gold'>"+money(st.spent)+" lifetime</span></div>"+
+  "<div class='panel' style='margin-bottom:14px'><h3>Contact</h3>"+
+   "<div class='list-row'><span class='mut'>Email</span><span>"+esc(c.email)+"</span></div>"+
+   "<div class='list-row'><span class='mut'>Phone</span><span>"+esc(c.phone||"—")+"</span></div>"+
+   "<div class='list-row'><span class='mut'>Registered</span><span>"+fmtDate(c.created_at)+"</span></div>"+
+   "<div class='list-row'><span class='mut'>Total spent</span><b class='gold'>"+money(st.spent)+"</b></div>"+
+   "<div class='list-row'><span class='mut'>Average order</span><span>"+money(st.avg)+"</span></div>"+
+   "<div class='list-row'><span class='mut'>First order</span><span>"+fmtDate(st.first)+"</span></div>"+
+   "<div class='list-row'><span class='mut'>Last order</span><span>"+fmtDate(st.last)+
+    (st.inactive?" <span class='tag amber'>Inactive 30d+</span>":"")+"</span></div>"+
+   "<div class='list-row'><span class='mut'>Favourite watch</span><span>"+
+    esc(st.favourite||"—")+"</span></div>"+
+   "<div class='row' style='margin-top:14px'>"+
+    "<a class='btn ghost sm' href='mailto:"+esc(c.email)+"'>Email Client</a>"+
+    "<button class='btn ghost sm' data-act='copy-email' data-email='"+esc(c.email)+"' type='button'>Copy Email</button>"+
+    "<a class='btn ghost sm' href='"+offerMailto(c,st)+"'>Send Offer Email</a>"+
+   "</div></div>"+
+  "<div class='panel' style='margin-bottom:14px'><h3>Support notes & tags</h3>"+
+   "<label class='f'><span>Notes</span><textarea class='in' id='custNotes' rows='4'>"+
+    esc(note.notes||"")+"</textarea></label>"+
+   "<label class='f'><span>Tags (comma separated)</span><input class='in' id='custTags' value='"+
+    esc((note.tags||[]).join(", "))+"'></label>"+
+   "<label class='f'><span>Segment</span><select class='in' id='custSegment' style='width:100%'>"+
+    ["","VIP","Collector","Repeat","New","At risk"].map(function(s){
+     return "<option"+(note.segment===s?" selected":"")+">"+s+"</option>"}).join("")+
+   "</select></label>"+
+   "<button class='btn sm' data-act='customer-notes' data-email='"+esc(email)+
+    "' type='button'>Save Notes</button></div>"+
+  "<div class='panel'><h3>Order history</h3>"+
+   (st.list.length?st.list.map(function(o){
+     return "<div class='list-row'><div><b>"+esc(o.order_number||o.id)+"</b> "+
+      "<span class='mut'>"+esc(orderItemsText(o))+"</span><div class='dim small'>"+
+      fmtDate(o.created_at)+" · "+esc(o.payment||"")+"</div></div>"+
+      "<div style='text-align:right'><b>"+money(o.total)+"</b><div>"+
+      statusTag(o.status)+" "+statusTag(o.payment_status||"Pending")+"</div></div></div>";
+    }).join(""):emptyHTML("No orders yet","This client has not ordered."))+
+  "</div>"
+ );
+}
+
+/* ---------------- discounts ---------------- */
+function viewDiscounts(){
+ return bannerHTML()+
+ "<div class='spread'><div><h2 class='sec'>Discounts & Promotions</h2>"+
+ "<p class='sub' style='margin-bottom:0'>Codes, expiry and usage limits. "+
+ "Note: checkout currently recognises VERAX10 in the page itself; other codes are stored here "+
+ "for campaigns and need checkout wiring before customers can redeem them.</p></div>"+
+ "<button class='btn' data-act='discount-new' type='button'>+ New Code</button></div>"+
+ "<div class='tbl-wrap' style='margin-top:22px'><table><thead><tr><th>Code</th><th>Value</th>"+
+ "<th>Minimum order</th><th>Usage</th><th>Expires</th><th>Status</th><th></th></tr></thead><tbody>"+
+ S.data.discounts.map(function(d){
+  var expired=d.expires_at&&new Date(d.expires_at)<new Date();
+  return "<tr><td><b class='gold'>"+esc(d.code)+"</b></td>"+
+   "<td>"+(d.kind==="percent"?d.value+"%":money(d.value))+"</td>"+
+   "<td class='mut'>"+money(d.min_order)+"</td>"+
+   "<td class='mut'>"+num(d.used_count)+(d.usage_limit?" / "+num(d.usage_limit):" / ∞")+"</td>"+
+   "<td class='mut'>"+(d.expires_at?fmtDate(d.expires_at):"No expiry")+"</td>"+
+   "<td>"+(expired?"<span class='tag red'>Expired</span>":
+     d.active?"<span class='tag green'>Active</span>":"<span class='tag'>Paused</span>")+"</td>"+
+   "<td style='text-align:right;white-space:nowrap'>"+
+    "<button class='btn ghost sm' data-act='discount-toggle' data-code='"+esc(d.code)+
+     "' type='button'>"+(d.active?"Pause":"Activate")+"</button> "+
+    "<button class='btn danger sm' data-act='discount-delete' data-code='"+esc(d.code)+
+     "' type='button'>Delete</button></td></tr>";
+ }).join("")+"</tbody></table></div>";
+}
+
+/* ---------------- reviews ---------------- */
+function stars(n){
+ var s="";for(var i=1;i<=5;i++)s+=i<=n?"★":"☆";
+ return "<span class='stars'>"+s+"</span>";
+}
+function viewReviews(){
+ var tabs=[["all","All"],["pending","Pending"],["approved","Approved"],
+  ["rejected","Rejected"],["reported","Reported"]];
+ var list=S.data.reviews.filter(function(r){
+  if(S.ui.revTab==="all")return true;
+  if(S.ui.revTab==="reported")return r.reported;
+  return r.status===S.ui.revTab;
+ });
+ return bannerHTML()+
+ "<h2 class='sec'>Reviews & Feedback</h2>"+
+ "<p class='sub'>Approve reviews before they appear publicly. "+
+ "Only approved reviews are readable by the website (database rule).</p>"+
+ "<div class='tabs'>"+tabs.map(function(t){
+   return "<button class='tab"+(S.ui.revTab===t[0]?" on":"")+"' data-act='rev-tab' data-tab='"+
+    t[0]+"' type='button'>"+t[1]+"</button>";
+  }).join("")+"</div>"+
+ (list.length?"<div class='grid g2' style='align-items:start'>"+list.map(function(r){
+   var p=productBySlug(r.product_slug);
+   return "<div class='panel'><div class='spread'><div>"+stars(r.rating)+
+    " <b>"+esc(r.title||"Review")+"</b></div>"+statusTag(r.status)+"</div>"+
+    "<p class='mut' style='margin:10px 0'>"+esc(r.body||"")+"</p>"+
+    "<div class='dim small'>"+esc(r.customer_name||"Client")+" · "+
+     esc(p?p.name:r.product_slug)+" · "+fmtDate(r.created_at)+
+     (r.featured?" · <span class='gold'>Featured</span>":"")+
+     (r.reported?" · <span style='color:var(--red)'>Reported</span>":"")+"</div>"+
+    "<div class='row' style='margin-top:16px'>"+
+     "<button class='btn sm' data-act='review-status' data-id='"+esc(r.id)+
+      "' data-st='approved' type='button'>Approve</button>"+
+     "<button class='btn ghost sm' data-act='review-status' data-id='"+esc(r.id)+
+      "' data-st='rejected' type='button'>Reject</button>"+
+     "<button class='btn ghost sm' data-act='review-feature' data-id='"+esc(r.id)+
+      "' type='button'>"+(r.featured?"Unfeature":"Feature")+"</button>"+
+     "<button class='btn danger sm' data-act='review-delete' data-id='"+esc(r.id)+
+      "' type='button'>Delete</button></div></div>";
+  }).join("")+"</div>"
+  :emptyHTML("Nothing here","Reviews in this state will appear here."));
+}
+
+/* ---------------- website content manager ---------------- */
+function contentField(section,key,label,value,rows){
+ return "<label class='f'><span>"+esc(label)+"</span>"+
+  (rows?"<textarea class='in' data-content='"+section+"."+key+"' rows='"+rows+"'>"+esc(value||"")+"</textarea>"
+       :"<input class='in' data-content='"+section+"."+key+"' value='"+esc(value||"")+"'>")+"</label>";
+}
+function viewContent(){
+ var c=S.data.content;
+ return bannerHTML()+
+ "<div class='spread'><div><h2 class='sec'>Website Content</h2>"+
+ "<p class='sub' style='margin-bottom:0'>Edit the storefront without touching code. "+
+ (isLive("content")
+  ?"Publishing saves to the database; the website reads published content on load."
+  :"Setup needed: fields show the current website text; run admin-setup.sql to publish changes.")+
+ "</p></div><button class='btn' data-act='content-save' type='button'>Save & Publish</button></div>"+
+ "<div class='grid' style='grid-template-columns:1.6fr 1fr;align-items:start;margin-top:22px' id='contentGrid'>"+
+ "<div>"+
+  "<div class='panel' style='margin-bottom:16px'><h3>Announcement bar</h3>"+
+   "<label class='check'><input type='checkbox' id='annEnabled'"+
+    (c.announcement.enabled?" checked":"")+"> Show announcement on website</label>"+
+   contentField("announcement","text","Announcement text",c.announcement.text)+
+   "<div class='form-grid'>"+
+    contentField("announcement","linkText","Link text",c.announcement.linkText)+
+    contentField("announcement","link","Link (page)",c.announcement.link)+
+   "</div></div>"+
+  "<div class='panel' style='margin-bottom:16px'><h3>Homepage hero</h3>"+
+   contentField("hero","eyebrow","Eyebrow line",c.hero.eyebrow)+
+   contentField("hero","lead","Hero line",c.hero.lead,2)+
+   "<div class='form-grid'>"+
+    contentField("hero","ctaText","Button text",c.hero.ctaText)+
+    contentField("hero","ctaLink","Button link",c.hero.ctaLink)+
+   "</div>"+
+   "<label class='f'><span>Featured watch</span><select class='in' id='featuredSel' style='width:100%'>"+
+    S.data.products.map(function(p){
+     return "<option value='"+esc(p.slug)+"'"+
+      (c.featured.productSlug===p.slug?" selected":"")+">"+esc(p.name)+"</option>";
+    }).join("")+"</select></label></div>"+
+  "<div class='panel' style='margin-bottom:16px'><h3>Brand story & footer</h3>"+
+   contentField("story","heading","Story heading",c.story.heading)+
+   contentField("story","text","Story text",c.story.text,3)+
+   contentField("footer","text","Footer text",c.footer.text,2)+
+  "</div>"+
+  "<div class='panel' style='margin-bottom:16px'><h3>Contact & navigation</h3>"+
+   "<div class='form-grid'>"+
+    contentField("contact","email","Contact email",c.contact.email)+
+    contentField("contact","phone","Contact phone",c.contact.phone)+
+   "</div>"+
+   contentField("contact","address","Address",c.contact.address)+
+   "<div class='form-grid'>"+
+    contentField("nav","collections","Nav: Collections",c.nav.collections)+
+    contentField("nav","studio","Nav: Custom Studio",c.nav.studio)+
+    contentField("nav","lab","Nav: Engineering Lab",c.nav.lab)+
+    contentField("nav","story","Nav: Our Story",c.nav.story)+
+   "</div><p class='dim small'>Navigation labels are stored here; applying them to every page header is a small follow-up wiring step.</p></div>"+
+  "<div class='panel'><h3>Payment instructions</h3>"+
+   "<div class='hint'>Shown at checkout for each manual method. Only enter account details you are happy for customers to see — never enter passwords or PINs.</div>"+
+   contentField("payment","bank","Bank Transfer instructions",c.payment.bank,2)+
+   contentField("payment","jazzcash","JazzCash instructions",c.payment.jazzcash,2)+
+   contentField("payment","easypaisa","Easypaisa instructions",c.payment.easypaisa,2)+
+   contentField("payment","cod","Cash on Delivery note",c.payment.cod,2)+
+  "</div>"+
+ "</div>"+
+ "<div class='panel' style='position:sticky;top:96px'><h3>Live preview</h3>"+
+  "<div class='hint'>Homepage hero as visitors will read it</div>"+
+  "<div id='contentPreview'></div>"+
+  "<button class='btn block' data-act='content-save' type='button' style='margin-top:18px'>Save & Publish</button>"+
+ "</div></div>"+
+ "<style>@media(max-width:900px){#contentGrid{grid-template-columns:1fr!important}}</style>";
+}
+function contentPreviewHTML(){
+ var c=S.data.content;
+ var feat=productBySlug(c.featured.productSlug)||S.data.products[0]||{};
+ return (c.announcement.enabled&&c.announcement.text
+   ?"<div style='background:#14110a;color:#EBD29A;text-align:center;padding:9px 12px;border-radius:8px;font-size:12px;letter-spacing:.1em;margin-bottom:14px'>"+
+     esc(c.announcement.text)+"</div>":"")+
+  "<div class='preview-card'>"+
+  "<div class='dim small' style='letter-spacing:.28em'>"+esc(c.hero.eyebrow)+"</div>"+
+  "<div style='font-family:var(--serif);font-size:31px;line-height:1.15;margin:12px 0'>"+esc(c.hero.lead)+"</div>"+
+  "<div style='display:flex;justify-content:center;margin:8px 0'>"+watchThumb(feat,96)+"</div>"+
+  "<div class='gold' style='font-weight:800'>"+esc(feat.name||"")+" · "+money(feat.price)+"</div>"+
+  "<button class='btn sm' type='button' style='margin-top:16px'>"+esc(c.hero.ctaText)+"</button>"+
+  "<p class='dim small' style='margin-top:18px'>"+esc(c.footer.text)+"</p></div>";
+}
+function readContentForm(){
+ $$("[data-content]").forEach(function(inp){
+  var parts=inp.dataset.content.split(".");
+  if(!S.data.content[parts[0]])S.data.content[parts[0]]={};
+  S.data.content[parts[0]][parts[1]]=inp.value;
+ });
+ var ann=$("#annEnabled");
+ if(ann)S.data.content.announcement.enabled=ann.checked;
+ var feat=$("#featuredSel");
+ if(feat)S.data.content.featured.productSlug=feat.value;
+}
+
+/* ---------------- analytics ---------------- */
+function viewAnalytics(){
+ var m=metrics(),buckets=periodBuckets(S.period),best=bestSellers();
+ var byStatus=ORDER_STATUSES.map(function(st){
+  return {l:st,v:S.data.orders.filter(function(o){return o.status===st}).length};
+ }).filter(function(x){return x.v>0});
+ var refunded=S.data.orders.filter(function(o){return o.payment_status==="Refunded"});
+ var repeat=S.data.customers.filter(function(c){return customerStats(c.email).orders>=2}).length;
+ return bannerHTML()+
+ "<div class='spread'><div><h2 class='sec'>Analytics & Reports</h2>"+
+ "<p class='sub' style='margin-bottom:0'>Revenue, product performance and client behaviour.</p></div>"+
+ "<div class='row'>"+periodTabs()+
+ "<button class='btn ghost' data-act='export-analytics' type='button'>Export CSV</button>"+
+ "<button class='btn ghost' data-act='print' type='button'>Print / PDF</button></div></div>"+
+ "<div class='grid g4' style='margin:22px 0 16px'>"+
+  kpi("Revenue",money(m.revenue),"Paid: "+money(m.paid))+
+  kpi("Average Order",money(m.aov),"Per order")+
+  kpi("Repeat Rate",S.data.customers.length?Math.round(repeat/S.data.customers.length*100)+"%":"—","Clients with 2+ orders")+
+  kpi("Refunds",num(refunded.length),money(refunded.reduce(function(a,o){return a+Number(o.total||0)},0))+" refunded")+
+ "</div>"+
+ "<div class='grid g2' style='align-items:start'>"+
+  "<div class='panel'><h3>Revenue trend</h3><div class='hint'>"+esc(S.period)+" view</div>"+
+   lineChart(buckets,"Revenue trend")+"</div>"+
+  "<div class='panel'><h3>Orders by period</h3><div class='hint'>Order count per bucket</div>"+
+   barChart(buckets.map(function(b){return {l:b.l,v:b.n}}))+"</div>"+
+ "</div>"+
+ "<div class='grid g2' style='margin-top:16px;align-items:start'>"+
+  "<div class='panel'><h3>Product performance</h3><div class='hint'>Best sellers by revenue</div>"+
+   best.map(function(b){
+    return "<div class='list-row'><span>"+esc(b.name)+"</span><b class='gold'>"+money(b.revenue)+"</b></div>";
+   }).join("")+"</div>"+
+  "<div class='panel'><h3>Orders by status</h3><div class='hint'>Current pipeline</div>"+
+   (byStatus.length?byStatus.map(function(x){
+     return "<div class='list-row'><span>"+statusTag(x.l)+"</span><b>"+x.v+"</b></div>";
+    }).join(""):emptyHTML("No orders yet",""))+
+   "<h3 style='margin-top:22px'>Inventory</h3>"+
+   "<div class='list-row'><span class='mut'>Pieces in stock</span><b>"+
+    num(S.data.products.reduce(function(a,p){return a+Number(p.stock||0)},0))+"</b></div>"+
+   "<div class='list-row'><span class='mut'>Stock value at retail</span><b class='gold'>"+
+    money(S.data.products.reduce(function(a,p){return a+Number(p.price||0)*Number(p.stock||0)},0))+"</b></div>"+
+  "</div></div>";
+}
+
+/* ---------------- notifications ---------------- */
+function viewNotifications(){
+ return bannerHTML()+
+ "<div class='spread'><div><h2 class='sec'>Notifications</h2>"+
+ "<p class='sub' style='margin-bottom:0'>Orders, stock, reviews and security events.</p></div>"+
+ "<button class='btn ghost' data-act='notif-read-all' type='button'>Mark All Read</button></div>"+
+ "<div class='panel' style='margin-top:22px'>"+
+ (S.data.notifications.length?S.data.notifications.map(function(n){
+   return "<div class='list-row' style='"+(n.is_read?"opacity:.55":"")+"'>"+
+    "<div class='row' style='gap:12px;flex-wrap:nowrap'>"+
+     (n.is_read?"<span style='width:8px'></span>":"<span class='notif-dot'></span>")+
+     "<div><b>"+esc(n.title)+"</b> <span class='tag'>"+esc(n.kind)+"</span>"+
+     "<div class='mut small'>"+esc(n.body||"")+"</div>"+
+     "<div class='dim small'>"+fmtDateTime(n.created_at)+"</div></div></div>"+
+    (n.is_read?"":"<button class='btn ghost sm' data-act='notif-read' data-id='"+
+     esc(n.id)+"' type='button'>Mark Read</button>")+"</div>";
+  }).join(""):emptyHTML("All quiet","New events will appear here."))+
+ "</div>"+
+ "<div class='panel' style='margin-top:16px'><h3>Notification preferences</h3>"+
+  "<label class='check'><input type='checkbox' id='prefOrder'"+
+   (S.data.settings.email.orderNotifications?" checked":"")+"> New order alerts</label>"+
+  "<label class='check'><input type='checkbox' id='prefStock'"+
+   (S.data.settings.email.lowStockAlerts?" checked":"")+"> Low-stock alerts</label>"+
+  "<button class='btn sm' data-act='notif-prefs' type='button' style='margin-top:10px'>Save Preferences</button>"+
+  "<p class='dim small' style='margin-top:12px'>Preferences are stored with store settings. Email sending itself needs an email service connected later.</p></div>";
+}
+
+/* ---------------- admin users & permissions ---------------- */
+var ROLES=["Super Administrator","Administrator","Inventory Manager","Order Manager",
+ "Content Manager","Customer Support"];
+function viewUsers(){
+ return bannerHTML()+
+ "<div class='spread'><div><h2 class='sec'>Admin Users & Permissions</h2>"+
+ "<p class='sub' style='margin-bottom:0'>Staff roles for the atelier team.</p></div>"+
+ "<button class='btn' data-act='role-new' type='button'>+ Add Staff Role</button></div>"+
+ "<div class='banner' style='margin-top:20px'><span>⛨</span><div>"+
+ "<b>Honest security note:</b> roles below are stored in the database, but today only the "+
+ "Super Administrator email has full database access — the database rules enforce that. "+
+ "Giving a staff role real limited access needs matching database policies per role, "+
+ "which should be added before inviting staff. Hiding buttons alone is never security.</div></div>"+
+ "<div class='tbl-wrap'><table><thead><tr><th>Email</th><th>Role</th><th>Permissions</th><th></th></tr></thead><tbody>"+
+ S.data.roles.map(function(r){
+  var perms=r.permissions||{};
+  return "<tr><td><b>"+esc(r.email)+"</b></td><td>"+esc(r.role)+"</td>"+
+   "<td>"+["view","create","edit","delete","approve","export"].map(function(k){
+     return "<span class='tag"+(perms[k]?" gold":"")+"' style='margin-right:4px'>"+k+"</span>";
+    }).join("")+"</td>"+
+   "<td style='text-align:right'>"+
+    (r.email==="zeghamsyed1807@gmail.com"
+     ?"<span class='tag gold'>Owner</span>"
+     :"<button class='btn danger sm' data-act='role-delete' data-email='"+esc(r.email)+
+       "' type='button'>Remove</button>")+"</td></tr>";
+ }).join("")+"</tbody></table></div>"+
+ "<div class='panel' style='margin-top:16px'><h3>Role guide</h3>"+
+  ROLES.map(function(r){
+   var desc={"Super Administrator":"Everything, including security and staff.",
+    "Administrator":"Day-to-day store management.",
+    "Inventory Manager":"Products and stock only.",
+    "Order Manager":"Orders and payment verification.",
+    "Content Manager":"Website content and collections.",
+    "Customer Support":"Customers, reviews and order viewing."}[r];
+   return "<div class='list-row'><b>"+r+"</b><span class='mut'>"+desc+"</span></div>";
+  }).join("")+"</div>";
+}
+
+/* ---------------- security center ---------------- */
+function viewSecurity(){
+ var throttle={};
+ try{throttle=JSON.parse(localStorage.getItem("verax_auth_throttle")||"{}")}catch(e){}
+ var lock=throttle.signin||throttle.login||{};
+ var locked=lock.until&&lock.until>Date.now();
+ var logins=S.data.audit.filter(function(a){
+  return /login|sign|auth/i.test(a.action+" "+a.entity)}).slice(0,8);
+ return bannerHTML()+
+ "<h2 class='sec'>Security Center</h2>"+
+ "<p class='sub'>Account protection for the atelier console. "+
+ "Admin login is email + password only, by the owner's decision — two-factor is available to add later, not enforced.</p>"+
+ "<div class='grid g3' style='margin-bottom:16px'>"+
+  kpi("Admin account",S.user?S.user.email.split("@")[0]:"—",S.user?S.user.email:"")+
+  kpi("Email confirmed",S.user&&(S.user.email_confirmed_at||S.user.confirmed_at)?"Yes":"Check","Required for admin access")+
+  kpi("Login lockout",locked?"Locked":"Clear",locked?"Too many attempts in this browser":"5 failed attempts trigger a wait")+
+ "</div>"+
+ "<div class='grid g2' style='align-items:start'>"+
+  "<div class='panel'><h3>Session</h3>"+
+   "<div class='list-row'><span class='mut'>Signed in as</span><b>"+esc(S.user?S.user.email:"")+"</b></div>"+
+   "<div class='list-row'><span class='mut'>Role</span><span class='tag gold'>Super Administrator</span></div>"+
+   "<div class='list-row'><span class='mut'>Idle sign-out</span><span>60 minutes</span></div>"+
+   "<div class='list-row'><span class='mut'>Two-factor authentication</span>"+
+    "<span class='tag amber'>Not enabled (owner choice)</span></div>"+
+   "<div class='row' style='margin-top:18px'>"+
+    "<button class='btn ghost sm' data-act='reset-password' type='button'>Send Password Reset Email</button>"+
+    "<button class='btn danger sm' data-act='sign-out' type='button'>Sign Out Everywhere Here</button>"+
+   "</div>"+
+   "<p class='dim small' style='margin-top:14px'>Device and IP login history is kept by the auth provider, "+
+   "not exposed to this static panel — it is not faked here. Check the provider dashboard for raw login/IP logs.</p></div>"+
+  "<div class='panel'><h3>Payment protection</h3>"+
+   "<div class='list-row'><span class='mut'>Customer can mark own order Paid</span><span class='tag green'>Blocked by database</span></div>"+
+   "<div class='list-row'><span class='mut'>Confirm before payment verified</span><span class='tag green'>Blocked (COD excepted)</span></div>"+
+   "<div class='list-row'><span class='mut'>Transaction ID required</span><span class='tag green'>Bank / JazzCash / Easypaisa</span></div>"+
+   "<div class='list-row'><span class='mut'>Order total vs catalogue prices</span><span class='tag green'>Checked by database</span></div>"+
+   "<div class='list-row'><span class='mut'>Card gateway</span><span class='tag amber'>Needs merchant account</span></div>"+
+   "<p class='dim small' style='margin-top:12px'>Manual methods are real. Card payments need a merchant "+
+   "gateway account (for example PayFast) — no card processing is faked on this site.</p></div>"+
+ "</div>"+
+ "<div class='panel' style='margin-top:16px'><h3>Recent security & payment activity</h3>"+
+  "<div class='hint'>From audit logs"+(isLive("audit")?" (database)":" (setup needed)")+"</div>"+
+  (S.data.audit.length?S.data.audit.slice(0,10).map(function(a){
+    var d=a.detail||{};
+    var extra="";
+    if(d.old_payment_status||d.new_payment_status)
+     extra=" · payment "+esc(d.old_payment_status||"—")+" → "+esc(d.new_payment_status||"—");
+    if(d.old_status||d.new_status)
+     extra+=" · status "+esc(d.old_status||"—")+" → "+esc(d.new_status||"—");
+    return "<div class='list-row'><div><b>"+esc(a.action)+"</b> <span class='mut'>"+
+     esc(a.entity)+" "+esc(a.entity_id)+extra+"</span><div class='dim small'>by "+
+     esc(a.actor_email||"system")+"</div></div><span class='dim small'>"+
+     fmtDateTime(a.created_at)+"</span></div>";
+   }).join(""):emptyHTML("No audit entries yet","Admin actions will be recorded here."))+
+  (logins.length?"":"<p class='dim small' style='margin-top:10px'>No login events in audit logs yet.</p>")+
+ "</div>";
+}
+
+/* ---------------- activity logs ---------------- */
+function viewActivity(){
+ return bannerHTML()+
+ "<div class='spread'><div><h2 class='sec'>Activity Logs</h2>"+
+ "<p class='sub' style='margin-bottom:0'>Every admin change, including payment and status changes. "+
+ "Audit records cannot be edited or deleted from this panel.</p></div>"+
+ "<button class='btn ghost' data-act='export-audit' type='button'>Export CSV</button></div>"+
+ "<div class='tbl-wrap' style='margin-top:22px'><table><thead><tr><th>When</th><th>Who</th>"+
+ "<th>Action</th><th>Entity</th><th>Change</th></tr></thead><tbody>"+
+ S.data.audit.map(function(a){
+  var d=a.detail||{},change=[];
+  if(d.old_status||d.new_status)change.push("status "+(d.old_status||"—")+" → "+(d.new_status||"—"));
+  if(d.old_payment_status||d.new_payment_status)
+   change.push("payment "+(d.old_payment_status||"—")+" → "+(d.new_payment_status||"—"));
+  return "<tr><td class='mut'>"+fmtDateTime(a.created_at)+"</td>"+
+   "<td>"+esc(a.actor_email||"system")+"</td><td><b>"+esc(a.action)+"</b></td>"+
+   "<td class='mut'>"+esc(a.entity)+" "+esc(a.entity_id)+"</td>"+
+   "<td class='mut'>"+esc(change.join(" · ")||"—")+"</td></tr>";
+ }).join("")+"</tbody></table></div>"+
+ (S.data.audit.length?"":emptyHTML("No activity yet",""));
+}
+
+/* ---------------- settings ---------------- */
+function setField(section,key,label,value,type){
+ return "<label class='f'><span>"+esc(label)+"</span><input class='in' data-setting='"+
+  section+"."+key+"' type='"+(type||"text")+"' value='"+esc(value==null?"":value)+"'></label>";
+}
+function viewSettings(){
+ var s=S.data.settings;
+ return bannerHTML()+
+ "<div class='spread'><div><h2 class='sec'>System Settings</h2>"+
+ "<p class='sub' style='margin-bottom:0'>Store, shipping, tax and SEO. "+
+ "Secret keys are never shown or stored here.</p></div>"+
+ "<button class='btn' data-act='settings-save' type='button'>Save Settings</button></div>"+
+ "<div class='grid g2' style='align-items:start;margin-top:22px'>"+
+  "<div class='panel'><h3>Store</h3>"+
+   setField("store","currency","Currency",s.store.currency)+
+   setField("store","lowStockThreshold","Low-stock warning at (pieces)",s.store.lowStockThreshold,"number")+
+   "<label class='check'><input type='checkbox' id='setMaintenance'"+
+    (s.store.maintenance?" checked":"")+"> Maintenance mode (stored setting; storefront banner wiring is a follow-up)</label>"+
+   "<div class='list-row' style='margin-top:10px'><span class='mut'>Database</span>"+
+    (anySetup()?"<span class='tag amber'>Setup query pending</span>":"<span class='tag green'>Connected</span>")+"</div>"+
+   "<div class='list-row'><span class='mut'>Backups</span><span class='mut small'>Managed by the database provider — check its dashboard</span></div>"+
+  "</div>"+
+  "<div class='panel'><h3>Shipping & tax</h3>"+
+   setField("shipping","flatRate","Flat shipping rate (USD)",s.shipping.flatRate,"number")+
+   setField("shipping","freeAbove","Free shipping above (USD)",s.shipping.freeAbove,"number")+
+   setField("tax","ratePercent","Tax rate (%)",s.tax.ratePercent,"number")+
+   "<p class='dim small'>Checkout shipping options are currently set in the checkout page; "+
+   "these stored values are ready to wire in.</p></div>"+
+  "<div class='panel'><h3>Payment methods</h3>"+
+   "<div class='list-row'><span>Bank Transfer</span><span class='tag green'>Manual · real</span></div>"+
+   "<div class='list-row'><span>JazzCash</span><span class='tag green'>Manual · real</span></div>"+
+   "<div class='list-row'><span>Easypaisa</span><span class='tag green'>Manual · real</span></div>"+
+   "<div class='list-row'><span>Cash on Delivery</span><span class='tag green'>Manual · real</span></div>"+
+   "<div class='list-row'><span>Card</span><span class='tag amber'>Gateway coming soon</span></div>"+
+   "<p class='dim small' style='margin-top:12px'>Edit the instructions customers see in "+
+   "<b>Website Content → Payment instructions</b>. Card payment needs a merchant gateway "+
+   "account (for example PayFast) before it can be enabled honestly.</p>"+
+   "<button class='btn ghost sm' data-act='nav' data-view='content' type='button'>Edit Payment Instructions</button></div>"+
+  "<div class='panel'><h3>SEO</h3>"+
+   setField("seo","title","Site title",s.seo.title)+
+   "<label class='f'><span>Site description</span><textarea class='in' data-setting='seo.description' rows='3'>"+
+    esc(s.seo.description||"")+"</textarea></label>"+
+   "<h3 style='margin-top:18px'>Email notifications</h3>"+
+   "<label class='check'><input type='checkbox' id='setEmailOrder'"+
+    (s.email.orderNotifications?" checked":"")+"> Order notifications</label>"+
+   "<label class='check'><input type='checkbox' id='setEmailStock'"+
+    (s.email.lowStockAlerts?" checked":"")+"> Low-stock alerts</label>"+
+  "</div>"+
+ "</div>";
+}
+
+/* ---------------- profile ---------------- */
+function viewProfile(){
+ var name=window.VeraxAuth.displayName(S.user);
+ return bannerHTML()+
+ "<h2 class='sec'>Profile & Account</h2>"+
+ "<p class='sub'>The signed-in atelier administrator.</p>"+
+ "<div class='grid g2' style='align-items:start'>"+
+  "<div class='panel'><div class='row' style='gap:16px;margin-bottom:18px'>"+
+   "<div class='avatar' style='width:58px;height:58px;font-size:19px'>"+
+    esc(name.split(" ").map(function(w){return w[0]}).join("").slice(0,2).toUpperCase())+"</div>"+
+   "<div><div style='font-family:var(--serif);font-size:27px'>"+esc(name)+"</div>"+
+   "<div class='mut'>"+esc(S.user?S.user.email:"")+"</div>"+
+   "<span class='tag gold' style='margin-top:6px'>Super Administrator</span></div></div>"+
+   "<div class='list-row'><span class='mut'>Email confirmed</span><span>"+
+    (S.user&&(S.user.email_confirmed_at||S.user.confirmed_at)?"Yes":"—")+"</span></div>"+
+   "<div class='list-row'><span class='mut'>Account created</span><span>"+
+    fmtDate(S.user&&S.user.created_at)+"</span></div>"+
+   "<div class='list-row'><span class='mut'>Last sign-in</span><span>"+
+    fmtDateTime(S.user&&S.user.last_sign_in_at)+"</span></div></div>"+
+  "<div class='panel'><h3>Account security</h3>"+
+   "<p class='mut' style='margin-bottom:18px'>Password changes go through the secure email reset flow. "+
+   "Never share your admin password in chat or screenshots.</p>"+
+   "<div class='row'><button class='btn ghost' data-act='reset-password' type='button'>Send Password Reset Email</button>"+
+   "<button class='btn danger' data-act='sign-out' type='button'>Sign Out</button></div></div>"+
+ "</div>";
+}
+
+/* ---------------- render dispatch ---------------- */
+var VIEWS={dashboard:viewDashboard,analytics:viewAnalytics,notifications:viewNotifications,
+ products:viewProducts,productEdit:viewProductEdit,inventory:viewInventory,orders:viewOrders,
+ customers:viewCustomers,collections:viewCollections,discounts:viewDiscounts,
+ reviews:viewReviews,content:viewContent,settings:viewSettings,users:viewUsers,
+ security:viewSecurity,activity:viewActivity,profile:viewProfile};
+function render(){
+ var fn=VIEWS[S.view]||viewDashboard;
+ $("#view").innerHTML=fn();
+ bindView();
+}
+function bindView(){
+ var pq=$("#prodQ");
+ if(pq)pq.addEventListener("input",function(){
+  S.ui.prodQ=pq.value;S.ui.prodPage=1;render();
+  var n=$("#prodQ");n.focus();n.setSelectionRange(n.value.length,n.value.length);
+ });
+ var pc=$("#prodCol");
+ if(pc)pc.addEventListener("change",function(){S.ui.prodCol=pc.value;S.ui.prodPage=1;render()});
+ var ps=$("#prodSort");
+ if(ps)ps.addEventListener("change",function(){S.ui.prodSort=ps.value;render()});
+ var iq=$("#invQ");
+ if(iq)iq.addEventListener("input",function(){
+  S.ui.invQ=iq.value;render();
+  var n=$("#invQ");n.focus();n.setSelectionRange(n.value.length,n.value.length);
+ });
+ var oq=$("#orderQ");
+ if(oq)oq.addEventListener("input",function(){
+  S.ui.orderQ=oq.value;render();
+  var n=$("#orderQ");n.focus();n.setSelectionRange(n.value.length,n.value.length);
+ });
+ var cs=$("#custSort");
+ if(cs)cs.addEventListener("change",function(){S.ui.custSort=cs.value;render()});
+ var cq=$("#custQ");
+ if(cq)cq.addEventListener("input",function(){
+  S.ui.custQ=cq.value;render();
+  var n=$("#custQ");n.focus();n.setSelectionRange(n.value.length,n.value.length);
+ });
+ var pf=$("#productForm");
+ if(pf){
+  var updatePreview=function(){
+   $("#prodPreview").innerHTML=productPreviewHTML(readProductForm());
+  };
+  pf.addEventListener("input",updatePreview);
+  updatePreview();
+  var up=$("#imgUpload");
+  if(up)up.addEventListener("change",function(){
+   var file=up.files&&up.files[0];if(!file)return;
+   if(file.size>900000){toast("Image is large — please use an image under 900 KB or an image URL.");return}
+   var reader=new FileReader();
+   reader.onload=function(){
+    pf.elements.image_url.value=reader.result;updatePreview();
+    toast("Image attached — save to keep it.");
+   };
+   reader.readAsDataURL(file);
+  });
+  pf.addEventListener("submit",function(e){
+   e.preventDefault();
+   var d=readProductForm();
+   if(!d.name||!d.sku||!d.slug){toast("Name, SKU and slug are required.");return}
+   var clash=S.data.products.filter(function(p){
+    return p.slug!==((S.ui.editing||{}).slug)&&
+     (p.slug===d.slug||p.sku.toLowerCase()===d.sku.toLowerCase())})[0];
+   if(clash){toast("Another watch already uses that slug or SKU.");return}
+   var idx=S.data.products.findIndex(function(p){return p.slug===(S.ui.editing||{}).slug});
+   if(idx>=0)S.data.products[idx]=Object.assign({},S.data.products[idx],d);
+   else S.data.products.unshift(d);
+   persist("products","products",d,"slug").then(function(where){
+    savedToast(where,d.name);logAudit(idx>=0?"update":"insert","products",d.slug);
+    go("products");
+   }).catch(function(err){
+    toast("Database save failed: "+esc(err.message||err));
+   });
+  });
+ }
+ if(S.view==="content"){
+  var upd=function(){readContentForm();$("#contentPreview").innerHTML=contentPreviewHTML()};
+  $$("[data-content]").forEach(function(i){i.addEventListener("input",upd)});
+  var ann=$("#annEnabled");if(ann)ann.addEventListener("change",upd);
+  var feat=$("#featuredSel");if(feat)feat.addEventListener("change",upd);
+  $("#contentPreview").innerHTML=contentPreviewHTML();
+ }
+}
+
+/* ---------------- actions ---------------- */
+document.addEventListener("click",function(e){
+ var el=e.target.closest("[data-act]");
+ if(!el)return;
+ var act=el.dataset.act;
+ if(act==="nav")go(el.dataset.view);
+ else if(act==="close-drawer")closeDrawer();
+ else if(act==="period"){S.period=el.dataset.p;render()}
+ else if(act==="print")window.print();
+ else if(act==="sign-out"){
+  window.VeraxAuth.signOut().then(function(){location.href="login.html"});
+ }
+ else if(act==="reset-password"){
+  if(!S.user)return;
+  window.VeraxAuth.resetPassword(S.user.email).then(function(){
+   toast("Password reset email sent to <b>"+esc(S.user.email)+"</b>.");
+  }).catch(function(){
+   toast("Could not send reset email right now — the provider may be rate-limiting email. Wait and try once.");
+  });
+ }
+ /* products */
+ else if(act==="product-new"){S.ui.editing={};go("productEdit")}
+ else if(act==="product-edit"){
+  S.ui.editing=clone(productBySlug(el.dataset.slug)||{});go("productEdit");
+ }
+ else if(act==="prod-page"){
+  S.ui.prodPage+=Number(el.dataset.dir);render();
+ }
+ else if(act==="product-archive"){
+  var p=productBySlug(el.dataset.slug);if(!p)return;
+  p.archived=!p.archived;
+  persistPatch("products","products","slug=eq."+encodeURIComponent(p.slug),
+   {archived:p.archived}).then(function(where){
+    savedToast(where,p.name+(p.archived?" archived":" restored"));
+    logAudit("update","products",p.slug);render();
+   }).catch(function(err){toast("Save failed: "+esc(err.message||err),true)});
+ }
+ else if(act==="product-delete"){
+  var pd=productBySlug(el.dataset.slug);if(!pd)return;
+  confirmBox("Delete "+pd.name+"?",
+   "This permanently deletes the watch record. Archiving keeps history and is usually safer.",
+   "Delete Watch").then(function(ok){
+   if(!ok)return;
+   S.data.products=S.data.products.filter(function(x){return x.slug!==pd.slug});
+   var done=function(where){
+    savedToast(where,pd.name+" deleted");logAudit("delete","products",pd.slug);render();
+   };
+   if(isLive("products")){
+    dbDelete("products","slug=eq."+encodeURIComponent(pd.slug))
+     .then(function(){done("live")})
+     .catch(function(err){toast("Delete failed: "+esc(err.message||err),true)});
+   }else{toast(setupError("database").message,true);loadAll().then(render)}
+  });
+ }
+ else if(act==="export-products"){
+  downloadCSV("verax-products.csv",
+   [["Slug","SKU","Name","Collection","Price","Old Price","Stock","Published","Archived"]]
+   .concat(S.data.products.map(function(p){
+    return [p.slug,p.sku,p.name,p.collection,p.price,p.old_price||"",p.stock,p.published,p.archived]})));
+ }
+ /* inventory */
+ else if(act==="stock-adjust"){
+  var ip=productBySlug(el.dataset.slug);if(!ip)return;
+  var inp=document.querySelector("[data-adj='"+ip.slug+"']");
+  var change=parseInt(inp.value,10)||0;
+  if(!change){toast("Enter a stock change first, for example +5 or -1.");return}
+  ip.stock=Math.max(0,Number(ip.stock||0)+change);
+  var mv={id:uid("m"),product_slug:ip.slug,sku:ip.sku,change:change,
+   reason:"Manual adjustment",stock_after:ip.stock,
+   created_by:S.user?S.user.email:"admin",created_at:new Date().toISOString()};
+  S.data.movements.unshift(mv);
+  var finish=function(where){
+   savedToast(where,ip.name+" stock = "+ip.stock);
+   logAudit("update","inventory",ip.slug);
+   if(ip.stock<=lowThreshold())notify("stock","Low stock: "+ip.name,ip.stock+" pieces remain.");
+   render();
+  };
+  if(isLive("products")){
+   persistPatch("products","products","slug=eq."+encodeURIComponent(ip.slug),{stock:ip.stock})
+    .then(function(){
+     return db("/rest/v1/inventory_movements",{method:"POST",body:{
+      product_slug:mv.product_slug,sku:mv.sku,change:mv.change,reason:mv.reason,
+      stock_after:mv.stock_after,created_by:mv.created_by}});
+    }).then(function(){finish("live")})
+    .catch(function(err){toast("Stock save failed: "+esc(err.message||err),true)});
+  }else{toast(setupError("inventory").message,true);loadAll().then(render)}
+ }
+ else if(act==="export-inventory"){
+  downloadCSV("verax-inventory.csv",
+   [["Slug","SKU","Name","Stock","Reserved","Sold"]]
+   .concat(S.data.products.map(function(p){
+    return [p.slug,p.sku,p.name,p.stock,p.reserved,p.sold]})));
+ }
+ /* orders */
+ else if(act==="order-tab"){S.ui.orderTab=el.dataset.tab;render()}
+ else if(act==="order-open")openOrder(el.dataset.id);
+ else if(act==="order-pay"){
+  var o=orderById(el.dataset.id);if(!o)return;
+  var ps=el.dataset.ps;
+  var apply=function(){
+   o.payment_status=ps;
+   if(ps==="Paid"){
+    o.payment_verified_by=S.user?S.user.email:"admin";
+    o.payment_verified_at=new Date().toISOString();
+   }
+   o.timeline=(o.timeline||[]).concat([{status:o.status,at:new Date().toISOString(),
+    note:"Payment marked "+ps}]);
+   saveOrder(o,(o.order_number||o.id)+" payment "+ps).then(function(){
+    openOrder(o.id);render();
+   }).catch(function(err){toast("Save failed: "+esc(err.message||err),true)});
+  };
+  if(ps==="Paid"){
+   var dup=duplicateTxn(o);
+   confirmBox("Verify payment for "+(o.order_number||o.id)+"?",
+    "Method: "+(o.payment||"—")+" · Amount: "+money(o.total)+
+    " · Transaction ID: "+(o.transaction_id||"not provided")+
+    (dup?". WARNING: this transaction ID also appears on order "+(dup.order_number||dup.id)+".":"")+
+    " Only mark Paid after you have seen the money in your account.",
+    "Yes, Payment Received").then(function(ok){if(ok)apply()});
+  }else if(ps==="Refunded"){
+   confirmBox("Mark refunded?",
+    "Record that "+money(o.total)+" was returned to the customer. This does not move money by itself.",
+    "Mark Refunded").then(function(ok){if(ok)apply()});
+  }else apply();
+ }
+ else if(act==="order-status"){
+  var os=orderById(el.dataset.id);if(!os)return;
+  var next=$("#orderStatusSel").value;
+  if(["Confirmed","Processing","Shipped","Delivered"].indexOf(next)>=0&&
+     os.payment_status!=="Paid"&&os.payment!=="Cash on Delivery"){
+   toast("Payment must be verified (<b>Paid</b>) before this order can be "+esc(next)+
+    ". Cash on Delivery is the only exception.");
+   return;
+  }
+  os.status=next;
+  os.timeline=(os.timeline||[]).concat([{status:next,at:new Date().toISOString(),
+   note:"Status updated by admin"}]);
+  saveOrder(os,(os.order_number||os.id)+" → "+next).then(function(){
+   openOrder(os.id);render();
+  }).catch(function(err){toast("Save failed: "+esc(err.message||err),true)});
+ }
+ else if(act==="order-notes"){
+  var on=orderById(el.dataset.id);if(!on)return;
+  on.notes=$("#orderNotes").value;
+  saveOrder(on,"Order notes").catch(function(err){
+   toast("Save failed: "+esc(err.message||err),true)});
+ }
+ else if(act==="order-invoice"){
+  var inv=orderById(el.dataset.id);if(!inv)return;
+  openDrawer("<div class='dim small' style='letter-spacing:.24em'>VERAX GENÈVE · INVOICE</div>"+
+   "<h2>Invoice "+esc(inv.order_number||inv.id)+"</h2>"+
+   "<p class='mut'>"+fmtDate(inv.created_at)+" · "+esc(orderCustomer(inv))+" · "+
+    esc(orderEmail(inv))+"</p>"+
+   "<div style='margin:22px 0'>"+
+   (Array.isArray(inv.items)?inv.items.map(function(i){
+     return "<div class='list-row'><span>"+esc(i.name||i.id)+" ×"+(i.qty||1)+
+      "</span><b>"+money(Number(i.price||0)*Number(i.qty||1))+"</b></div>";
+    }).join(""):"")+
+   "<div class='list-row'><span class='mut'>Payment</span><span>"+esc(inv.payment||"—")+
+    " · "+esc(inv.payment_status||"Pending")+
+    (inv.transaction_id?" · TXN "+esc(inv.transaction_id):"")+"</span></div>"+
+   "<div class='list-row'><b>Total</b><b class='gold' style='font-size:20px'>"+
+    money(inv.total)+"</b></div></div>"+
+   "<button class='btn block no-print' data-act='print' type='button'>Print / Save PDF</button>"+
+   "<button class='btn ghost block no-print' data-act='order-open' data-id='"+esc(inv.id)+
+    "' type='button' style='margin-top:10px'>Back to Order</button>");
+ }
+ else if(act==="export-orders"){
+  downloadCSV("verax-orders.csv",
+   [["Order","Date","Customer","Email","Items","Total","Payment","Payment Status","Transaction ID","Status"]]
+   .concat(S.data.orders.map(function(o){
+    return [o.order_number||o.id,fmtDate(o.created_at),orderCustomer(o),orderEmail(o),
+     orderItemsText(o),o.total,o.payment,o.payment_status||"Pending",
+     o.transaction_id||"",o.status]})));
+ }
+ /* customers */
+ else if(act==="cust-seg"){S.ui.custSeg=el.dataset.seg;render()}
+ else if(act==="customer-open")openCustomer(el.dataset.email);
+ else if(act==="copy-email"){
+  if(navigator.clipboard)navigator.clipboard.writeText(el.dataset.email);
+  toast("Email copied: <b>"+esc(el.dataset.email)+"</b>");
+ }
+ else if(act==="customer-notes"){
+  var email=el.dataset.email;
+  var note={customer_email:email,notes:$("#custNotes").value,
+   tags:$("#custTags").value.split(",").map(function(t){return t.trim()}).filter(Boolean),
+   segment:$("#custSegment").value};
+  S.data.notes[email]=note;
+  persist("notes","customer_notes",note,"customer_email").then(function(where){
+   savedToast(where,"Customer notes");logAudit("update","customer_notes",email);
+  }).catch(function(err){toast("Save failed: "+esc(err.message||err),true)});
+ }
+ else if(act==="export-customers"){
+  downloadCSV("verax-customers.csv",
+   [["Name","Email","Phone","Orders","Lifetime Value","Joined","Segment","Tags"]]
+   .concat(S.data.customers.filter(function(c){
+     return !S.ui.custFiltered||S.ui.custFiltered.indexOf(c.email)>=0;
+    }).map(function(c){
+    var st=customerStats(c.email);
+    var note=S.data.notes[c.email]||{};
+    return [c.full_name,c.email,c.phone||"",st.orders,st.spent,fmtDate(c.created_at),
+     st.vip?"VIP":st.inactive?"Inactive":"Regular",(note.tags||[]).join("; ")]})));
+ }
+ /* collections */
+ else if(act==="collection-new"||act==="collection-edit"){
+  var col=act==="collection-edit"
+   ?S.data.collections.filter(function(c){return c.slug===el.dataset.slug})[0]:{};
+  openDrawer("<h2>"+(col.slug?"Edit collection":"New collection")+"</h2>"+
+   "<form id='colForm' style='margin-top:18px'>"+
+   fld("Name","name",col.name,"text",true)+
+   fld("Slug","slug",col.slug,"text",true)+
+   fld("Tagline","tagline",col.tagline,"text")+
+   fld("Sort order","sort_order",col.sort_order||0,"number")+
+   "<label class='check'><input type='checkbox' name='published'"+
+    (col.published!==false?" checked":"")+"> Published</label>"+
+   "<button class='btn block' type='submit' style='margin-top:14px'>Save Collection</button></form>");
+  $("#colForm").addEventListener("submit",function(ev){
+   ev.preventDefault();
+   var f=ev.target;
+   var row={name:f.elements.name.value.trim(),
+    slug:slugify(f.elements.slug.value),tagline:f.elements.tagline.value.trim(),
+    sort_order:Number(f.elements.sort_order.value)||0,
+    published:f.elements.published.checked};
+   var idx=S.data.collections.findIndex(function(c){return c.slug===col.slug});
+   if(idx>=0)S.data.collections[idx]=Object.assign({},S.data.collections[idx],row);
+   else S.data.collections.push(row);
+   persist("collections","collections",row,"slug").then(function(where){
+    savedToast(where,row.name);logAudit("update","collections",row.slug);
+    closeDrawer();render();
+   }).catch(function(err){toast("Save failed: "+esc(err.message||err),true)});
+  });
+ }
+ else if(act==="collection-toggle"){
+  var ct=S.data.collections.filter(function(c){return c.slug===el.dataset.slug})[0];
+  if(!ct)return;
+  ct.published=!ct.published;
+  persistPatch("collections","collections","slug=eq."+encodeURIComponent(ct.slug),
+   {published:ct.published}).then(function(where){
+    savedToast(where,ct.name+(ct.published?" published":" unpublished"));render();
+   }).catch(function(err){toast("Save failed: "+esc(err.message||err),true)});
+ }
+ /* discounts */
+ else if(act==="discount-new"){
+  openDrawer("<h2>New discount code</h2><form id='discForm' style='margin-top:18px'>"+
+   fld("Code","code","","text",true)+
+   "<label class='f'><span>Type</span><select class='in' name='kind' style='width:100%'>"+
+    "<option value='percent'>Percentage (%)</option><option value='fixed'>Fixed amount ($)</option></select></label>"+
+   fld("Value","value",10,"number",true)+
+   fld("Minimum order (USD)","min_order",0,"number")+
+   fld("Usage limit (blank = unlimited)","usage_limit","","number")+
+   fld("Expiry date","expires_at","","date")+
+   "<button class='btn block' type='submit' style='margin-top:10px'>Create Code</button></form>");
+  $("#discForm").addEventListener("submit",function(ev){
+   ev.preventDefault();
+   var f=ev.target;
+   var row={id:uid("d"),code:f.elements.code.value.trim().toUpperCase(),
+    kind:f.elements.kind.value,value:Number(f.elements.value.value)||0,
+    min_order:Number(f.elements.min_order.value)||0,
+    usage_limit:f.elements.usage_limit.value?Number(f.elements.usage_limit.value):null,
+    used_count:0,
+    expires_at:f.elements.expires_at.value?new Date(f.elements.expires_at.value).toISOString():null,
+    active:true};
+   if(S.data.discounts.some(function(d){return d.code===row.code})){
+    toast("That code already exists.");return;
+   }
+   S.data.discounts.unshift(row);
+   var saveRow=Object.assign({},row);delete saveRow.id;
+   persist("discounts","discounts",saveRow,"code").then(function(where){
+    savedToast(where,"Code "+row.code);logAudit("insert","discounts",row.code);
+    closeDrawer();render();
+   }).catch(function(err){toast("Save failed: "+esc(err.message||err),true)});
+  });
+ }
+ else if(act==="discount-toggle"){
+  var dt=S.data.discounts.filter(function(d){return d.code===el.dataset.code})[0];
+  if(!dt)return;
+  dt.active=!dt.active;
+  persistPatch("discounts","discounts","code=eq."+encodeURIComponent(dt.code),
+   {active:dt.active}).then(function(where){
+    savedToast(where,dt.code+(dt.active?" active":" paused"));render();
+   }).catch(function(err){toast("Save failed: "+esc(err.message||err),true)});
+ }
+ else if(act==="discount-delete"){
+  var dd=S.data.discounts.filter(function(d){return d.code===el.dataset.code})[0];
+  if(!dd)return;
+  confirmBox("Delete code "+dd.code+"?","Customers will no longer be able to use it.",
+   "Delete Code").then(function(ok){
+   if(!ok)return;
+   S.data.discounts=S.data.discounts.filter(function(d){return d.code!==dd.code});
+   var done=function(where){savedToast(where,dd.code+" deleted");render()};
+   if(isLive("discounts")){
+    dbDelete("discounts","code=eq."+encodeURIComponent(dd.code))
+     .then(function(){done("live")})
+     .catch(function(err){toast("Delete failed: "+esc(err.message||err),true)});
+   }else{toast(setupError("database").message,true);loadAll().then(render)}
+  });
+ }
+ /* reviews */
+ else if(act==="rev-tab"){S.ui.revTab=el.dataset.tab;render()}
+ else if(act==="review-status"||act==="review-feature"||act==="review-delete"){
+  var rv=S.data.reviews.filter(function(r){return String(r.id)===String(el.dataset.id)})[0];
+  if(!rv)return;
+  if(act==="review-delete"){
+   confirmBox("Delete this review?","This cannot be undone.","Delete Review")
+    .then(function(ok){
+     if(!ok)return;
+     S.data.reviews=S.data.reviews.filter(function(r){return r!==rv});
+     var done=function(where){savedToast(where,"Review deleted");render()};
+     if(isLive("reviews")){
+      dbDelete("reviews","id=eq."+encodeURIComponent(rv.id))
+       .then(function(){done("live")})
+       .catch(function(err){toast("Delete failed: "+esc(err.message||err),true)});
+     }else{toast(setupError("database").message,true);loadAll().then(render)}
+    });
+   return;
+  }
+  if(act==="review-status")rv.status=el.dataset.st;
+  if(act==="review-feature")rv.featured=!rv.featured;
+  persistPatch("reviews","reviews","id=eq."+encodeURIComponent(rv.id),
+   {status:rv.status,featured:rv.featured}).then(function(where){
+    savedToast(where,"Review "+rv.status);logAudit("update","reviews",rv.id);render();
+   }).catch(function(err){toast("Save failed: "+esc(err.message||err),true)});
+ }
+ /* content + settings */
+ else if(act==="content-save"){
+  readContentForm();
+  var keys=Object.keys(S.data.content);
+  if(isLive("content")){
+   Promise.all(keys.map(function(k){
+    return dbUpsert("site_content",
+     {key:k,value:S.data.content[k],published:true},"key");
+   })).then(function(){
+    try{localStorage.setItem("verax_site_content",JSON.stringify(S.data.content))}catch(e){}
+    savedToast("live","Website content");logAudit("update","site_content","all");
+    notify("info","Website content published","Storefront content was updated.");
+   }).catch(function(err){toast("Publish failed: "+esc(err.message||err),true)});
+  }else{
+   toast(setupError("content").message,true);loadAll().then(render);
+  }
+ }
+ else if(act==="settings-save"){
+  $$("[data-setting]").forEach(function(inp){
+   var parts=inp.dataset.setting.split(".");
+   var v=inp.value;
+   if(inp.type==="number")v=Number(v)||0;
+   S.data.settings[parts[0]][parts[1]]=v;
+  });
+  S.data.settings.store.maintenance=$("#setMaintenance").checked;
+  S.data.settings.email.orderNotifications=$("#setEmailOrder").checked;
+  S.data.settings.email.lowStockAlerts=$("#setEmailStock").checked;
+  var skeys=Object.keys(S.data.settings);
+  if(isLive("settings")){
+   Promise.all(skeys.map(function(k){
+    return dbUpsert("site_settings",{key:k,value:S.data.settings[k]},"key");
+   })).then(function(){
+    savedToast("live","Settings");logAudit("update","site_settings","all");
+   }).catch(function(err){toast("Save failed: "+esc(err.message||err),true)});
+  }else{toast(setupError("settings").message,true);loadAll().then(render)}
+ }
+ /* notifications */
+ else if(act==="notif-read"||act==="notif-read-all"){
+  S.data.notifications.forEach(function(n){
+   if(act==="notif-read-all"||String(n.id)===String(el.dataset.id))n.is_read=true;
+  });
+  if(isLive("notifications")){
+   var filter=act==="notif-read-all"?"is_read=eq.false":"id=eq."+encodeURIComponent(el.dataset.id);
+   dbPatch("notifications",filter,{is_read:true}).catch(function(){});
+  }
+  updateNav();render();
+ }
+ else if(act==="notif-prefs"){
+  S.data.settings.email.orderNotifications=$("#prefOrder").checked;
+  S.data.settings.email.lowStockAlerts=$("#prefStock").checked;
+  persist("settings","site_settings",
+   {key:"email",value:S.data.settings.email},"key").then(function(where){
+    savedToast(where,"Notification preferences");
+   }).catch(function(err){toast("Save failed: "+esc(err.message||err),true)});
+ }
+ /* roles */
+ else if(act==="role-new"){
+  openDrawer("<h2>Add staff role</h2>"+
+   "<p class='mut' style='margin:8px 0 18px'>Stored in the database. Real limited access "+
+   "needs matching database policies before staff are invited.</p>"+
+   "<form id='roleForm'>"+fld("Staff email","email","","email",true)+
+   "<label class='f'><span>Role</span><select class='in' name='role' style='width:100%'>"+
+    ROLES.slice(1).map(function(r){return "<option>"+r+"</option>"}).join("")+
+   "</select></label>"+
+   ["view","create","edit","delete","approve","export"].map(function(k){
+    return "<label class='check'><input type='checkbox' name='perm_"+k+"'"+
+     (k==="view"?" checked":"")+"> "+k[0].toUpperCase()+k.slice(1)+"</label>";
+   }).join("")+
+   "<button class='btn block' type='submit' style='margin-top:14px'>Save Role</button></form>");
+  $("#roleForm").addEventListener("submit",function(ev){
+   ev.preventDefault();
+   var f=ev.target,perms={};
+   ["view","create","edit","delete","approve","export"].forEach(function(k){
+    perms[k]=f.elements["perm_"+k].checked;
+   });
+   var row={email:f.elements.email.value.trim().toLowerCase(),
+    role:f.elements.role.value,permissions:perms};
+   var idx=S.data.roles.findIndex(function(r){return r.email===row.email});
+   if(idx>=0)S.data.roles[idx]=row;else S.data.roles.push(row);
+   persist("roles","admin_roles",row,"email").then(function(where){
+    savedToast(where,"Role for "+row.email);logAudit("update","admin_roles",row.email);
+    closeDrawer();render();
+   }).catch(function(err){toast("Save failed: "+esc(err.message||err),true)});
+  });
+ }
+ else if(act==="role-delete"){
+  var email=el.dataset.email;
+  confirmBox("Remove staff role?","Remove the stored role for "+email+".","Remove")
+   .then(function(ok){
+    if(!ok)return;
+    S.data.roles=S.data.roles.filter(function(r){return r.email!==email});
+    var done=function(where){savedToast(where,"Role removed");render()};
+    if(isLive("roles")){
+     dbDelete("admin_roles","email=eq."+encodeURIComponent(email))
+      .then(function(){done("live")})
+      .catch(function(err){toast("Delete failed: "+esc(err.message||err),true)});
+    }else{toast(setupError("database").message,true);loadAll().then(render)}
+   });
+ }
+ /* exports */
+ else if(act==="export-analytics"){
+  var buckets=periodBuckets(S.period);
+  downloadCSV("verax-analytics.csv",
+   [["Period","Revenue","Orders"]]
+   .concat(buckets.map(function(b){return [b.l,b.v,b.n]}))
+   .concat([[],["Best sellers","Revenue","Qty"]]
+    .concat(bestSellers().map(function(b){return [b.name,b.revenue,b.qty]}))));
+ }
+ else if(act==="export-audit"){
+  downloadCSV("verax-audit-logs.csv",
+   [["When","Who","Action","Entity","Entity ID"]]
+   .concat(S.data.audit.map(function(a){
+    return [fmtDateTime(a.created_at),a.actor_email,a.action,a.entity,a.entity_id]})));
+ }
 });
-start();
-})();
+$("#scrim").addEventListener("click",closeDrawer);
+$("#sideToggle").addEventListener("click",function(){
+ if(window.innerWidth<=860)document.body.classList.toggle("side-open");
+ else document.body.classList.toggle("collapsed");
+});
+$("#signOutBtn").addEventListener("click",function(){
+ window.VeraxAuth.signOut().then(function(){location.href="login.html"});
+});
+$("#bellBtn").addEventListener("click",function(){go("notifications")});
+
+/* ---------------- command palette + global search ---------------- */
+function paletteItems(q){
+ q=(q||"").toLowerCase();
+ var items=[];
+ NAV.forEach(function(sec){sec[1].forEach(function(it){
+  items.push({label:it[2],hint:"Page",run:function(){go(it[0])}});
+ })});
+ items.push({label:"Add a watch",hint:"Action",run:function(){S.ui.editing={};go("productEdit")}});
+ S.data.products.forEach(function(p){
+  items.push({label:p.name+" · "+p.sku,hint:"Watch",run:function(){
+   S.ui.editing=clone(p);go("productEdit")}});
+ });
+ S.data.orders.forEach(function(o){
+  items.push({label:(o.order_number||o.id)+" · "+orderCustomer(o),hint:"Order",
+   run:function(){go("orders");openOrder(o.id)}});
+ });
+ S.data.customers.forEach(function(c){
+  items.push({label:(c.full_name||c.email)+" · "+c.email,hint:"Customer",
+   run:function(){go("customers");openCustomer(c.email)}});
+ });
+ if(q)items=items.filter(function(i){return i.label.toLowerCase().indexOf(q)>=0});
+ return items.slice(0,12);
+}
+function openPalette(initial){
+ var pal=$("#palette");
+ pal.style.display="flex";
+ var input=$("#palInput");
+ input.value=initial||"";
+ drawPalette();
+ setTimeout(function(){input.focus()},30);
+}
+function closePalette(){$("#palette").style.display="none"}
+function drawPalette(){
+ var items=paletteItems($("#palInput").value);
+ $("#palList").innerHTML=items.length?items.map(function(it,i){
+  return "<button class='pal-item"+(i===0?" sel":"")+"' data-pal='"+i+
+   "' type='button'>"+esc(it.label)+"<small>"+esc(it.hint)+"</small></button>";
+ }).join(""):"<div class='empty'><div class='big'>Nothing found</div></div>";
+ $$("#palList .pal-item").forEach(function(btn,i){
+  btn.addEventListener("click",function(){closePalette();items[i].run()});
+ });
+ $("#palList")._items=items;
+}
+$("#palInput").addEventListener("input",drawPalette);
+$("#palInput").addEventListener("keydown",function(e){
+ if(e.key==="Enter"){
+  var items=$("#palList")._items||[];
+  if(items.length){closePalette();items[0].run()}
+ }
+});
+$("#palette").addEventListener("click",function(e){
+ if(e.target.id==="palette")closePalette();
+});
+$("#gsInput").addEventListener("focus",function(){openPalette($("#gsInput").value)});
+document.addEventListener("keydown",function(e){
+ if((e.ctrlKey||e.metaKey)&&e.key.toLowerCase()==="k"){
+  e.preventDefault();openPalette("");
+ }
+ if(e.key==="Escape"){closePalette();closeDrawer();
+  document.body.classList.remove("side-open")}
+});
+
+/* ---------------- boot: admin gate first, data second ---------------- */
+function boot(){
+ if(!window.VeraxAuth){setTimeout(boot,60);return}
+ window.VeraxAuth.requireAdmin().then(function(session){
+  if(!session)return; /* guest redirected / non-admin denied by auth.js */
+  S.user=session.user;
+  $("#whoName").textContent=window.VeraxAuth.displayName(session.user);
+  $("#whoEmail").textContent=session.user.email;
+  $("#gate").style.display="none";
+  $("#app").style.display="block";
+  $("#view").innerHTML="<div class='grid g4'>"+
+   "<div class='skel'></div><div class='skel'></div>"+
+   "<div class='skel'></div><div class='skel'></div></div>"+
+   "<p class='mut' style='margin-top:18px'>Loading atelier data…</p>";
+  loadAll().then(function(){
+   var hash=(location.hash||"").replace("#","");
+   var start=VIEWS[hash]?hash:"dashboard";
+   /* old admin-*.html pages redirect to #products/#orders/#customers/#content */
+   go(start);
+  }).catch(function(){
+   S.data=emptyData();
+   Object.keys(DEFAULTS).forEach(function(k){S.sources[k]="setup"});
+   go("dashboard");
+   toast("Could not reach the database — setup needed. No demo data is shown.",true);
+  });
+ });
+}
+boot();
 </script>
 </body>
 </html>

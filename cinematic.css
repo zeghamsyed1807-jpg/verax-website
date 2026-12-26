@@ -65,3 +65,7 @@ a:focus-visible,button:focus-visible,input:focus-visible,select:focus-visible,te
 .section{position:relative}
 @media(max-width:700px){#vxSound{left:14px;bottom:14px;padding:9px 12px}.vx-bar{height:5vh}}
 @media(prefers-reduced-motion:reduce){#vxAura,#vxProgress{display:none}.vx-gx-cap{animation:none;opacity:0}.card,.btn{transition:none}}
+
+/* sound toggle never clipped / overlapping the scroll hint */
+#vxSound{max-width:calc(100vw - 28px);white-space:nowrap}
+@media(max-width:700px){#vxSound{left:14px;bottom:14px}}

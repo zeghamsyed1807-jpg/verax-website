@@ -1,15 +1,11 @@
 /* ============================================================
-   VÉRAX — frontend application layer (no backend)
+   VÉRAX — frontend application layer
    ------------------------------------------------------------
-   BACKEND INTEGRATION POINT:
-   All sample data lives in VERAX_DATA below. To connect your
-   own backend later, replace the data arrays with fetch()
-   calls to your API and keep the same object shapes:
-     product  {id,ref,name,collection,price,oldPrice,badge,
-               dial,caseTone,strap,accent,rating,reviews,
-               stock,desc,specs{...}}
-     order    {id,customer,email,items,total,status,payment,date}
-     customer {id,name,email,orders,spent,joined,tier}
+   VERAX_DATA below is the storefront catalogue fallback.
+   Real customers, orders and reviews live ONLY in Supabase
+   (profiles / orders / reviews) — no demo data anywhere.
+   Once admin-setup.sql is run, the products table overrides
+   catalogue price/stock/name over the fallback below.
    Cart / wishlist / saved configurations persist in
    localStorage (keys: verax_cart, verax_wishlist, verax_saved).
    ============================================================ */
@@ -20,7 +16,10 @@ var $$=function(s,c){return Array.prototype.slice.call((c||document).querySelect
 function money(n){return "$"+Number(n||0).toLocaleString("en-US")}
 window.veraxMoney=money;
 
-/* ---------------- sample data (replace with API later) ---------------- */
+/* ---------------- catalogue (real storefront data) ----------------
+   No demo customers/orders/reviews anywhere. Products below are the
+   storefront catalogue fallback; once admin-setup.sql is run, the
+   products table is the source of truth and overrides price/stock. */
 var VERAX_DATA={
  collections:[
   {id:"obsidian",name:"The Obsidian Collection",tag:"Black ceramic. Absolute presence.",count:4},
@@ -31,35 +30,21 @@ var VERAX_DATA={
   {id:"limited",name:"The Limited Edition",tag:"Numbered pieces. Never repeated.",count:2}
  ],
  products:[
-  {id:"obsidian-one",ref:"VX-OB01",name:"Obsidian One",collection:"obsidian",price:18400,badge:"Signature",dial:"#0B0C10",caseTone:"#2A2D36",strap:"#101116",accent:"#D6B46A",rating:5,reviews:214,stock:14,desc:"A monolith of black ceramic and champagne gold. The watch that started the VÉRAX universe.",specs:{Movement:"VX-900 automatic",Case:"42mm black ceramic",Crystal:"Sapphire, double AR",Water:"100m",Reserve:"72 hours",Frequency:"28,800 vph"}},
-  {id:"noir-chronograph",ref:"VX-CH07",name:"Noir Chronograph",collection:"chronograph",price:22750,oldPrice:25900,badge:"Best Seller",dial:"#10131B",caseTone:"#3A3E4A",strap:"#17130E",accent:"#8CEBFF",rating:5,reviews:386,stock:9,desc:"A flyback chronograph with ice-blue mechanical detailing and a column-wheel heart.",specs:{Movement:"VX-710 flyback chrono",Case:"43mm graphite steel",Crystal:"Sapphire, double AR",Water:"100m",Reserve:"65 hours",Frequency:"28,800 vph"}},
-  {id:"skeleton-prime",ref:"VX-SK03",name:"Skeleton Prime",collection:"skeleton",price:31200,badge:"New Arrival",dial:"#14100A",caseTone:"#D6B46A",strap:"#1C150C",accent:"#EBD29A",rating:5,reviews:97,stock:6,desc:"Every bridge hand-bevelled, every gear visible. 214 components in open architecture.",specs:{Movement:"VX-214 skeleton",Case:"41mm champagne gold",Crystal:"Sapphire front & back",Water:"50m",Reserve:"80 hours",Frequency:"21,600 vph"}},
-  {id:"titanium-abyss",ref:"VX-TI11",name:"Titanium Abyss",collection:"titanium",price:19800,dial:"#0A1620",caseTone:"#9AA1AD",strap:"#0E1A24",accent:"#8CEBFF",rating:4.5,reviews:158,stock:21,desc:"Grade-5 titanium rated to 300 metres, finished like liquid metal.",specs:{Movement:"VX-880 automatic",Case:"44mm grade-5 titanium",Crystal:"Sapphire, double AR",Water:"300m",Reserve:"72 hours",Frequency:"28,800 vph"}},
-  {id:"heritage-1962",ref:"VX-HE62",name:"Heritage 1962",collection:"heritage",price:14600,dial:"#F1EDE3",caseTone:"#D6B46A",strap:"#3A2415",accent:"#8A6D33",rating:5,reviews:243,stock:18,desc:"Warm ivory lacquer, gilt markers and a hand-wound calibre in the classical manner.",specs:{Movement:"VX-620 hand-wound",Case:"39mm champagne gold",Crystal:"Domed sapphire",Water:"50m",Reserve:"60 hours",Frequency:"21,600 vph"}},
-  {id:"aurum-tourbillon",ref:"VX-LTD01",name:"Aurum Tourbillon",collection:"limited",price:68500,badge:"Limited · 88 Pieces",dial:"#171106",caseTone:"#D6B46A",strap:"#120D06",accent:"#EBD29A",rating:5,reviews:41,stock:3,desc:"A flying tourbillon suspended in gold. Eighty-eight pieces, each numbered by hand.",specs:{Movement:"VX-100 flying tourbillon",Case:"42mm champagne gold",Crystal:"Sapphire front & back",Water:"30m",Reserve:"96 hours",Frequency:"21,600 vph"}},
-  {id:"obsidian-gmt",ref:"VX-OB09",name:"Obsidian GMT",collection:"obsidian",price:21300,dial:"#0D0E13",caseTone:"#23262F",strap:"#0C0D11",accent:"#8CEBFF",rating:4.5,reviews:176,stock:12,desc:"Two time zones, one black ceramic monolith, an ice-blue GMT hand.",specs:{Movement:"VX-905 GMT automatic",Case:"42mm black ceramic",Crystal:"Sapphire, double AR",Water:"100m",Reserve:"72 hours",Frequency:"28,800 vph"}},
-  {id:"veloce-racing",ref:"VX-CH12",name:"Veloce Racing",collection:"chronograph",price:16950,dial:"#160F0A",caseTone:"#C4C8D0",strap:"#241207",accent:"#D6B46A",rating:4.5,reviews:129,stock:16,desc:"A tachymeter chronograph tuned like a racing instrument.",specs:{Movement:"VX-712 chronograph",Case:"42mm titanium steel",Crystal:"Sapphire, double AR",Water:"100m",Reserve:"60 hours",Frequency:"28,800 vph"}},
-  {id:"phantom-skeleton",ref:"VX-SK08",name:"Phantom Skeleton",collection:"skeleton",price:35400,badge:"New Arrival",dial:"#0A0D12",caseTone:"#3A3E4A",strap:"#0B0C10",accent:"#8CEBFF",rating:5,reviews:64,stock:5,desc:"Anthracite bridges, ice-blue jewels, a movement floating in darkness.",specs:{Movement:"VX-218 skeleton",Case:"42mm anthracite steel",Crystal:"Sapphire front & back",Water:"50m",Reserve:"80 hours",Frequency:"21,600 vph"}},
-  {id:"titanium-solstice",ref:"VX-TI04",name:"Titanium Solstice",collection:"titanium",price:17200,dial:"#1A1408",caseTone:"#AEB4BE",strap:"#201809",accent:"#D6B46A",rating:4.5,reviews:88,stock:19,desc:"Brushed titanium against a molten-gold dial. Light, warm, exact.",specs:{Movement:"VX-860 automatic",Case:"41mm grade-5 titanium",Crystal:"Sapphire, double AR",Water:"100m",Reserve:"70 hours",Frequency:"28,800 vph"}},
-  {id:"heritage-ivory",ref:"VX-HE71",name:"Heritage Ivory",collection:"heritage",price:12900,oldPrice:14800,dial:"#EFE7D6",caseTone:"#C4C8D0",strap:"#2A1B10",accent:"#8A6D33",rating:4.5,reviews:201,stock:24,desc:"Ivory, silver and restraint — the dress watch, re-engineered.",specs:{Movement:"VX-640 automatic",Case:"38mm polished steel",Crystal:"Domed sapphire",Water:"50m",Reserve:"64 hours",Frequency:"28,800 vph"}},
-  {id:"eclipse-limited",ref:"VX-LTD02",name:"Eclipse No. 9",collection:"limited",price:49900,badge:"Limited · 99 Pieces",dial:"#07080C",caseTone:"#1E2129",strap:"#08090C",accent:"#8CEBFF",rating:5,reviews:37,stock:2,desc:"A moonphase that tracks the eclipse cycle. Ninety-nine pieces only.",specs:{Movement:"VX-990 moonphase",Case:"43mm black ceramic",Crystal:"Sapphire front & back",Water:"50m",Reserve:"84 hours",Frequency:"21,600 vph"}}
+  {id:"obsidian-one",ref:"VX-OB01",name:"Obsidian One",collection:"obsidian",price:18400,badge:"Signature",dial:"#0B0C10",caseTone:"#2A2D36",strap:"#101116",accent:"#D6B46A",rating:0,reviews:0,stock:14,desc:"A monolith of black ceramic and champagne gold. The watch that started the VÉRAX universe.",specs:{Movement:"VX-900 automatic",Case:"42mm black ceramic",Crystal:"Sapphire, double AR",Water:"100m",Reserve:"72 hours",Frequency:"28,800 vph"}},
+  {id:"noir-chronograph",ref:"VX-CH07",name:"Noir Chronograph",collection:"chronograph",price:22750,oldPrice:25900,badge:"Best Seller",dial:"#10131B",caseTone:"#3A3E4A",strap:"#17130E",accent:"#8CEBFF",rating:0,reviews:0,stock:9,desc:"A flyback chronograph with ice-blue mechanical detailing and a column-wheel heart.",specs:{Movement:"VX-710 flyback chrono",Case:"43mm graphite steel",Crystal:"Sapphire, double AR",Water:"100m",Reserve:"65 hours",Frequency:"28,800 vph"}},
+  {id:"skeleton-prime",ref:"VX-SK03",name:"Skeleton Prime",collection:"skeleton",price:31200,badge:"New Arrival",dial:"#14100A",caseTone:"#D6B46A",strap:"#1C150C",accent:"#EBD29A",rating:0,reviews:0,stock:6,desc:"Every bridge hand-bevelled, every gear visible. 214 components in open architecture.",specs:{Movement:"VX-214 skeleton",Case:"41mm champagne gold",Crystal:"Sapphire front & back",Water:"50m",Reserve:"80 hours",Frequency:"21,600 vph"}},
+  {id:"titanium-abyss",ref:"VX-TI11",name:"Titanium Abyss",collection:"titanium",price:19800,dial:"#0A1620",caseTone:"#9AA1AD",strap:"#0E1A24",accent:"#8CEBFF",rating:0,reviews:0,stock:21,desc:"Grade-5 titanium rated to 300 metres, finished like liquid metal.",specs:{Movement:"VX-880 automatic",Case:"44mm grade-5 titanium",Crystal:"Sapphire, double AR",Water:"300m",Reserve:"72 hours",Frequency:"28,800 vph"}},
+  {id:"heritage-1962",ref:"VX-HE62",name:"Heritage 1962",collection:"heritage",price:14600,dial:"#F1EDE3",caseTone:"#D6B46A",strap:"#3A2415",accent:"#8A6D33",rating:0,reviews:0,stock:18,desc:"Warm ivory lacquer, gilt markers and a hand-wound calibre in the classical manner.",specs:{Movement:"VX-620 hand-wound",Case:"39mm champagne gold",Crystal:"Domed sapphire",Water:"50m",Reserve:"60 hours",Frequency:"21,600 vph"}},
+  {id:"aurum-tourbillon",ref:"VX-LTD01",name:"Aurum Tourbillon",collection:"limited",price:68500,badge:"Limited · 88 Pieces",dial:"#171106",caseTone:"#D6B46A",strap:"#120D06",accent:"#EBD29A",rating:0,reviews:0,stock:3,desc:"A flying tourbillon suspended in gold. Eighty-eight pieces, each numbered by hand.",specs:{Movement:"VX-100 flying tourbillon",Case:"42mm champagne gold",Crystal:"Sapphire front & back",Water:"30m",Reserve:"96 hours",Frequency:"21,600 vph"}},
+  {id:"obsidian-gmt",ref:"VX-OB09",name:"Obsidian GMT",collection:"obsidian",price:21300,dial:"#0D0E13",caseTone:"#23262F",strap:"#0C0D11",accent:"#8CEBFF",rating:0,reviews:0,stock:12,desc:"Two time zones, one black ceramic monolith, an ice-blue GMT hand.",specs:{Movement:"VX-905 GMT automatic",Case:"42mm black ceramic",Crystal:"Sapphire, double AR",Water:"100m",Reserve:"72 hours",Frequency:"28,800 vph"}},
+  {id:"veloce-racing",ref:"VX-CH12",name:"Veloce Racing",collection:"chronograph",price:16950,dial:"#160F0A",caseTone:"#C4C8D0",strap:"#241207",accent:"#D6B46A",rating:0,reviews:0,stock:16,desc:"A tachymeter chronograph tuned like a racing instrument.",specs:{Movement:"VX-712 chronograph",Case:"42mm titanium steel",Crystal:"Sapphire, double AR",Water:"100m",Reserve:"60 hours",Frequency:"28,800 vph"}},
+  {id:"phantom-skeleton",ref:"VX-SK08",name:"Phantom Skeleton",collection:"skeleton",price:35400,badge:"New Arrival",dial:"#0A0D12",caseTone:"#3A3E4A",strap:"#0B0C10",accent:"#8CEBFF",rating:0,reviews:0,stock:5,desc:"Anthracite bridges, ice-blue jewels, a movement floating in darkness.",specs:{Movement:"VX-218 skeleton",Case:"42mm anthracite steel",Crystal:"Sapphire front & back",Water:"50m",Reserve:"80 hours",Frequency:"21,600 vph"}},
+  {id:"titanium-solstice",ref:"VX-TI04",name:"Titanium Solstice",collection:"titanium",price:17200,dial:"#1A1408",caseTone:"#AEB4BE",strap:"#201809",accent:"#D6B46A",rating:0,reviews:0,stock:19,desc:"Brushed titanium against a molten-gold dial. Light, warm, exact.",specs:{Movement:"VX-860 automatic",Case:"41mm grade-5 titanium",Crystal:"Sapphire, double AR",Water:"100m",Reserve:"70 hours",Frequency:"28,800 vph"}},
+  {id:"heritage-ivory",ref:"VX-HE71",name:"Heritage Ivory",collection:"heritage",price:12900,oldPrice:14800,dial:"#EFE7D6",caseTone:"#C4C8D0",strap:"#2A1B10",accent:"#8A6D33",rating:0,reviews:0,stock:24,desc:"Ivory, silver and restraint — the dress watch, re-engineered.",specs:{Movement:"VX-640 automatic",Case:"38mm polished steel",Crystal:"Domed sapphire",Water:"50m",Reserve:"64 hours",Frequency:"28,800 vph"}},
+  {id:"eclipse-limited",ref:"VX-LTD02",name:"Eclipse No. 9",collection:"limited",price:49900,badge:"Limited · 99 Pieces",dial:"#07080C",caseTone:"#1E2129",strap:"#08090C",accent:"#8CEBFF",rating:0,reviews:0,stock:2,desc:"A moonphase that tracks the eclipse cycle. Ninety-nine pieces only.",specs:{Movement:"VX-990 moonphase",Case:"43mm black ceramic",Crystal:"Sapphire front & back",Water:"50m",Reserve:"84 hours",Frequency:"21,600 vph"}}
  ],
- orders:[
-  {id:"VX-90412",customer:"Alexander Moreau",email:"a.moreau@example.com",items:"Obsidian One ×1",total:18400,status:"Shipped",payment:"Paid",date:"18 Dec 2026"},
-  {id:"VX-90411",customer:"Sofia Lindqvist",email:"sofia.l@example.com",items:"Heritage 1962 ×1",total:14600,status:"Processing",payment:"Paid",date:"19 Dec 2026"},
-  {id:"VX-90410",customer:"Kenji Watanabe",email:"kenji.w@example.com",items:"Skeleton Prime ×1",total:31200,status:"Delivered",payment:"Paid",date:"14 Dec 2026"},
-  {id:"VX-90409",customer:"Amara Okafor",email:"amara.o@example.com",items:"Titanium Abyss ×1",total:19800,status:"Processing",payment:"Pending",date:"20 Dec 2026"},
-  {id:"VX-90408",customer:"Lucas Meyer",email:"lucas.m@example.com",items:"Noir Chronograph ×1",total:22750,status:"Delivered",payment:"Paid",date:"11 Dec 2026"},
-  {id:"VX-90407",customer:"Isabelle Fournier",email:"isa.f@example.com",items:"Aurum Tourbillon ×1",total:68500,status:"Shipped",payment:"Paid",date:"16 Dec 2026"}
- ],
- customers:[
-  {id:"C-1001",name:"Alexander Moreau",email:"a.moreau@example.com",orders:4,spent:74200,joined:"Mar 2024",tier:"Collector"},
-  {id:"C-1002",name:"Sofia Lindqvist",email:"sofia.l@example.com",orders:2,spent:29100,joined:"Jun 2024",tier:"Member"},
-  {id:"C-1003",name:"Kenji Watanabe",email:"kenji.w@example.com",orders:6,spent:118400,joined:"Jan 2024",tier:"Collector"},
-  {id:"C-1004",name:"Amara Okafor",email:"amara.o@example.com",orders:1,spent:19800,joined:"Nov 2026",tier:"Member"},
-  {id:"C-1005",name:"Lucas Meyer",email:"lucas.m@example.com",orders:3,spent:51350,joined:"Sep 2024",tier:"Member"},
-  {id:"C-1006",name:"Isabelle Fournier",email:"isa.f@example.com",orders:5,spent:142900,joined:"Feb 2024",tier:"Collector"}
- ],
+ orders:[],   /* real orders live in Supabase only */
+ customers:[], /* real customers live in Supabase only */
  articles:[
   {id:"inside-vx900",cat:"Engineering",title:"Inside the VX-900: Anatomy of a Calibre",date:"12 Dec 2026",read:"8 min",excerpt:"214 components, one heartbeat. We open the movement that powers the Obsidian One."},
   {id:"gold-and-gravity",cat:"Watchmaking",title:"Gold and Gravity: Finishing by Hand",date:"28 Nov 2026",read:"6 min",excerpt:"Why a single bevel takes eleven hours — and why it matters."},
@@ -70,6 +55,15 @@ var VERAX_DATA={
  ]
 };
 window.VERAX_DATA=VERAX_DATA;
+/* Admin-panel overrides cached from Supabase on a previous visit:
+   applied synchronously so prices/stock/names render correctly.
+   Fresh values are fetched at the end of this file. */
+try{
+ var _vxOv=JSON.parse(localStorage.getItem("verax_product_overrides")||"{}");
+ VERAX_DATA.products.forEach(function(p){var o=_vxOv[p.id];if(!o)return;
+  ["name","price","oldPrice","stock","badge","desc"].forEach(function(k){
+   if(o[k]!==undefined&&o[k]!==null&&o[k]!=="")p[k]=o[k];});});
+}catch(e){}
 window.veraxProduct=function(id){return VERAX_DATA.products.filter(function(p){return p.id===id})[0]||VERAX_DATA.products[0]};
 window.veraxCollectionName=function(id){var c=VERAX_DATA.collections.filter(function(x){return x.id===id})[0];return c?c.name:id};
 
@@ -252,7 +246,7 @@ window.veraxCard=function(p){
  '<a href="product.html?id='+p.id+'"><div class="product-media" data-watch data-product="'+p.id+'"></div></a>'+
  '<div class="product-info"><div class="coll">'+window.veraxCollectionName(p.collection)+'</div>'+
  '<h3><a href="product.html?id='+p.id+'">'+p.name+'</a></h3><div class="ref">REF '+p.ref+'</div>'+
- '<div class="stars">'+"★★★★★".slice(0,Math.round(p.rating))+' <span class="muted" style="letter-spacing:0">('+p.reviews+')</span></div>'+
+ (p.rating>0?'<div class="stars">'+"★★★★★".slice(0,Math.round(p.rating))+' <span class="muted" style="letter-spacing:0">('+p.reviews+')</span></div>':'<div class="muted" style="font-size:12.5px;margin:4px 0">No reviews yet</div>')+
  '<div class="price">'+(p.oldPrice?'<s>'+money(p.oldPrice)+'</s>':"")+money(p.price)+'</div>'+
  '<div class="product-actions"><button class="btn small" data-add-cart="'+p.id+'">Add to Cart</button>'+
  '<button class="btn small ghost" data-quick="'+p.id+'">Quick View</button></div></div></article>';
@@ -389,7 +383,7 @@ window.veraxQuickView=function(id){
    '<span class="eyebrow">'+window.veraxCollectionName(p.collection)+'</span>'+
    '<h2>'+p.name+'</h2>'+
    '<div class="mono muted">REF '+p.ref+'</div>'+
-   '<div class="stars" style="margin:12px 0">'+"★★★★★".slice(0,Math.round(p.rating))+' <span class="muted">('+p.reviews+' reviews)</span></div>'+
+   (p.rating>0?'<div class="stars" style="margin:12px 0">'+"★★★★★".slice(0,Math.round(p.rating))+' <span class="muted">('+p.reviews+' reviews)</span></div>':'<div class="muted" style="margin:12px 0">No reviews yet</div>')+
    '<p class="muted">'+p.desc+'</p>'+
    '<div class="price qv-price">'+(p.oldPrice?'<s>'+money(p.oldPrice)+'</s>':"")+money(p.price)+'</div>'+
    '<p style="margin-bottom:20px"><span class="pill '+(p.stock>5?"green":"red")+'">'+(p.stock>5?"In Stock":"Only "+p.stock+" Remaining")+'</span></p>'+
@@ -491,7 +485,7 @@ function showHover(card){
    '<span class="eyebrow">'+window.veraxCollectionName(p.collection)+'</span>'+
    '<h3>'+p.name+'</h3>'+
    '<div class="mono muted">REF '+p.ref+'</div>'+
-   '<div class="stars" style="margin:10px 0">'+"★★★★★".slice(0,Math.round(p.rating))+' <span class="muted">('+p.reviews+' reviews)</span></div>'+
+   (p.rating>0?'<div class="stars" style="margin:10px 0">'+"★★★★★".slice(0,Math.round(p.rating))+' <span class="muted">('+p.reviews+' reviews)</span></div>':'<div class="muted" style="margin:10px 0">No reviews yet</div>')+
    '<p class="muted hp-desc">'+p.desc+'</p>'+
    '<div class="price hp-price">'+(p.oldPrice?'<s>'+money(p.oldPrice)+'</s>':"")+money(p.price)+
    ' <span class="pill '+(p.stock>5?"green":"red")+'">'+(p.stock>5?"In Stock":"Only "+p.stock+" Remaining")+'</span></div>'+
@@ -647,7 +641,7 @@ function showFooterMega(anchor){
   right='<span class="eyebrow">'+window.veraxCollectionName(p.collection)+'</span>'+
    '<h3>'+p.name+'</h3>'+
    '<div class="mono muted">REF '+p.ref+'</div>'+
-   '<div class="stars" style="margin:10px 0">'+"★★★★★".slice(0,Math.round(p.rating))+' <span class="muted">('+p.reviews+' reviews)</span></div>'+
+   (p.rating>0?'<div class="stars" style="margin:10px 0">'+"★★★★★".slice(0,Math.round(p.rating))+' <span class="muted">('+p.reviews+' reviews)</span></div>':'<div class="muted" style="margin:10px 0">No reviews yet</div>')+
    '<p class="muted hp-desc">'+p.desc+'</p>'+
    '<div class="price hp-price">'+(p.oldPrice?'<s>'+money(p.oldPrice)+'</s>':"")+money(p.price)+
    ' <span class="pill '+(p.stock>5?"green":"red")+'">'+(p.stock>5?"In Stock":"Only "+p.stock+" Remaining")+'</span></div>'+
@@ -874,4 +868,93 @@ bindDynamic(document);window.veraxReveal(document);syncCartUI();syncWishUI();
  var js=document.createElement("script");js.src="cinematic.js";js.defer=true;
  document.body.appendChild(js);
 })();
+})();
+
+/* ============================================================
+   Admin-panel content loader (2026-12-26)
+   Reads PUBLISHED site content + product overrides from Supabase
+   (public-read RLS policies in admin-setup.sql) and applies them
+   over the hardcoded defaults. If the tables do not exist yet or
+   the network fails, the site silently keeps its current content.
+   The publishable key is public by design; RLS protects the data.
+   ============================================================ */
+(function(){
+"use strict";
+if(/admin(-[a-z]+)?\.html$/i.test(location.pathname))return;
+var SB_URL="https://vnafwdcxjqrrbealhiub.supabase.co";
+var SB_KEY="sb_publishable_8YEPYx7F4wQ8hCn6OqfyWw_ybTGdCm5";
+function get(path){
+ return fetch(SB_URL+path,{headers:{"apikey":SB_KEY,"Authorization":"Bearer "+SB_KEY}})
+  .then(function(r){if(!r.ok)throw new Error(r.status);return r.json()});
+}
+/* Real approved reviews only — resolves [] when none / setup pending.
+   No fake collector reviews are ever shown. */
+window.veraxApprovedReviews=function(slug){
+ var q="/rest/v1/reviews?select=customer_name,product_slug,rating,title,body,featured,created_at"+
+  "&status=eq.approved&order=created_at.desc&limit=24";
+ if(slug)q+="&product_slug=eq."+encodeURIComponent(slug);
+ return get(q).catch(function(){return []});
+};
+function applyContent(c){
+ if(!c)return;
+ try{
+  var ann=c.announcement;
+  if(ann&&ann.enabled&&ann.text&&!document.getElementById("vxAnnouncement")){
+   var bar=document.createElement("div");bar.id="vxAnnouncement";
+   bar.style.cssText="position:relative;z-index:60;background:#14110a;color:#EBD29A;"+
+    "text-align:center;padding:10px 16px;font:500 12px/1.5 Manrope,system-ui,sans-serif;letter-spacing:.14em";
+   bar.textContent=ann.text;
+   if(ann.linkText&&ann.link){
+    var a=document.createElement("a");a.href=ann.link;a.textContent=" "+ann.linkText;
+    a.style.cssText="color:#D6B46A;text-decoration:underline;margin-left:8px";
+    bar.appendChild(a);
+   }
+   document.body.insertBefore(bar,document.body.firstChild);
+  }
+  var hero=c.hero;
+  if(hero){
+   var eb=document.querySelector(".hero .eyebrow");
+   if(eb&&hero.eyebrow)eb.textContent=hero.eyebrow;
+   var lead=document.querySelector(".hero .lead");
+   if(lead&&hero.lead)lead.textContent=hero.lead;
+   var cta=document.querySelector(".hero-ctas a, .hero-ctas button");
+   if(cta&&hero.ctaText)cta.textContent=hero.ctaText;
+   if(cta&&hero.ctaLink&&cta.tagName==="A")cta.setAttribute("href",hero.ctaLink);
+  }
+  var foot=c.footer;
+  if(foot&&foot.text){
+   var fp=document.querySelector(".footer-grid > div p, footer .footer-grid p");
+   if(fp)fp.textContent=foot.text;
+  }
+  var contact=c.contact;
+  if(contact&&contact.email){
+   document.querySelectorAll('a[href^="mailto:"],a[data-contact-email]').forEach(function(a){
+    a.href="mailto:"+contact.email;
+    if(/@/.test(a.textContent)||a.hasAttribute("data-contact-email"))a.textContent=contact.email;
+   });
+  }
+ }catch(e){}
+}
+/* cached content paints immediately, fresh copy follows */
+try{applyContent(JSON.parse(localStorage.getItem("verax_site_content")||"null"))}catch(e){}
+get("/rest/v1/site_content?select=key,value&published=eq.true").then(function(rows){
+ var c={};(rows||[]).forEach(function(r){c[r.key]=r.value});
+ try{localStorage.setItem("verax_site_content",JSON.stringify(c))}catch(e){}
+ applyContent(c);
+}).catch(function(){});
+get("/rest/v1/products?select=slug,name,price,old_price,stock,badge,description&published=eq.true&archived=eq.false")
+ .then(function(rows){
+  if(!rows||!rows.length)return;
+  var ov={};
+  rows.forEach(function(r){ov[r.slug]={name:r.name,price:Number(r.price),
+   oldPrice:r.old_price==null?null:Number(r.old_price),stock:r.stock,
+   badge:r.badge||"",desc:r.description||""}});
+  try{localStorage.setItem("verax_product_overrides",JSON.stringify(ov))}catch(e){}
+  if(window.VERAX_DATA)window.VERAX_DATA.products.forEach(function(p){
+   var o=ov[p.id];if(!o)return;
+   ["name","price","stock"].forEach(function(k){if(o[k]!=null&&o[k]!=="")p[k]=o[k]});
+   if(o.oldPrice)p.oldPrice=o.oldPrice;else delete p.oldPrice;
+   if(o.badge)p.badge=o.badge; if(o.desc)p.desc=o.desc;
+  });
+ }).catch(function(){});
 })();

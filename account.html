@@ -84,40 +84,45 @@ VeraxAuth.requireAuth().then(function(session){
   if(pr.phone)document.getElementById("pfPhone").value=pr.phone;
   if(pr.boutique)document.getElementById("pfBoutique").value=pr.boutique;
  });
- VeraxAuth.getOrders().then(function(rows){
-  if(!rows.length){
-   document.getElementById("ordersNote").textContent="No orders yet \u2014 your atelier orders will appear here.";
+ /* real orders only — no sample/demo orders anywhere */
+ function renderOrders(real){
+  document.getElementById("statOrders").textContent=real.length;
+  var recentBox=document.getElementById("recentOrder");
+  if(!real.length){
+   document.getElementById("ordersNote").textContent="No orders yet — your atelier orders will appear here.";
+   recentBox.innerHTML='<p class="muted">No orders yet. When you place an order, it will appear here.</p>';
+   document.getElementById("ordersBody").innerHTML='<tr><td colspan="6" class="muted">No orders yet.</td></tr>';
    return;
   }
-  var real=rows.map(function(o){
-   var items=Array.isArray(o.items)?o.items.map(function(i){return i.name||i.title||i}).join(", "):String(o.items||"");
+  document.getElementById("ordersNote").textContent="Your orders from the VÉRAX atelier.";
+  var recent=real[0];
+  recentBox.innerHTML='<div style="display:flex;justify-content:space-between;gap:20px;flex-wrap:wrap;align-items:center"><div><div class="mono gold">'+esc(recent.id)+'</div><h3 class="serif" style="font-size:28px;margin:6px 0">'+esc(recent.items)+'</h3><p class="muted">'+recent.date+' · '+veraxMoney(recent.total)+'</p></div><div style="text-align:right"><span class="pill '+pillFor(recent.status)+'">'+esc(recent.status)+'</span><br><a class="link-arrow" style="margin-top:14px" href="order-tracking.html?id='+encodeURIComponent(recent.id)+'">Track Order</a></div></div>';
+  document.getElementById("ordersBody").innerHTML=real.map(function(o){
+   return '<tr><td class="mono gold">'+esc(o.id)+'</td><td>'+o.date+'</td><td>'+esc(o.items)+'</td><td>'+veraxMoney(o.total)+'</td><td><span class="pill '+pillFor(o.status)+'">'+esc(o.status)+'</span></td><td><button class="icon-btn" data-order="'+esc(o.id)+'">Details</button></td></tr>'}).join("");
+  document.querySelectorAll("[data-order]").forEach(function(b){b.onclick=function(){
+   var o=real.filter(function(x){return x.id===b.dataset.order})[0];if(!o)return;
+   document.getElementById("orderModalBody").innerHTML='<span class="eyebrow">Order Detail</span><h2 class="serif" style="font-size:40px;margin:14px 0 22px">'+esc(o.id)+'</h2><dl class="spec-list"><div><dt>Items</dt><dd>'+esc(o.items)+'</dd></div><div><dt>Date</dt><dd>'+o.date+'</dd></div><div><dt>Status</dt><dd>'+esc(o.status)+'</dd></div><div><dt>Payment</dt><dd>'+esc(o.payment)+'</dd></div><div><dt>Total</dt><dd>'+veraxMoney(o.total)+'</dd></div></dl><p style="margin-top:26px"><a class="btn small" href="order-tracking.html?id='+encodeURIComponent(o.id)+'">Track This Order</a></p>';
+   document.getElementById("orderModal").classList.add("open");}});
+ }
+ VeraxAuth.getOrders().then(function(rows){
+  var real=(rows||[]).map(function(o){
+   var items=Array.isArray(o.items)?o.items.map(function(i){return (i.name||i.title||i)+(i.qty>1?" ×"+i.qty:"")}).join(", "):String(o.items||"");
    return {id:o.order_number||String(o.id).slice(0,8).toUpperCase(),
     date:new Date(o.created_at).toLocaleDateString("en-GB",{day:"numeric",month:"short",year:"numeric"}),
-    items:items,total:Number(o.total)||0,status:o.status||"Processing",payment:o.payment||"\u2014"};
+    items:items,total:Number(o.total)||0,status:o.status||"Pending",
+    payment:(o.payment||"—")+(o.payment_status?" · "+o.payment_status:"")};
   });
-  document.getElementById("statOrders").textContent=real.length;
-  document.getElementById("ordersBody").innerHTML=real.map(function(o){
-   return '<tr><td class="mono gold">'+esc(o.id)+'</td><td>'+o.date+'</td><td>'+esc(o.items)+'</td><td>'+veraxMoney(o.total)+'</td><td><span class="pill '+pillFor(o.status)+'">'+esc(o.status)+'</span></td><td></td></tr>'}).join("");
- });
+  renderOrders(real);
+ }).catch(function(){renderOrders([])});
 });
 if(user){document.getElementById("acctName").textContent=user.name||"Client";
  document.getElementById("acctEmail").textContent=user.email||"";
  document.getElementById("acctAvatar").textContent=(user.name||"V").trim().charAt(0).toUpperCase();
  document.getElementById("pfName").value=user.name||"";document.getElementById("pfEmail").value=user.email||"";}
-function pillFor(s){return s==="Delivered"?"green":s==="Shipped"?"ice-p":s==="Processing"?"":"grey"}
-var orders=VERAX_DATA.orders;
-document.getElementById("statOrders").textContent=orders.length;
-var recent=orders[0];
-document.getElementById("recentOrder").innerHTML='<div style="display:flex;justify-content:space-between;gap:20px;flex-wrap:wrap;align-items:center"><div><div class="mono gold">'+recent.id+'</div><h3 class="serif" style="font-size:28px;margin:6px 0">'+esc(recent.items)+'</h3><p class="muted">'+recent.date+' · '+veraxMoney(recent.total)+'</p></div><div style="text-align:right"><span class="pill '+pillFor(recent.status)+'">'+recent.status+'</span><br><a class="link-arrow" style="margin-top:14px" href="order-tracking.html?id='+recent.id+'">Track Order</a></div></div>';
-document.getElementById("ordersBody").innerHTML=orders.map(function(o){
- return '<tr><td class="mono gold">'+o.id+'</td><td>'+o.date+'</td><td>'+esc(o.items)+'</td><td>'+veraxMoney(o.total)+'</td><td><span class="pill '+pillFor(o.status)+'">'+o.status+'</span></td><td><button class="icon-btn" data-order="'+o.id+'">Details</button></td></tr>'}).join("");
+function pillFor(s){return s==="Delivered"?"green":s==="Shipped"?"ice-p":s==="Processing"||s==="Confirmed"?"":"grey"}
 var modal=document.getElementById("orderModal");
 document.getElementById("orderModalClose").onclick=function(){modal.classList.remove("open")};
 modal.addEventListener("click",function(e){if(e.target===modal)modal.classList.remove("open")});
-document.querySelectorAll("[data-order]").forEach(function(b){b.onclick=function(){
- var o=orders.filter(function(x){return x.id===b.dataset.order})[0];
- document.getElementById("orderModalBody").innerHTML='<span class="eyebrow">Order Detail</span><h2 class="serif" style="font-size:40px;margin:14px 0 22px">'+o.id+'</h2><dl class="spec-list"><div><dt>Items</dt><dd>'+esc(o.items)+'</dd></div><div><dt>Date</dt><dd>'+o.date+'</dd></div><div><dt>Status</dt><dd>'+o.status+'</dd></div><div><dt>Payment</dt><dd>'+o.payment+'</dd></div><div><dt>Total</dt><dd>'+veraxMoney(o.total)+'</dd></div></dl><p style="margin-top:26px"><a class="btn small" href="order-tracking.html?id='+o.id+'">Track This Order</a></p>';
- modal.classList.add("open");}});
 document.getElementById("profileForm").addEventListener("submit",function(e){e.preventDefault();
  if(!veraxValidate(this)){veraxToast("Please complete the highlighted fields.");return}
  var u={name:document.getElementById("pfName").value.trim(),email:document.getElementById("pfEmail").value.trim()};
@@ -129,11 +134,11 @@ document.getElementById("profileForm").addEventListener("submit",function(e){e.p
   document.getElementById("acctAvatar").textContent=u.name.trim().charAt(0).toUpperCase();
   veraxToast("Profile <b>saved</b> to your account.");
  }).catch(function(){veraxToast("Could not save \u2014 run <b>setup.sql</b> in Supabase first, then try again.")});});
-var addresses=[{label:"Home",name:(user&&user.name)||"Client",line:"Rue du Rhône 24",city:"Geneva",zip:"1204",country:"Switzerland",primary:true}];
+var addresses=[]; /* only addresses the client saves themselves */
 try{var stored=JSON.parse(localStorage.getItem("verax_addresses"));if(stored&&stored.length)addresses=stored}catch(e){}
 function renderAddresses(){
- document.getElementById("addressGrid").innerHTML=addresses.map(function(a,i){
-  return '<article class="card"><span class="pill '+(a.primary?"":"grey")+'">'+esc(a.label)+(a.primary?" · Primary":"")+'</span><h3>'+esc(a.name)+'</h3><p>'+esc(a.line)+'<br>'+esc(a.zip)+' '+esc(a.city)+'<br>'+esc(a.country)+'</p><p style="margin-top:18px;display:flex;gap:10px;flex-wrap:wrap">'+(a.primary?"":'<button class="icon-btn" data-primary="'+i+'">Make Primary</button>')+'<button class="icon-btn danger" data-del-addr="'+i+'">Remove</button></p></article>'}).join("");
+ document.getElementById("addressGrid").innerHTML=addresses.length?addresses.map(function(a,i){
+  return '<article class="card"><span class="pill '+(a.primary?"":"grey")+'">'+esc(a.label)+(a.primary?" · Primary":"")+'</span><h3>'+esc(a.name)+'</h3><p>'+esc(a.line)+'<br>'+esc(a.zip)+' '+esc(a.city)+'<br>'+esc(a.country)+'</p><p style="margin-top:18px;display:flex;gap:10px;flex-wrap:wrap">'+(a.primary?"":'<button class="icon-btn" data-primary="'+i+'">Make Primary</button>')+'<button class="icon-btn danger" data-del-addr="'+i+'">Remove</button></p></article>'}).join(""):'<div class="empty" style="grid-column:1/-1"><h3>No saved addresses</h3><p>Add your delivery address below.</p></div>';
  document.querySelectorAll("[data-primary]").forEach(function(b){b.onclick=function(){addresses.forEach(function(a){a.primary=false});addresses[+b.dataset.primary].primary=true;saveAddr()}});
  document.querySelectorAll("[data-del-addr]").forEach(function(b){b.onclick=function(){addresses.splice(+b.dataset.delAddr,1);saveAddr()}});
 }

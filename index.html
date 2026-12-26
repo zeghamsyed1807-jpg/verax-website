@@ -254,7 +254,7 @@ body.gx-lock{overflow:hidden}
   <div class="watch-stage reveal d2"><div class="featured-watch" data-watch data-product="obsidian-one"></div></div>
 </div></section>
 
-<section class="section"><div class="container">
+<section class="section" id="testiSection" style="display:none"><div class="container">
   <div class="sec-head center reveal"><span class="eyebrow">Collectors</span><h2>Worn by people who <em>notice</em></h2></div>
   <div class="grid-3" id="testiGrid"></div>
 </div></section>
@@ -427,7 +427,7 @@ $("#collGrid").innerHTML=D.collections.map(function(c,i){
 /* ---------- product rows ---------- */
 function row(el,list){el.innerHTML=list.map(window.veraxCard).join("")}
 row($("#newGrid"),D.products.filter(function(p){return p.badge&&p.badge.indexOf("New")>-1}).concat(D.products.filter(function(p){return p.id==="titanium-abyss"})).slice(0,3));
-row($("#bestGrid"),D.products.slice().sort(function(a,b){return b.reviews-a.reviews}).slice(0,4));
+row($("#bestGrid"),D.products.slice().sort(function(a,b){return b.price-a.price}).slice(0,4));
 
 /* ---------- engineering hotspots ---------- */
 var hotData=[
@@ -448,17 +448,27 @@ hotData.forEach(function(h,i){
   wrap.appendChild(b);
 });
 
-/* ---------- testimonials ---------- */
-var testi=[
- ["Alexander Moreau","Collector · Geneva","AM","The Obsidian One is the first watch that made my other pieces feel unfinished. The finishing under a loupe is honestly absurd."],
- ["Sofia Lindqvist","Architect · Stockholm","SL","I designed mine in the Custom Studio — ice-blue dial, engraved case back. It arrived feeling like it was always mine."],
- ["Kenji Watanabe","Collector · Tokyo","KW","214 components, all visible, all perfect. Skeleton Prime is mechanical art you can set your life by."]
-];
-$("#testiGrid").innerHTML=testi.map(function(t,i){
-  return '<article class="card testi reveal d'+(i+1)+'"><div class="stars">★★★★★</div>'+
-  '<p class="quote" style="font-size:22px;margin:20px 0 26px">“'+t[3]+'”</p>'+
-  '<div style="display:flex;gap:16px;align-items:center"><span class="avatar-lg">'+t[2]+'</span><span><b style="display:block">'+t[0]+'</b><span class="muted" style="font-size:13px">'+t[1]+'</span></span></div></article>';
-}).join("");
+/* ---------- testimonials: real approved reviews only ----------
+   Section stays hidden until real collector reviews exist. */
+function escT(s){return String(s==null?"":s).replace(/[&<>"]/g,function(c){
+ return {"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]})}
+if(window.veraxApprovedReviews){
+ window.veraxApprovedReviews().then(function(rows){
+  var feat=(rows||[]).filter(function(r){return r.featured});
+  var show=(feat.length?feat:rows||[]).slice(0,3);
+  if(!show.length)return;
+  $("#testiGrid").innerHTML=show.map(function(r,i){
+   var st=Math.min(5,Math.max(0,Math.round(Number(r.rating)||0)));
+   var name=r.customer_name||"VÉRAX Collector";
+   var initials=name.split(/\s+/).map(function(w){return w.charAt(0)}).join("").slice(0,2).toUpperCase();
+   return '<article class="card testi reveal d'+(i+1)+'"><div class="stars">'+"★★★★★".slice(0,st)+"☆☆☆☆☆".slice(0,5-st)+'</div>'+
+   '<p class="quote" style="font-size:22px;margin:20px 0 26px">“'+escT(r.body)+'”</p>'+
+   '<div style="display:flex;gap:16px;align-items:center"><span class="avatar-lg">'+escT(initials)+'</span><span><b style="display:block">'+escT(name)+'</b><span class="muted" style="font-size:13px">VÉRAX Collector</span></span></div></article>';
+  }).join("");
+  $("#testiSection").style.display="";
+  if(window.veraxReveal)window.veraxReveal(document);
+ });
+}
 
 /* ---------- journal teaser ---------- */
 var imgs=["photo-1524805444758-089113d48a6d","photo-1614164185128-e4ec99c436d7","photo-1434056886845-dac89ffe9b56"];

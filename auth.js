@@ -58,6 +58,9 @@
     if (opts.auth && session && session.access_token) {
       headers["Authorization"] = "Bearer " + session.access_token;
     }
+    if (opts.headers) {
+      Object.keys(opts.headers).forEach(function (k) { headers[k] = opts.headers[k]; });
+    }
     return fetch(SUPABASE_URL + path, {
       method: opts.method || "POST",
       headers: headers,
@@ -272,8 +275,12 @@
     if (oldAdmin) oldAdmin.remove();
 
     if (session && session.user) {
+      /* short header name: first name only, capped so a long
+         email-derived name can never crowd the navigation */
       var first = displayName(session.user).split(" ")[0];
+      if (first.length > 10) first = first.slice(0, 10) + "…";
       link.textContent = first;
+      link.style.whiteSpace = "nowrap";
       link.setAttribute("href", "account.html");
       link.title = session.user.email || "";
 
@@ -281,9 +288,8 @@
         var admin = document.createElement("a");
         admin.id = "veraxAdminLink";
         admin.href = "admin.html";
-        admin.className = "hide-m";
         admin.textContent = "⚙ Admin";
-        admin.style.cssText = "border:1px solid #D6B46A;color:#D6B46A;padding:6px 14px;margin-left:10px";
+        admin.style.cssText = "border:1px solid #D6B46A;color:#D6B46A;padding:6px 12px;white-space:nowrap;line-height:1";
         link.parentNode.insertBefore(admin, link.nextSibling);
       }
       var out = document.createElement("button");
@@ -294,9 +300,10 @@
       out.onclick = function () {
         signOut().then(function () { location.href = "index.html"; });
       };
-      link.parentNode.insertBefore(out, (oldAdmin || link).nextSibling);
+      var anchor = document.getElementById("veraxAdminLink") || link;
+      link.parentNode.insertBefore(out, anchor.nextSibling);
     } else {
-      link.textContent = "Account";
+      link.textContent = "Sign In";
       link.setAttribute("href", "login.html");
       link.removeAttribute("title");
     }
@@ -389,6 +396,16 @@
     escHtml: escHtml,
     validatePassword: validatePassword,
     ADMIN_EMAILS: ADMIN_EMAILS,
+    SUPABASE_URL: SUPABASE_URL,
+    /* Authenticated Supabase REST call for the admin panel.
+       Row Level Security decides what the signed-in user may touch;
+       the publishable key alone grants no admin access. */
+    db: function (path, opts) {
+      opts = opts || {};
+      opts.auth = true;
+      if (!opts.method) opts.method = "GET";
+      return api(path, opts);
+    },
     onChange: function (fn) { listeners.push(fn); }
   };
 })();

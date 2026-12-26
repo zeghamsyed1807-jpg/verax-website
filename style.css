@@ -353,3 +353,81 @@ h1,h2,h3,.serif{font-family:var(--serif);font-weight:500;line-height:1.06}
 .footer h4{cursor:default}
 @media(max-width:700px){.footer-mega{display:none}}
 @media(prefers-reduced-motion:reduce){.footer-mega{transition:none;transform:none}}
+
+/* ============================================================
+   Header + mobile repair (2026-12-26)
+   Full logo visible, nav on one line, hamburger before crowding,
+   compact search, no horizontal overflow at 390px.
+   ============================================================ */
+html,body{overflow-x:clip}
+.nav{gap:30px;padding:24px 42px}
+.nav.scrolled{padding:15px 42px}
+.logo{flex:none;white-space:nowrap;letter-spacing:.3em}
+.logo small{white-space:nowrap;letter-spacing:.42em}
+.nav-links{flex:none;flex-wrap:nowrap;gap:clamp(18px,2.1vw,34px);
+ font-size:11px;letter-spacing:.2em;white-space:nowrap}
+.nav-links a{white-space:nowrap}
+.nav-icons{flex:none;flex-wrap:nowrap;gap:19px;white-space:nowrap}
+.nav-icons a,.nav-icons button{white-space:nowrap}
+#veraxAdminLink{white-space:nowrap;line-height:1}
+#veraxSignOut{white-space:nowrap}
+/* compact search: icon only on narrower desktops */
+@media(max-width:1460px){
+ .nav-icons [data-open-search]{font-size:0;letter-spacing:0}
+ .nav-icons [data-open-search]::before{content:"⌕";font-size:19px;line-height:1}
+}
+/* hamburger before the header crowds */
+@media(max-width:1380px){
+ .nav{padding:19px 26px}
+ .nav.scrolled{padding:13px 26px}
+ .nav-links{position:fixed;inset:0;background:rgba(5,6,8,.99);flex-direction:column;
+  align-items:center;justify-content:center;gap:32px;font-size:15px;letter-spacing:.26em;
+  opacity:0;pointer-events:none;transition:.5s var(--ease);z-index:205}
+ .nav-links.open{opacity:1;pointer-events:auto}
+ .menu-btn{display:block;z-index:210}
+ .nav-icons .menu-btn{display:block}
+ .nav-icons .hide-m{display:none}
+ #veraxAdminLink{display:inline-block}
+}
+@media(max-width:700px){
+ .container{padding:0 20px}
+ .nav{gap:14px;padding:16px 18px}
+ .nav.scrolled{padding:12px 18px}
+ .logo{font-size:25px;letter-spacing:.24em}
+ .logo small{font-size:6.5px;letter-spacing:.34em}
+ .nav-icons{gap:14px;font-size:10.5px;letter-spacing:.16em}
+ .nav-icons button{font-size:10.5px;letter-spacing:.16em}
+ #veraxAdminLink{padding:5px 9px!important;margin-left:0!important;font-size:10px}
+ /* homepage assembly: rings/labels/hint inside the viewport */
+ body .asm-sticky{padding-top:84px}
+ body .asm-stage{width:100vw}
+ body .asm-ring{width:min(88vw,520px);height:min(88vw,520px);
+  margin:calc(min(88vw,520px)/-2)}
+ body .asm-ring.r2{width:min(104vw,660px);height:min(104vw,660px);
+  margin:calc(min(104vw,660px)/-2)}
+ body .asm-label{max-width:40vw}
+ /* edge labels pulled inside the viewport */
+ body .asm-stage>.asm-label:nth-child(4),
+ body .asm-stage>.asm-label:nth-child(6),
+ body .asm-stage>.asm-label:nth-child(8),
+ body .asm-stage>.asm-label:nth-child(11),
+ body .asm-stage>.asm-label:nth-child(12){transform:translate(-16%,-50%)}
+ body .asm-stage>.asm-label:nth-child(5),
+ body .asm-stage>.asm-label:nth-child(9),
+ body .asm-stage>.asm-label:nth-child(10){transform:translate(-84%,-50%)}
+ body .asm-label i{white-space:normal;text-align:center;line-height:1.35}
+ body .asm-tag{letter-spacing:.3em;padding:0 18px;text-align:center;line-height:1.7}
+ body .asm-hint{display:none}
+ body .asm-ctrl{top:88px;right:14px}
+ /* product viewer: stage fits its padded card */
+ body .viewer{padding:34px 14px 24px}
+ body .viewer-stage{width:min(430px,100%)}
+ body .viewer-rot{height:min(540px,116vw)}
+ body .viewer .part{max-width:38vw}
+ body .viewer .part i{white-space:normal;text-align:center;line-height:1.35}
+}
+
+@media(max-width:700px){
+ .steps .step{min-width:0;padding:14px 12px}
+ .steps .step b{font-size:17px}
+}
