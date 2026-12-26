@@ -58,6 +58,11 @@ function styleOf(o){
   return o.style||"datejust"; /* homepage hero watch */
 }
 
+function isTourbillon(o){
+  return !!(o&&(o.tourbillon||o.id==="aurum-tourbillon"||
+    /tourbillon/i.test((o.specs&&o.specs.Movement)||o.movement||"")));
+}
+
 /* ---------- dial texture (canvas) ---------- */
 function dialTexture(THREE,o,style){
   var S=512,c=document.createElement("canvas");c.width=c.height=S;
@@ -113,12 +118,29 @@ function dialTexture(THREE,o,style){
   x.fillStyle=accent;x.font="600 "+(S*.026)+"px Manrope,Arial,sans-serif";
   try{x.letterSpacing=(S*.014)+"px";}catch(e){}
   x.fillText("G E N È V E",C,C-S*.112);
-  var line=style==="diver"?"ABYSS · 300m":style==="chrono"?"CHRONOGRAPH":
-           style==="skeleton"?"SKELETON · 214 PARTS":"PERPETUAL · DIAMOND";
-  x.font="600 "+(S*.03)+"px Manrope,Arial,sans-serif";
-  x.fillText(line,C,C+S*.205);
-  x.fillStyle=light?"#6B5A38":"#A79F8E";x.font="500 "+(S*.023)+"px Manrope,Arial,sans-serif";
-  x.fillText("AUTOMATIC · CHRONOMETER",C,C+S*.252);
+  if(isTourbillon(o)){
+    /* open aperture at 6 o'clock — the rotating cage sits in it (3D) */
+    var ax=C,ay=C+S*.295,ar=S*.155;
+    var ag=x.createRadialGradient(ax,ay-ar*.4,ar*.1,ax,ay,ar);
+    ag.addColorStop(0,"#23242B");ag.addColorStop(.75,"#0A0B0F");ag.addColorStop(1,"#050608");
+    x.fillStyle=ag;x.beginPath();x.arc(ax,ay,ar,0,7);x.fill();
+    x.strokeStyle=accent;x.lineWidth=5;
+    x.beginPath();x.arc(ax,ay,ar,0,7);x.stroke();
+    x.strokeStyle="rgba(255,255,255,.28)";x.lineWidth=2;
+    x.beginPath();x.arc(ax,ay,ar*.92,Math.PI*1.05,Math.PI*1.75);x.stroke();
+    for(var sk=0;sk<4;sk++){var sa=sk*Math.PI/2+Math.PI/4;
+      x.fillStyle=accent;x.beginPath();
+      x.arc(ax+Math.sin(sa)*ar*.9,ay-Math.cos(sa)*ar*.9,4.5,0,7);x.fill();}
+    x.fillStyle=accent;x.font="600 "+(S*.028)+"px Manrope,Arial,sans-serif";
+    x.fillText("TOURBILLON · VX-100",C,C+S*.155);
+  }else{
+    var line=style==="diver"?"ABYSS · 300m":style==="chrono"?"CHRONOGRAPH":
+             style==="skeleton"?"SKELETON · 214 PARTS":"DIAMOND INDICES";
+    x.font="600 "+(S*.03)+"px Manrope,Arial,sans-serif";
+    x.fillText(line,C,C+S*.205);
+    x.fillStyle=light?"#6B5A38":"#A79F8E";x.font="500 "+(S*.023)+"px Manrope,Arial,sans-serif";
+    x.fillText("AUTOMATIC · CHRONOMETER",C,C+S*.252);
+  }
   if(o.engraving){x.fillStyle=accent;x.font="italic 600 "+(S*.04)+"px 'Cormorant Garamond',Georgia,serif";
     x.fillText(o.engraving,C,C+S*.34);}
   var t=new THREE.CanvasTexture(c);
@@ -292,7 +314,7 @@ function materials(THREE,o,style){
   var darkCase=/1e2129|23262f|2a2d36|0c0d11|3a3e4a/i.test(caseT);
   var twoTone=(style==="datejust"&&!goldCase)||o.twoTone;
   function metal(color,rough){return new THREE.MeshStandardMaterial({
-    color:new THREE.Color(color),metalness:1,roughness:rough,envMapIntensity:1.45});}
+    color:new THREE.Color(color),metalness:1,roughness:rough,envMapIntensity:1.58});}
   var gold=metal(0xD8B26A,.16),goldPolished=metal(0xE3C078,.08);
   var steel=metal(0xB4BAC6,.3),steelPolished=metal(0xE8ECF2,.1);
   var dark=metal(0x2A2D36,.34);
@@ -395,6 +417,7 @@ function buildWatch(THREE,o){
   dialSide.rotation.x=Math.PI/2;
   for(var i=0;i<12;i++){
     if(i===3&&style!=="chrono")continue; /* date window */
+    if(i===6&&isTourbillon(o))continue; /* tourbillon aperture */
     var a=i*Math.PI/6,mx=Math.sin(a)*.68,my=Math.cos(a)*.68;
     if(style==="datejust"){
       var set=mesh(new THREE.BoxGeometry(.105,.105,.035),M.goldPolished,dialG,mx,my,.115);
@@ -418,6 +441,40 @@ function buildWatch(THREE,o){
       var lumeIn=mesh(new THREE.BoxGeometry(.034,.13,.045),M.lume,dialG,mx,my,.118);
       lumeIn.rotation.z=-a;
     }
+  }
+
+  /* ---- tourbillon aperture: rotating cage + oscillating balance ---- */
+  if(isTourbillon(o)){
+    var tb=new THREE.Group();tb.position.set(0,-.52,.108);dialG.add(tb);
+    var recess=mesh(new THREE.CylinderGeometry(.275,.275,.03,64),M.plate,tb,0,0,-.012);
+    recess.rotation.x=Math.PI/2;
+    var tbRing=mesh(new THREE.TorusGeometry(.272,.02,14,80),M.goldPolished,tb,0,0,.012);
+    tbRing.scale.z=.7;
+    /* fixed polished bridge across the aperture */
+    var bridge=mesh(roundedBox(THREE,.56,.075,.028,.03),M.goldPolished,tb,0,.02,.045);
+    bridge.rotation.z=-.32;
+    [-1,1].forEach(function(sd){
+      var screw=mesh(new THREE.CylinderGeometry(.026,.026,.02,20),M.steelPolished,tb,
+        sd*Math.cos(-.32)*.245,.02-sd*Math.sin(-.32)*.245,.058);
+      screw.rotation.x=Math.PI/2;});
+    var cage=new THREE.Group();cage.position.z=.02;tb.add(cage);
+    mesh(new THREE.TorusGeometry(.205,.016,12,72),M.goldPolished,cage);
+    for(var ci=0;ci<3;ci++){
+      var spoke=mesh(new THREE.BoxGeometry(.4,.028,.02),M.gold,cage);
+      spoke.rotation.z=ci*Math.PI/3;}
+    var tbBalance=new THREE.Group();tbBalance.position.z=.028;cage.add(tbBalance);
+    mesh(new THREE.TorusGeometry(.125,.02,12,56),M.goldPolished,tbBalance);
+    mesh(new THREE.BoxGeometry(.24,.024,.02),M.gold,tbBalance);
+    var tbSpoke=mesh(new THREE.BoxGeometry(.024,.24,.02),M.gold,tbBalance);
+    for(var bi=0;bi<8;bi++){var ba2=bi/8*Math.PI*2;
+      mesh(new THREE.CylinderGeometry(.013,.013,.03,10),M.goldPolished,tbBalance,
+        Math.sin(ba2)*.125,Math.cos(ba2)*.125,0).rotation.x=Math.PI/2;}
+    var jewel=mesh(new THREE.OctahedronGeometry(.032),
+      new THREE.MeshStandardMaterial({color:0xB3122E,metalness:.1,roughness:.15,
+        emissive:0x5A0212,emissiveIntensity:.8,envMapIntensity:1.6}),tbBalance,0,0,.02);
+    jewel.scale.z=.6;
+    cage.userData.speed=.35;gears.push(cage);          /* one slow revolution */
+    tbBalance.userData.balance=true;gears.push(tbBalance); /* oscillation */
   }
 
   /* ---- bezel ---- */
@@ -529,7 +586,7 @@ function buildWatch(THREE,o){
 
   /* ---- bracelet (curved president / oyster links) ---- */
   function bracelet(top){
-    var g=part(top?"strapTop":"strapBottom"),rows=5;
+    var g=part(top?"strapTop":"strapBottom"),rows=6;
     var strapStyle=o.strapStyle||"president";
     if(strapStyle==="leather"||strapStyle==="rubber"){
       for(var r2=0;r2<4;r2++){
@@ -548,20 +605,20 @@ function buildWatch(THREE,o){
       return g;
     }
     for(var r=0;r<rows;r++){
-      var t=r/(rows-1),w=.94-t*.2,h=.27;
-      var y=(top?1:-1)*(1.12+r*.255);
-      var z=-.04-Math.pow(r,1.7)*.055;
-      var tilt=(top?-1:1)*(.1+r*.13);
+      var t=r/(rows-1),w=.92-t*.18,h=.225;
+      var y=(top?1:-1)*(1.1+r*.218);
+      var z=-.035-Math.pow(r,1.65)*.045;
+      var tilt=(top?-1:1)*(.09+r*.115);
       var row=new THREE.Group();row.position.set(0,y,z);row.rotation.x=tilt;g.add(row);
       var sideW=w*.31,midW=w*.38;
       [-1,1].forEach(function(s){
-        mesh(roundedBox(THREE,sideW,h,.15,.05),M.outerMat,row,s*(midW/2+sideW/2),0,0);});
+        mesh(roundedBox(THREE,sideW,h,.125,.035),M.outerMat,row,s*(midW/2+sideW/2),0,0);});
       var oyster=(o.strapStyle==="oyster"||o.strapStyle==="titanium"||o.strapStyle==="ceramic");
-      var centre=mesh(roundedBox(THREE,midW,h+.015,oyster?.15:.19,oyster?.035:.075),M.centerMat,row,0,0,oyster?.008:.022);
+      var centre=mesh(roundedBox(THREE,midW,h+.012,oyster?.125:.155,oyster?.03:.055),M.centerMat,row,0,0,oyster?.006:.018);
       /* polished bevel strip on centre link */
-      mesh(new THREE.BoxGeometry(midW*.34,h*.8,.012),
+      mesh(new THREE.BoxGeometry(midW*.26,h*.78,.01),
         new THREE.MeshStandardMaterial({color:0xFFF6DC,metalness:1,roughness:.05,envMapIntensity:1.6}),
-        row,0,0,oyster?.088:.122);
+        row,0,0,oyster?.074:.1);
     }
     return g;
   }
@@ -601,6 +658,8 @@ function makeEnv(THREE,renderer){
   panel(0xFFFFFF,9,1.1,7,-2.5,0,6,0,.35);       /* vertical highlight strip */
   panel(0xFFF6E0,3.2,9,5.5,0,1,8,0,Math.PI);   /* front softbox (camera side) */
   panel(0xD6B46A,2.6,3,7,5,0,6,0,Math.PI-.5);  /* warm front-right */
+  panel(0xFFFFFF,6,.55,8,3.4,0,5,0,Math.PI-.28); /* slim edge strip — case flank line */
+  panel(0xFFE9BC,3.6,8,.7,0,-3.2,5,.5,0);       /* low warm sweep under bracelet */
   var pmrem=new THREE.PMREMGenerator(renderer);
   var tex=pmrem.fromScene(scene,.06).texture;
   pmrem.dispose();return tex;
@@ -610,6 +669,7 @@ function makeScene(THREE,renderer){
   scene.environment=makeEnv(THREE,renderer);
   var key=new THREE.DirectionalLight(0xFFF3D0,2.1);key.position.set(-3,4,5);scene.add(key);
   var fill=new THREE.DirectionalLight(0xFFFFFF,.85);fill.position.set(1.5,.5,8);scene.add(fill);
+  var rim=new THREE.DirectionalLight(0x8CEBFF,.55);rim.position.set(5,2,-4);scene.add(rim);
   scene.add(new THREE.AmbientLight(0x2A2D36,.7));
   return scene;
 }

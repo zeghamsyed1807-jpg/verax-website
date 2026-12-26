@@ -467,3 +467,13 @@ a:focus-visible,button:focus-visible,input:focus-visible,select:focus-visible,te
 .reserve-fill{display:block;height:100%;background:linear-gradient(90deg,#B8934A,var(--gold-bright),var(--ice));transition:width 1.2s var(--ease-slow)}
 .reserve-scale{display:flex;justify-content:space-between;color:var(--muted);font-size:11px;letter-spacing:.14em}
 @media(max-width:640px){.compare-box{padding:28px 20px}.compare-tray{bottom:12px;padding:12px 14px}}
+
+/* ---- Phase 3: card whitespace / editorial rhythm ---- */
+.product-media{padding:38px 26px 4px}
+.product-info{padding:20px 26px 30px}
+.product-info h3{line-height:1.18}
+.product-actions{margin-top:18px}
+.card p{line-height:1.72}
+.sec-head h2{line-height:1.06}
+.lead{line-height:1.72}
+@media(max-width:700px){.product-media{padding:30px 18px 2px}.product-info{padding:16px 18px 24px}}

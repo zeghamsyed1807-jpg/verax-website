@@ -143,6 +143,7 @@ window.veraxWatchSVG=function(o){
   bezel='<circle cx="150" cy="230" r="105" fill="none" stroke="url(#'+g+'case)" stroke-width="15"/>'+
    '<circle cx="150" cy="230" r="105" fill="none" stroke="rgba(0,0,0,.35)" stroke-width="15" stroke-dasharray="1.6 6"/>';
  }
+ var isTb=!!(o&&(o.tourbillon||o.id==="aurum-tourbillon"||/tourbillon/i.test((o.specs&&o.specs.Movement)||"")));
  /* subdials / skeleton gears */
  var inner="";
  if(style==="chrono"){
@@ -155,6 +156,15 @@ window.veraxWatchSVG=function(o){
   inner=gear(112,268,30,12,accent,.95,14,false)+gear(190,198,22,10,"#8CEBFF",.8,9,true)+gear(198,284,16,9,accent,.75,7,false)+gear(104,186,15,10,"#C4C8D0",.7,11,true)+
    '<circle cx="150" cy="230" r="62" fill="none" stroke="'+accent+'" stroke-width="1.4" opacity=".55"/>';
  }
+ if(isTb){
+  inner+='<circle cx="150" cy="287" r="27" fill="#08090C" stroke="'+accent+'" stroke-width="2"/>'+
+   '<g><circle cx="150" cy="287" r="20" fill="none" stroke="url(#'+g+'gold)" stroke-width="2.4"/>'+
+   '<path d="M130 287 H170 M140 270 L160 304 M160 270 L140 304" stroke="'+accent+'" stroke-width="1.6"/>'+
+   '<circle cx="150" cy="287" r="11" fill="none" stroke="#EBD29A" stroke-width="2"/>'+
+   '<circle cx="150" cy="287" r="3" fill="#B3122E"/>'+
+   '<animateTransform attributeName="transform" type="rotate" from="0 150 287" to="360 150 287" dur="60s" repeatCount="indefinite"/></g>'+
+   '<path d="M124 280 L176 294" stroke="url(#'+g+'gold)" stroke-width="5" stroke-linecap="round"/>';
+ }
  /* hands */
  var hourHand,minuteHand;
  if(style==="diver"){
@@ -165,7 +175,7 @@ window.veraxWatchSVG=function(o){
   minuteHand='<g transform="rotate(52 150 230)"><path d="M150 144 L155.5 160 L153 238 L147 238 L144.5 160 Z" fill="url(#'+g+'gold)" stroke="#5C4718" stroke-width="1.2"/><path d="M150 144 L150 238 L147 238 L144.5 160 Z" fill="#FFF3D0" opacity=".8"/></g>';
  }
  var dateWin=style==="chrono"?"":'<rect x="202" y="217" width="32" height="26" rx="3" fill="#F7F3E8" stroke="#8A6D33" stroke-width="1.6"/><text x="218" y="237" text-anchor="middle" fill="#111" font-family="Manrope,sans-serif" font-weight="800" font-size="17">24</text>';
- var modelLine=style==="diver"?"ABYSS · 300m":style==="chrono"?"CHRONOGRAPH":style==="skeleton"?"SKELETON · 214 PARTS":"PERPETUAL · DIAMOND";
+ var modelLine=isTb?"TOURBILLON · VX-100":style==="diver"?"ABYSS · 300m":style==="chrono"?"CHRONOGRAPH":style==="skeleton"?"SKELETON · 214 PARTS":"DIAMOND INDICES";
  return '<svg class="watch-svg" viewBox="0 0 300 470" role="img" aria-label="VÉRAX watch" xmlns="http://www.w3.org/2000/svg">'+
  '<defs>'+
  '<linearGradient id="'+g+'case" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="'+metalA+'"/><stop offset=".38" stop-color="'+metalB+'"/><stop offset=".62" stop-color="'+metalC+'"/><stop offset="1" stop-color="'+metalB+'"/></linearGradient>'+
