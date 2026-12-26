@@ -56,6 +56,16 @@
 .caseback-preview .cb-engrave{font-family:var(--serif);font-style:italic;font-size:17px;color:var(--ivory);margin-top:14px;min-height:22px;word-break:break-word}
 .caseback-preview .cb-note{font-size:7.5px;letter-spacing:.3em;color:var(--faint);margin-top:6px}
 .mat-note{font-size:12.5px;color:var(--muted);margin-top:8px;line-height:1.55}
+.explode-slider{margin-top:16px}
+.explode-slider label{display:flex;justify-content:space-between;font-size:10px;letter-spacing:.24em;text-transform:uppercase;color:var(--muted)}
+.explode-slider input[type=range]{width:100%;margin-top:10px;accent-color:var(--gold)}
+.hotspot{position:absolute;z-index:7;width:24px;height:24px;border-radius:50%;border:1px solid var(--ice);background:rgba(5,6,8,.82);color:var(--ice);font-size:10px;font-weight:800;transform:translate(-50%,-50%);cursor:pointer;transition:background .3s,color .3s,box-shadow .3s}
+.hotspot:hover,.hotspot.on{background:var(--ice);color:#08090C;box-shadow:0 0 20px rgba(140,235,255,.65)}
+.hotspot-info{margin-top:14px;border:1px solid var(--line2);padding:14px 16px;font-size:13px;color:var(--muted);line-height:1.6;display:none}
+.hotspot-info.show{display:block}
+.hotspot-info b{color:var(--gold-bright);letter-spacing:.14em;text-transform:uppercase;font-size:11px}
+.opt-focus{outline:1px solid var(--ice);outline-offset:6px;border-radius:4px;transition:outline-color .4s}
+.caseback-preview.exhibition{background:radial-gradient(circle at 38% 32%,#2A2E3A,#10121A 55%,#050608);box-shadow:inset 0 0 0 14px rgba(214,180,106,.16),inset 0 0 44px rgba(140,235,255,.14),0 18px 40px rgba(0,0,0,.45)}
 </style>
 </head><body>
 <header class="nav"><a class="logo" href="index.html">VÉRA<span>X</span><small>ENGINEERED BEYOND TIME</small></a><nav class="nav-links"><a href="collections.html">Collections</a><a href="studio.html">Custom Studio</a><a href="engineering-lab.html">Engineering Lab</a><a href="our-story.html">Our Story</a><a href="journal.html">Journal</a><a href="contact.html">Contact</a></nav><div class="nav-icons"><button data-open-search>Search</button><a href="login.html" class="hide-m">Account</a><button data-open-cart>Cart <span class="cart-count">0</span></button><button class="menu-btn" aria-label="Menu">☰</button></div></header>
@@ -85,11 +95,17 @@
           <button class="btn small" id="assembleAll" type="button">Assemble Watch</button>
           <button class="btn small ghost" id="explodeAll" type="button">Explode Parts</button>
         </div>
+        <div class="explode-slider">
+          <label for="explodeRange"><span>Exploded View</span><span id="explodeVal">0%</span></label>
+          <input type="range" id="explodeRange" min="0" max="100" step="1" value="0" aria-label="Exploded view amount">
+        </div>
         <div class="view-btns" role="group" aria-label="Camera views">
           <button class="chip on" type="button" data-view="front">Front</button>
           <button class="chip" type="button" data-view="side">Side</button>
           <button class="chip" type="button" data-view="back">Case Back</button>
+          <button class="chip" type="button" id="tourBtn">Cinematic Close-Ups</button>
         </div>
+        <div class="hotspot-info" id="hotspotInfo" aria-live="polite"></div>
         <div class="caseback-preview" aria-label="Case-back engraving preview">
           <div class="cb-brand">VÉRAX</div><div class="cb-sub">GENÈVE</div>
           <div class="cb-engrave" id="cbEngrave"></div>
@@ -136,7 +152,13 @@
       <p class="opt-label"><span>06 · Hands Style</span><b id="handsName"></b></p>
       <div class="opt-chips" id="handsOpts"></div>
 
-      <p class="opt-label"><span>07 · Case-Back Engraving</span><b>+ $450 when engraved</b></p>
+      <p class="opt-label"><span>07 · Hour Markers</span><b id="markerName"></b></p>
+      <div class="opt-chips" id="markerOpts"></div>
+
+      <p class="opt-label"><span>08 · Caseback</span><b id="casebackName"></b></p>
+      <div class="opt-chips" id="casebackOpts"></div>
+
+      <p class="opt-label"><span>09 · Case-Back Engraving</span><b>+ $450 when engraved</b></p>
       <input class="input" id="engraving" type="text" maxlength="18" placeholder="e.g. For A. — Beyond Time" aria-label="Engraving text, maximum 18 characters">
       <p class="char-count"><span id="charCount">0</span> / 18 characters · hand-engraved in Geneva</p>
 
@@ -202,25 +224,37 @@ var HANDS=[
  {name:"Skeletonised",price:850,style:"skeleton",note:"Open-worked frames, light passes through the hands."},
  {name:"Luminous Baton",price:300,style:"luminous",note:"Wide batons filled with luminous material for night reading."}
 ];
+var MARKERS=[
+ {name:"Diamond Indices",price:0,style:"diamond",note:"Brilliant-cut stones in polished gold settings."},
+ {name:"Applied Batons",price:0,style:"baton",note:"Polished batons with luminous centres — clean and architectural."},
+ {name:"Arabic Numerals",price:350,style:"arabic",note:"Applied Arabic numerals in the serif of the maison."},
+ {name:"Roman Numerals",price:450,style:"roman",note:"Classical Roman numerals, IIII at four as tradition demands."}
+];
+var CASEBACKS=[
+ {name:"Solid Engraved",price:0,style:"solid",note:"Solid case back with engraved ring, screws and your signature."},
+ {name:"Exhibition Sapphire",price:950,style:"exhibition",note:"Sapphire window over the calibre — barrel, gear train, escape wheel and balance, all moving. Turn to Case Back view."}
+];
 var PRESETS=[
  {name:"Obsidian Signature",desc:"Black ceramic · gold accents",cfg:{caseI:0,dialI:0,strapMatI:1,strapColI:0,bezelI:0,handsI:0,engraving:""}},
  {name:"Ice Abyss",desc:"Titanium · ice-blue dial",cfg:{caseI:1,dialI:1,strapMatI:2,strapColI:2,bezelI:2,handsI:1,engraving:""}},
  {name:"Aurum Heritage",desc:"Champagne gold · ivory",cfg:{caseI:3,dialI:2,strapMatI:0,strapColI:1,bezelI:1,handsI:0,engraving:""}},
  {name:"Violet Phantom",desc:"Anthracite · violet dial",cfg:{caseI:4,dialI:3,strapMatI:4,strapColI:0,bezelI:2,handsI:2,engraving:"Beyond Time"}}
 ];
-var DEFAULTS={caseI:2,dialI:0,strapMatI:3,strapColI:0,bezelI:1,handsI:0,engraving:"",rotY:0};
+var DEFAULTS={caseI:2,dialI:0,strapMatI:3,strapColI:0,bezelI:1,handsI:0,markerI:0,casebackI:0,engraving:"",rotY:0};
 var state=Object.assign({},DEFAULTS);
 
 function esc(s){return String(s).replace(/&/g,"&amp;").replace(/</g,"&lt;").replace(/>/g,"&gt;").replace(/"/g,"&quot;")}
 function total(){
   return BASE+CASES[state.caseI].price+DIALS[state.dialI].price+STRAP_MATS[state.strapMatI].price+
     STRAP_COLS[state.strapColI].price+BEZELS[state.bezelI].price+HANDS[state.handsI].price+
+    MARKERS[state.markerI].price+CASEBACKS[state.casebackI].price+
     (state.engraving.trim()?ENGRAVE_PRICE:0);
 }
 function summary(){
   return CASES[state.caseI].name+" · "+DIALS[state.dialI].name+" dial · "+
     STRAP_MATS[state.strapMatI].name+" ("+STRAP_COLS[state.strapColI].name+") · "+
-    BEZELS[state.bezelI].name+" bezel · "+HANDS[state.handsI].name+" hands"+
+    BEZELS[state.bezelI].name+" bezel · "+HANDS[state.handsI].name+" hands · "+
+    MARKERS[state.markerI].name+" · "+CASEBACKS[state.casebackI].name+" caseback"+
     (state.engraving.trim()?' · Engraved "'+state.engraving.trim()+'"':"");
 }
 function colors(){
@@ -230,6 +264,8 @@ function colors(){
     handsStyle:HANDS[state.handsI].style,strapStyle:STRAP_MATS[state.strapMatI].style,
     caseMaterial:CASES[state.caseI].mat,dialFinish:DIALS[state.dialI].finish,
     strapMaterial:STRAP_MATS[state.strapMatI].mat,
+    markerStyle:MARKERS[state.markerI].style,
+    casebackStyle:CASEBACKS[state.casebackI].style,
     engraving:state.engraving.trim()};
 }
 
@@ -256,6 +292,8 @@ chipGroup($("#strapMatOpts"),STRAP_MATS,"strapMatI");
 swatchGroup($("#strapColOpts"),STRAP_COLS,"strapColI","strap");
 chipGroup($("#bezelOpts"),BEZELS,"bezelI");
 chipGroup($("#handsOpts"),HANDS,"handsI");
+chipGroup($("#markerOpts"),MARKERS,"markerI");
+chipGroup($("#casebackOpts"),CASEBACKS,"casebackI");
 
 $("#engraving").addEventListener("input",function(e){
   state.engraving=e.target.value.slice(0,18);render(false);
@@ -318,6 +356,7 @@ PART_META.forEach(function(m){
 function partLabel(id){var m=PART_META.filter(function(x){return x.id===id})[0];return m?m.label:id}
 function togglePart(id){
   if(!ctrl3d)return;
+  if(typeof resetExplodeSlider==="function")resetExplodeSlider();
   var locking=ctrl3d.togglePart(id);
   window.veraxToast(locking?"<b>"+partLabel(id)+"</b> flying into place…"
     :"<b>"+partLabel(id)+"</b> released — floating free.");
@@ -356,11 +395,12 @@ $("#explodeAll").addEventListener("click",function(){
   if(ctrl3d){ctrl3d.setAllParts(false,true);syncPartsUI();
     window.veraxToast("Parts <b>separated</b> — click any part to lock it back.");}});
 /* editing an option spotlights its part */
-var GROUP_PART={caseI:"case",dialI:"dial",strapMatI:"strapTop",strapColI:"strapBottom",bezelI:"bezel",handsI:"hands"};
+var GROUP_PART={caseI:"case",dialI:"dial",strapMatI:"strapTop",strapColI:"strapBottom",bezelI:"bezel",handsI:"hands",markerI:"dial",casebackI:"case"};
 function spotlight(key){
   var NOTES={caseI:CASES[state.caseI].note,strapMatI:STRAP_MATS[state.strapMatI].note,
     bezelI:BEZELS[state.bezelI].note,handsI:HANDS[state.handsI].note,
     dialI:DIALS[state.dialI].name+" dial — "+DIALS[state.dialI].finish+" finish, watch the light move across it.",
+    markerI:MARKERS[state.markerI].note,casebackI:CASEBACKS[state.casebackI].note,
     strapColI:STRAP_COLS[state.strapColI].name+" — pairs with "+STRAP_MATS[state.strapMatI].name+"."};
   if(NOTES[key])$("#matNote").textContent=NOTES[key];
   var id=GROUP_PART[key];if(!id)return;
@@ -377,6 +417,7 @@ function configParams(){
   var q=new URLSearchParams();
   q.set("c",state.caseI);q.set("d",state.dialI);q.set("sm",state.strapMatI);
   q.set("sc",state.strapColI);q.set("b",state.bezelI);q.set("h",state.handsI);
+  q.set("mk",state.markerI);q.set("cb",state.casebackI);
   if(state.engraving.trim())q.set("e",state.engraving.trim());
   return q;
 }
@@ -391,17 +432,23 @@ function render(){
   markOn($("#caseOpts"),state.caseI);markOn($("#dialOpts"),state.dialI);
   markOn($("#strapMatOpts"),state.strapMatI);markOn($("#strapColOpts"),state.strapColI);
   markOn($("#bezelOpts"),state.bezelI);markOn($("#handsOpts"),state.handsI);
+  markOn($("#markerOpts"),state.markerI);markOn($("#casebackOpts"),state.casebackI);
   $("#caseName").textContent=CASES[state.caseI].name;
   $("#dialName").textContent=DIALS[state.dialI].name;
   $("#strapMatName").textContent=STRAP_MATS[state.strapMatI].name;
   $("#strapColName").textContent=STRAP_COLS[state.strapColI].name;
   $("#bezelName").textContent=BEZELS[state.bezelI].name;
   $("#handsName").textContent=HANDS[state.handsI].name;
+  $("#markerName").textContent=MARKERS[state.markerI].name;
+  $("#casebackName").textContent=CASEBACKS[state.casebackI].name;
   $("#charCount").textContent=state.engraving.length;
   if(ctrl3d)ctrl3d.update(colors());
   $("#engraveLive").textContent=state.engraving.trim()?"\u201C"+state.engraving.trim()+"\u201D":"";
   $("#cbEngrave").textContent=state.engraving.trim()?"\u201C"+state.engraving.trim()+"\u201D":"";
-  $("#cbNote").textContent=state.engraving.trim()?"HAND ENGRAVED":"YOUR ENGRAVING APPEARS HERE";
+  var exh=CASEBACKS[state.casebackI].style==="exhibition";
+  document.querySelector(".caseback-preview").classList.toggle("exhibition",exh);
+  $("#cbNote").textContent=exh?"EXHIBITION SAPPHIRE · MOVEMENT VISIBLE":
+    state.engraving.trim()?"HAND ENGRAVED":"YOUR ENGRAVING APPEARS HERE";
   if(!$("#matNote").textContent)$("#matNote").textContent=CASES[state.caseI].note||"";
   try{history.replaceState(null,"",location.pathname+"?"+configParams().toString());}catch(e){}
   var rows=[
@@ -411,7 +458,9 @@ function render(){
     ["Strap · "+STRAP_MATS[state.strapMatI].name,STRAP_MATS[state.strapMatI].price],
     ["Strap colour · "+STRAP_COLS[state.strapColI].name,STRAP_COLS[state.strapColI].price],
     ["Bezel · "+BEZELS[state.bezelI].name,BEZELS[state.bezelI].price],
-    ["Hands · "+HANDS[state.handsI].name,HANDS[state.handsI].price]
+    ["Hands · "+HANDS[state.handsI].name,HANDS[state.handsI].price],
+    ["Markers · "+MARKERS[state.markerI].name,MARKERS[state.markerI].price],
+    ["Caseback · "+CASEBACKS[state.casebackI].name,CASEBACKS[state.casebackI].price]
   ];
   if(state.engraving.trim())rows.push(['Engraving · "'+esc(state.engraving.trim())+'"',ENGRAVE_PRICE]);
   $("#breakdown").innerHTML=rows.map(function(r){
@@ -430,6 +479,8 @@ function render(){
      strapColI:clampIdx(q.get("sc"),STRAP_COLS.length-1,DEFAULTS.strapColI),
      bezelI:clampIdx(q.get("b"),BEZELS.length-1,DEFAULTS.bezelI),
      handsI:clampIdx(q.get("h"),HANDS.length-1,DEFAULTS.handsI),
+     markerI:clampIdx(q.get("mk"),MARKERS.length-1,DEFAULTS.markerI),
+     casebackI:clampIdx(q.get("cb"),CASEBACKS.length-1,DEFAULTS.casebackI),
      engraving:(q.get("e")||"").slice(0,18),rotY:0};
    $("#engraving").value=state.engraving;
    return;
@@ -455,21 +506,87 @@ if(window.Verax3D){
       labelEls[m.id].classList.toggle("hot",m.id===id)});},
     onPartLock:function(){syncPartsUI()},
     onPartRelease:function(){syncPartsUI()},
-    onFrame:function(){layoutLabels()}
+    onFrame:function(){layoutLabels();layoutHotspots()}
   }).then(function(ctrl){
     ctrl3d=ctrl;
     PART_META.forEach(function(m){stageEl.appendChild(labelEls[m.id])});
-    ctrl.update(colors());syncPartsUI();layoutLabels();
+    HOTSPOTS.forEach(function(h){stageEl.appendChild(hotspotEls[h.key||h.id])});
+    ctrl.update(colors());syncPartsUI();layoutLabels();layoutHotspots();
     setTimeout(function(){window.veraxToast("Your watch is in <b>nine pieces</b> — click a part and watch it lock home.");},700);
-  }).catch(function(){PART_META.forEach(function(m){stageEl.appendChild(labelEls[m.id])});});
+  }).catch(function(){PART_META.forEach(function(m){stageEl.appendChild(labelEls[m.id])});
+    HOTSPOTS.forEach(function(h){stageEl.appendChild(hotspotEls[h.key||h.id])});});
 }
 
+/* ---- exploded slider: 0% assembled, 100% fully separated ---- */
+var explodeRange=$("#explodeRange");
+explodeRange.addEventListener("input",function(){
+  var v=+explodeRange.value;
+  $("#explodeVal").textContent=v+"%";
+  if(ctrl3d)ctrl3d.setExplodeAmount(v/100);
+  PART_META.forEach(function(m){
+    labelEls[m.id].classList.toggle("locked",v<5&&ctrl3d&&ctrl3d.partProgress().states[m.id]);});
+  $("#asmState").textContent=v===0?"Assembled":v===100?"Fully exploded":"Exploding · "+v+"%";
+});
+function resetExplodeSlider(){
+  explodeRange.value=0;$("#explodeVal").textContent="0%";
+  if(ctrl3d)ctrl3d.setExplodeAmount(null);
+}
+$("#assembleAll").addEventListener("click",resetExplodeSlider);
+$("#explodeAll").addEventListener("click",function(){
+  explodeRange.value=100;$("#explodeVal").textContent="100%";});
+/* ---- cinematic close-up tour ---- */
+$("#tourBtn").addEventListener("click",function(){
+  if(!ctrl3d||!ctrl3d.cinematicTour)return;
+  resetExplodeSlider();
+  if(ctrl3d.partProgress().locked<9)ctrl3d.setAllParts(true,false);
+  ctrl3d.cinematicTour(function(name){
+    window.veraxToast("Cinematic close-up — <b>"+name+"</b>. Drag anytime to take over.");});
+});
+/* ---- component hotspots ---- */
+var HOTSPOTS=[
+ {id:"case",n:"1",name:"Case",anchor:[-.85,.55,.15],group:"caseOpts",
+  info:"Milled from one block, polished and brushed in alternating planes. Choose its material in step 01."},
+ {id:"dial",n:"2",name:"Dial & Markers",anchor:[-.55,-.62,.25],group:"dialOpts",
+  info:"Sunburst, lacquer or molten finish with diamond, baton, Arabic or Roman markers — steps 02 and 07."},
+ {id:"crown",n:"3",name:"Crown",anchor:[1.2,.32,.1],group:"caseOpts",
+  info:"Fluted grip, signed cap, sealed stem — your only handle on the calibre. It follows the case material."},
+ {id:"strapTop",n:"4",name:"Strap",anchor:[.42,1.62,.1],group:"strapMatOpts",
+  info:"Alligator, calf, rubber or bracelet — leather brings saddle stitching, keeper and pin buckle. Steps 03–04."},
+ {id:"case",n:"5",name:"Caseback",anchor:[.6,-.95,-.15],group:"casebackOpts",key:"caseback",
+  info:"Solid engraved with screws, or exhibition sapphire over the moving calibre — step 08, then Case Back view."}
+];
+var hotspotEls={};
+HOTSPOTS.forEach(function(h){
+  var b=document.createElement("button");b.type="button";b.className="hotspot";
+  b.textContent=h.n;b.setAttribute("aria-label","Inspect "+h.name);
+  b.addEventListener("click",function(){
+    HOTSPOTS.forEach(function(x){hotspotEls[x.key||x.id].classList.toggle("on",x===h);});
+    var info=$("#hotspotInfo");
+    info.innerHTML="<b>"+h.name+"</b><br>"+h.info;
+    info.classList.add("show");
+    var grp=document.getElementById(h.group);
+    if(grp){grp.classList.add("opt-focus");
+      setTimeout(function(){grp.classList.remove("opt-focus")},2200);}
+  });
+  stageEl.appendChild(b);hotspotEls[h.key||h.id]=b;
+});
+function layoutHotspots(){
+  if(!ctrl3d)return;
+  HOTSPOTS.forEach(function(h){
+    var el=hotspotEls[h.key||h.id];
+    var pos=ctrl3d.projectPart(h.id,h.anchor);
+    if(!pos||pos.behind){el.style.opacity="0";el.style.pointerEvents="none";return}
+    el.style.opacity="";el.style.pointerEvents="";el.style.left=pos.x+"px";el.style.top=pos.y+"px";
+  });
+}
 document.querySelectorAll("[data-view]").forEach(function(b){
   b.addEventListener("click",function(){
     document.querySelectorAll("[data-view]").forEach(function(x){x.classList.toggle("on",x===b)});
     if(ctrl3d&&ctrl3d.viewTo)ctrl3d.viewTo(b.dataset.view);
     if(b.dataset.view==="back")
-      window.veraxToast(state.engraving.trim()
+      window.veraxToast(CASEBACKS[state.casebackI].style==="exhibition"
+        ?"Exhibition sapphire — the <b>calibre itself</b>, barrel to balance, under glass."
+        :state.engraving.trim()
         ?"Case back — your engraving, <b>hand-cut</b> into the steel."
         :"Case back — add an engraving below and watch it appear here.");
   });
@@ -485,7 +602,8 @@ $("#saveBtn").addEventListener("click",function(){
   var saved=[];try{saved=JSON.parse(localStorage.getItem("verax_saved"))||[]}catch(e){}
   saved.push({id:"cfg-"+Date.now(),date:new Date().toISOString(),total:total(),price:total(),summary:summary(),
     config:{caseI:state.caseI,dialI:state.dialI,strapMatI:state.strapMatI,strapColI:state.strapColI,
-      bezelI:state.bezelI,handsI:state.handsI,engraving:state.engraving}});
+      bezelI:state.bezelI,handsI:state.handsI,markerI:state.markerI,
+      casebackI:state.casebackI,engraving:state.engraving}});
   try{localStorage.setItem("verax_saved",JSON.stringify(saved))}catch(e){}
   window.veraxToast("Configuration <b>saved</b> — "+money(total())+". Find it in your account.");
 });
@@ -497,6 +615,7 @@ $("#addCustom").addEventListener("click",function(){
   var c=colors();
   window.veraxCart.add({key:"custom-"+Date.now(),id:"custom",name:"VÉRAX Custom Studio",ref:"VX-CUSTOM",
     price:total(),qty:1,meta:summary(),engraving:state.engraving.trim(),
+    markerStyle:MARKERS[state.markerI].style,casebackStyle:CASEBACKS[state.casebackI].style,
     dial:c.dial,caseTone:c.caseTone,strap:c.strap,accent:c.accent});
   document.dispatchEvent(new CustomEvent("verax:cart"));
   window.veraxToast("Your <b>custom VÉRAX</b> ("+money(total())+") was added to the cart.");

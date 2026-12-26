@@ -289,7 +289,7 @@ window.veraxCart={
  count:function(){return cart.reduce(function(s,i){return s+i.qty},0)},
  total:function(){return cart.reduce(function(s,i){return s+i.qty*i.price},0)},
  add:function(item){var f=cart.filter(function(i){return i.key===item.key})[0];
-  if(f)f.qty+=item.qty||1;else cart.push({key:item.key,id:item.id||"",name:item.name,ref:item.ref||"",price:item.price,qty:item.qty||1,meta:item.meta||"",engraving:item.engraving||"",dial:item.dial,caseTone:item.caseTone,strap:item.strap,accent:item.accent});
+  if(f)f.qty+=item.qty||1;else cart.push({key:item.key,id:item.id||"",name:item.name,ref:item.ref||"",price:item.price,qty:item.qty||1,meta:item.meta||"",engraving:item.engraving||"",markerStyle:item.markerStyle||"",casebackStyle:item.casebackStyle||"",dial:item.dial,caseTone:item.caseTone,strap:item.strap,accent:item.accent});
   save("verax_cart",cart);syncCartUI();},
  setQty:function(key,q){cart.forEach(function(i){if(i.key===key)i.qty=Math.max(1,q)});save("verax_cart",cart);syncCartUI()},
  remove:function(key){cart=cart.filter(function(i){return i.key!==key});save("verax_cart",cart);syncCartUI()},
