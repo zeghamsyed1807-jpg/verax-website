@@ -178,7 +178,14 @@ function casebackTexture(THREE,o){
   x.font="600 "+(S*.11)+"px 'Cormorant Garamond',Georgia,serif";x.fillText("VÉRAX",C,C-S*.03);
   x.font="600 "+(S*.032)+"px Manrope,Arial,sans-serif";x.fillStyle="#C4C8D0";
   x.fillText("G E N È V E",C,C+S*.075);
-  var txt="ENGINEERED BEYOND TIME · SAPPHIRE · ";
+  if(o.engraving){
+    x.font="italic 600 "+(S*.052)+"px 'Cormorant Garamond',Georgia,serif";
+    x.fillStyle="#EBD29A";
+    x.fillText("\u201C"+o.engraving+"\u201D",C,C+S*.19);
+    x.font="600 "+(S*.024)+"px Manrope,Arial,sans-serif";x.fillStyle="#A79F8E";
+    x.fillText("H A N D   E N G R A V E D",C,C+S*.255);
+  }
+  var txt="ENGINEERED BEYOND TIME \u00B7 SAPPHIRE \u00B7 ";
   x.font="600 "+(S*.034)+"px Manrope,Arial,sans-serif";x.fillStyle="#D6B46A";
   for(var i=0;i<txt.length;i++){var a=i/txt.length*Math.PI*2;
     x.save();x.translate(C+Math.sin(a)*C*.76,C-Math.cos(a)*C*.76);x.rotate(a);
@@ -235,6 +242,49 @@ function flutedCylinder(THREE,r,h,flutes,amp,open){
   geo.computeVertexNormals();return geo;
 }
 
+/* ---------- strap surface textures (alligator / calf / rubber) ---------- */
+function strapTexture(THREE,kind,color){
+  var S=256,c=document.createElement("canvas");c.width=c.height=S;
+  var x=c.getContext("2d");
+  x.fillStyle=color;x.fillRect(0,0,S,S);
+  if(kind==="alligator"){
+    /* large irregular scale plates with dark seams + highlight */
+    var rows=5,cols=4;
+    for(var r=0;r<rows;r++)for(var q=0;q<cols;q++){
+      var w=S/cols,h=S/rows,px=q*w+(r%2?w*.28:0)-w*.14,py=r*h;
+      x.fillStyle="rgba(255,255,255,"+(0.05+((r+q)%3)*0.035)+")";
+      x.strokeStyle="rgba(0,0,0,.72)";x.lineWidth=5;
+      x.beginPath();
+      x.moveTo(px+6,py+h*.18);x.quadraticCurveTo(px+w*.5,py-4,px+w-6,py+h*.2);
+      x.quadraticCurveTo(px+w+2,py+h*.62,px+w*.72,py+h-5);
+      x.quadraticCurveTo(px+w*.34,py+h+3,px+8,py+h*.8);
+      x.quadraticCurveTo(px-3,py+h*.45,px+6,py+h*.18);
+      x.fill();x.stroke();
+      x.fillStyle="rgba(255,255,255,.10)";
+      x.beginPath();x.ellipse(px+w*.42,py+h*.36,w*.2,h*.12,-.5,0,7);x.fill();
+    }
+  }else if(kind==="rubber"){
+    for(var i=0;i<8;i++){
+      x.fillStyle=i%2?"rgba(255,255,255,.07)":"rgba(0,0,0,.28)";
+      x.fillRect(0,i*S/8,S,S/16);
+    }
+    x.fillStyle="rgba(0,0,0,.35)";
+    for(var j=0;j<40;j++)x.fillRect((j*53)%S,(j*97)%S,3,3);
+  }else{ /* calf grain */
+    for(var k=0;k<2600;k++){
+      x.fillStyle=k%2?"rgba(255,255,255,.05)":"rgba(0,0,0,.16)";
+      x.fillRect((k*73)%S,(k*149)%S,2.2,1.4);
+    }
+    x.strokeStyle="rgba(0,0,0,.12)";x.lineWidth=1;
+    for(var m=0;m<26;m++){x.beginPath();x.moveTo(0,m*10+((m*37)%7));
+      x.bezierCurveTo(S*.3,m*10+6,S*.7,m*10-6,S,m*10+3);x.stroke();}
+  }
+  var t=new THREE.CanvasTexture(c);
+  t.colorSpace=THREE.SRGBColorSpace;t.anisotropy=8;
+  t.wrapS=t.wrapT=THREE.RepeatWrapping;t.repeat.set(1.4,1.4);
+  return t;
+}
+
 /* ---------- materials ---------- */
 function materials(THREE,o,style){
   var caseT=o.caseTone||"#2A2D36";
@@ -246,11 +296,26 @@ function materials(THREE,o,style){
   var gold=metal(0xD8B26A,.16),goldPolished=metal(0xE3C078,.08);
   var steel=metal(0xB4BAC6,.3),steelPolished=metal(0xE8ECF2,.1);
   var dark=metal(0x2A2D36,.34);
-  var caseMat=goldCase?gold:darkCase?dark:steel;
-  var bezelMat=(style==="datejust")?goldPolished:caseMat;
+  /* real material variants (Studio): roughness/metalness/clearcoat differ,
+     not just colour */
+  var ceramic=new THREE.MeshPhysicalMaterial({color:0x17181D,metalness:.12,roughness:.26,
+    clearcoat:.85,clearcoatRoughness:.18,envMapIntensity:1.25});
+  var titanium=new THREE.MeshStandardMaterial({color:0x8E959F,metalness:.96,roughness:.52,envMapIntensity:1.0});
+  var dlc=new THREE.MeshStandardMaterial({color:0x33363F,metalness:.78,roughness:.58,envMapIntensity:.85});
+  var ceramicBracelet=new THREE.MeshPhysicalMaterial({color:0x101116,metalness:.15,roughness:.2,
+    clearcoat:.9,clearcoatRoughness:.14,envMapIntensity:1.35});
+  var caseVariants={ceramic:ceramic,titanium:titanium,steel:steelPolished,gold:gold,dlc:dlc};
+  var caseMat=caseVariants[o.caseMaterial]||(goldCase?gold:darkCase?dark:steel);
+  var bezelMat=(style==="datejust"&&!o.caseMaterial)?goldPolished:caseMat;
   var centerMat=(twoTone||goldCase)?goldPolished:steelPolished;
   var outerMat=darkCase?dark:steel;
   if(style==="diver"&&darkCase){outerMat=dark;centerMat=metal(0x3A3E48,.25);}
+  if(o.strapStyle==="titanium"){outerMat=titanium;centerMat=titanium;}
+  if(o.strapStyle==="ceramic"){outerMat=ceramicBracelet;centerMat=ceramicBracelet;}
+  if(o.caseMaterial==="gold"){centerMat=goldPolished;outerMat=gold;}
+  var strapKind=o.strapMaterial||(o.strapStyle==="rubber"?"rubber":"calf");
+  var strapTex=(o.strapStyle==="leather"||o.strapStyle==="rubber"||o.strapMaterial)
+    ?strapTexture(THREE,strapKind,o.strap||"#101116"):null;
   return {
     gold:gold,goldPolished:goldPolished,steel:steel,steelPolished:steelPolished,
     dark:dark,caseMat:caseMat,bezelMat:bezelMat,centerMat:centerMat,outerMat:outerMat,
@@ -263,8 +328,10 @@ function materials(THREE,o,style){
       transparent:true,opacity:.1,envMapIntensity:1.2,depthWrite:false}),
     plate:new THREE.MeshStandardMaterial({color:0x1C1F27,metalness:.85,roughness:.42,envMapIntensity:1}),
     handGold:new THREE.MeshStandardMaterial({color:0xE8C87E,metalness:.92,roughness:.18,envMapIntensity:1.5,emissive:0x2A1D05,emissiveIntensity:.6}),
-    strap:new THREE.MeshStandardMaterial({color:new THREE.Color(o.strap||"#101116"),metalness:.05,roughness:.82,envMapIntensity:.5}),
-    strapDark:new THREE.MeshStandardMaterial({color:new THREE.Color(o.strap||"#101116").multiplyScalar(.55),metalness:.05,roughness:.9,envMapIntensity:.4})
+    strap:new THREE.MeshStandardMaterial({map:strapTex,color:strapTex?0xFFFFFF:new THREE.Color(o.strap||"#101116"),
+      metalness:strapKind==="rubber"?.02:.06,roughness:strapKind==="alligator"?.48:strapKind==="rubber"?.92:.78,envMapIntensity:strapKind==="alligator"?.85:.5}),
+    strapDark:new THREE.MeshStandardMaterial({color:new THREE.Color(o.strap||"#101116").multiplyScalar(.55),metalness:.05,roughness:.9,envMapIntensity:.4}),
+    ceramic:ceramic,titanium:titanium,dlc:dlc
   };
 }
 
@@ -318,8 +385,10 @@ function buildWatch(THREE,o){
 
   /* ---- dial + applied markers ---- */
   var dialG=part("dial");
+  var dialFinish={lacquer:{m:.08,r:.16,e:1.15},molten:{m:.68,r:.3,e:1.25},
+    sunburst:{m:.42,r:.36,e:.95},matte:{m:.12,r:.62,e:.6}}[o.dialFinish]||{m:.35,r:.42,e:.8};
   var dialMat=new THREE.MeshStandardMaterial({map:dialTexture(THREE,o,style),
-    metalness:.35,roughness:.42,envMapIntensity:.8,
+    metalness:dialFinish.m,roughness:dialFinish.r,envMapIntensity:dialFinish.e,
     transparent:style==="skeleton",opacity:style==="skeleton"?.82:1});
   mesh(new THREE.CircleGeometry(.885,64),dialMat,dialG,0,0,.1);
   var dialSide=mesh(new THREE.CylinderGeometry(.885,.885,.035,64,1,true),M.dark,dialG,0,0,.085);
@@ -393,6 +462,7 @@ function buildWatch(THREE,o){
   handsG.add(hourPivot);handsG.add(minPivot);handsG.add(secPivot);
   var handsStyle=o.handsStyle||(style==="diver"?"mercedes":"baton");
   var handMat=handsStyle==="sword"?M.accent:M.handGold;
+  if(handsStyle==="sword"){hourPivot.scale.x=1.35;minPivot.scale.x=1.35;}
   if(handsStyle==="mercedes"){
     mesh(handGeo(THREE,.42,.075,.1),handMat,hourPivot);
     var merc=mesh(new THREE.TorusGeometry(.105,.032,14,40),M.goldPolished,hourPivot,0,.52,0);
@@ -405,6 +475,21 @@ function buildWatch(THREE,o){
       var frame=mesh(handGeo(THREE,hd[0],hd[1],.1),M.goldPolished,hd[2]);
       var cut=mesh(handGeo(THREE,hd[0]*.78,hd[1]*.45,.02),
         new THREE.MeshStandardMaterial({color:0x0B0C10,metalness:.4,roughness:.5}),hd[2],0,.05,.014);
+    });
+  }else if(handsStyle==="luminous"){
+    /* broad baton hands filled with luminous material, polished frame */
+    mesh(handGeo(THREE,.56,.13,.11),M.steelPolished,hourPivot);
+    mesh(handGeo(THREE,.82,.115,.12),M.steelPolished,minPivot);
+    mesh(handGeo(THREE,.48,.085,.02),M.lume,hourPivot,0,.03,.014);
+    mesh(handGeo(THREE,.72,.072,.02),M.lume,minPivot,0,.03,.014);
+  }else if(handsStyle==="dauphine"){
+    /* faceted dauphine: two angled halves, one bright one shaded */
+    [[.58,.1,hourPivot],[.84,.09,minPivot]].forEach(function(hd){
+      var left=mesh(handGeo(THREE,hd[0],hd[1],.1),M.goldPolished,hd[2]);
+      left.scale.x=.52;left.position.x=-hd[1]*.24;left.rotation.y=.32;
+      var right=mesh(handGeo(THREE,hd[0],hd[1],.1),
+        new THREE.MeshStandardMaterial({color:0x9A7A3E,metalness:1,roughness:.34,envMapIntensity:1.1}),hd[2]);
+      right.scale.x=.52;right.position.x=hd[1]*.24;right.rotation.y=-.32;
     });
   }else{
     mesh(handGeo(THREE,.55,.085,.11),handMat,hourPivot);
@@ -471,7 +556,7 @@ function buildWatch(THREE,o){
       var sideW=w*.31,midW=w*.38;
       [-1,1].forEach(function(s){
         mesh(roundedBox(THREE,sideW,h,.15,.05),M.outerMat,row,s*(midW/2+sideW/2),0,0);});
-      var oyster=(o.strapStyle==="oyster");
+      var oyster=(o.strapStyle==="oyster"||o.strapStyle==="titanium"||o.strapStyle==="ceramic");
       var centre=mesh(roundedBox(THREE,midW,h+.015,oyster?.15:.19,oyster?.035:.075),M.centerMat,row,0,0,oyster?.008:.022);
       /* polished bevel strip on centre link */
       mesh(new THREE.BoxGeometry(midW*.34,h*.8,.012),
@@ -568,6 +653,7 @@ function mount(el,opts,cfg){
     var baseY=(cfg.rotY||0)*Math.PI/180,baseX=(cfg.rotX||0)*Math.PI/180;
     var rotY=baseY,rotX=baseX,velY=0,velX=0,dragging=false,lastX=0,lastY=0,lastInteract=performance.now();
     var explodeT=0,explodeTarget=0,zoom=1,disposed=false,visible=true;
+    var viewTween=null; /* {y,x,z,fromY,fromX,fromZ,t} smooth camera move */
     /* per-part assembly state: asmT 0 = separated floating, 1 = locked in place */
     var partState={};
     function initParts(preserve){
@@ -596,7 +682,7 @@ function mount(el,opts,cfg){
     if(cfg.drag!==false&&cfg.interactive!==false){
       canvas.style.cursor="grab";canvas.style.touchAction="pan-y";
       canvas.addEventListener("pointerdown",function(e){
-        dragging=true;lastX=e.clientX;lastY=e.clientY;velY=velX=0;
+        dragging=true;viewTween=null;lastX=e.clientX;lastY=e.clientY;velY=velX=0;
         canvas.setPointerCapture(e.pointerId);canvas.style.cursor="grabbing";
         lastInteract=performance.now();});
       canvas.addEventListener("pointermove",function(e){
@@ -674,7 +760,17 @@ function mount(el,opts,cfg){
       emaDt=emaDt*.92+dt*1000*.08;
       if(PR>1&&emaDt>26){if(++slowFrames>90){PR=1;renderer.setPixelRatio(1);resize();}}
       else slowFrames=0;
-      if(!dragging){
+      if(viewTween&&!dragging){
+        viewTween.t=Math.min(1,viewTween.t+dt/1.15);
+        var ve=viewTween.t*viewTween.t*(3-2*viewTween.t);
+        /* shortest angular path */
+        var dy=((viewTween.y-viewTween.fromY+Math.PI)%(Math.PI*2)+Math.PI*2)%(Math.PI*2)-Math.PI;
+        rotY=viewTween.fromY+dy*ve;
+        rotX=viewTween.fromX+(viewTween.x-viewTween.fromX)*ve;
+        zoom=viewTween.fromZ+(viewTween.z-viewTween.fromZ)*ve;
+        velY=velX=0;lastInteract=performance.now();
+        if(viewTween.t>=1)viewTween=null;
+      }else if(!dragging){
         rotY+=velY;rotX+=velX;velY*=.94;velX*=.94;
         rotX=Math.max(-.75,Math.min(.75,rotX));
         if(autoRotate&&performance.now()-lastInteract>4200&&Math.abs(velY)<.0006){
@@ -760,7 +856,15 @@ function mount(el,opts,cfg){
         return{x:(v.x*.5+.5)*r.width,y:(-v.y*.5+.5)*r.height,behind:v.z>1};
       },
       rotateTo:function(yDeg,xDeg){rotY=yDeg*Math.PI/180;
-        if(xDeg!=null)rotX=xDeg*Math.PI/180;velY=velX=0;lastInteract=performance.now();},
+        if(xDeg!=null)rotX=xDeg*Math.PI/180;velY=velX=0;viewTween=null;lastInteract=performance.now();},
+      viewTo:function(name){
+        var V={front:{y:0,x:6,z:1},side:{y:76,x:10,z:1.08},back:{y:180,x:6,z:1.05},
+               threequarter:{y:-24,x:10,z:1}};
+        var v=V[name]||V.front;
+        viewTween={y:v.y*Math.PI/180,x:v.x*Math.PI/180,z:v.z,
+          fromY:rotY,fromX:rotX,fromZ:zoom,t:reduced?1:0};
+        velY=velX=0;lastInteract=performance.now();return name;},
+      getRotation:function(){return{y:rotY*180/Math.PI,x:rotX*180/Math.PI,zoom:zoom};},
       setZoom:function(z){zoom=z;},
       /* homepage assembly: cfgParts = [{id,dx,dy,dz,rot,win}] in 3D units */
       setAssembly:function(p,cfgParts,floatT){

@@ -34,7 +34,17 @@
 .swatch i{display:block;width:100%;height:100%;border-radius:50%}
 .swatch:hover{border-color:var(--gold-dim);transform:translateY(-2px)}
 .swatch.on{border-color:var(--gold);box-shadow:0 0 0 3px rgba(214,180,106,.18)}
-.opt-chips{display:flex;gap:10px;flex-wrap:wrap}</style></head><body><header class="nav"><a class="logo" href="index.html">VÉRA<span>X</span><small>ENGINEERED BEYOND TIME</small></a><nav class="nav-links"><a href="collections.html">Collections</a><a href="studio.html">Custom Studio</a><a href="engineering-lab.html">Engineering Lab</a><a href="our-story.html">Our Story</a><a href="journal.html">Journal</a><a href="contact.html">Contact</a></nav><div class="nav-icons"><button data-open-search>Search</button><a href="login.html" class="hide-m">Account</a><button data-open-cart>Cart <span class="cart-count">0</span></button><button class="menu-btn" aria-label="Menu">☰</button></div></header>
+.opt-chips{display:flex;gap:10px;flex-wrap:wrap}
+.comp-marker{position:absolute;z-index:7;width:26px;height:26px;border-radius:50%;border:1px solid var(--ice);background:rgba(5,6,8,.82);color:var(--ice);font-size:10px;font-weight:800;transform:translate(-50%,-50%);transition:background .3s,color .3s,box-shadow .3s;cursor:pointer}
+.comp-marker:hover,.comp-marker.on{background:var(--ice);color:#08090C;box-shadow:0 0 22px rgba(140,235,255,.65)}
+.comp-marker span{position:absolute;left:30px;top:50%;transform:translateY(-50%);white-space:nowrap;font-size:8.5px;letter-spacing:.22em;text-transform:uppercase;color:var(--titanium);pointer-events:none}
+.comp-marker.flip span{left:auto;right:30px}
+.reserve-wrap{margin-top:26px}
+.reserve-track{height:12px;border:1px solid var(--line2);border-radius:99px;overflow:hidden;background:rgba(255,255,255,.05)}
+.reserve-fill{height:100%;width:100%;background:linear-gradient(90deg,var(--gold),var(--gold-bright),var(--ice));transition:width .6s var(--ease-slow)}
+.reserve-meta{display:flex;justify-content:space-between;gap:12px;flex-wrap:wrap;margin-top:10px;font-size:11px;letter-spacing:.16em;text-transform:uppercase;color:var(--muted)}
+.reserve-wrap input[type=range]{width:100%;margin-top:16px;accent-color:var(--gold)}
+@media(max-width:560px){.comp-marker span{display:none}}</style></head><body><header class="nav"><a class="logo" href="index.html">VÉRA<span>X</span><small>ENGINEERED BEYOND TIME</small></a><nav class="nav-links"><a href="collections.html">Collections</a><a href="studio.html">Custom Studio</a><a href="engineering-lab.html">Engineering Lab</a><a href="our-story.html">Our Story</a><a href="journal.html">Journal</a><a href="contact.html">Contact</a></nav><div class="nav-icons"><button data-open-search>Search</button><a href="login.html" class="hide-m">Account</a><button data-open-cart>Cart <span class="cart-count">0</span></button><button class="menu-btn" aria-label="Menu">☰</button></div></header>
 <section class="page-hero"><div class="container"><div class="crumb"><a href="index.html">Home</a> / Engineering Lab</div><span class="eyebrow ice">The Engineering Lab</span><h1>Inside the <em>machine.</em></h1><p class="lead">Nine systems. 214 components. Tolerances measured in microns. Step inside a VÉRAX calibre — click a floating component and watch it fly home and lock — then pull the whole watch apart and rebuild it your way.</p><div style="display:flex;gap:14px;flex-wrap:wrap;margin-top:34px"><a class="btn" href="#exploded">Explore the Calibre</a><a class="btn ghost" href="studio.html">Build Your Own</a></div></div></section>
 <div class="marquee"><div class="marquee-track">28,800 VPH &nbsp;<b>✦</b>&nbsp; 214 COMPONENTS &nbsp;<b>✦</b>&nbsp; ±2 SECONDS / DAY &nbsp;<b>✦</b>&nbsp; 72-HOUR RESERVE &nbsp;<b>✦</b>&nbsp; 28,800 VPH &nbsp;<b>✦</b>&nbsp; 214 COMPONENTS &nbsp;<b>✦</b>&nbsp; ±2 SECONDS / DAY &nbsp;<b>✦</b>&nbsp; 72-HOUR RESERVE &nbsp;<b>✦</b>&nbsp;</div></div>
 <section class="section" id="exploded"><div class="container"><div class="sec-head reveal"><span class="eyebrow">Interactive Exploded View</span><h2>Pull time <em>apart.</em></h2><p class="lead">The calibre floats in nine real parts. Click any part — in the scene, on its label, or below — and it animates into place and locks. Click it again to release it. Edit dial, bezel, strap and hands live.</p></div>
@@ -46,7 +56,9 @@
 <div class="asm-meta"><span id="asmCount">0 / 9 parts locked</span><span id="asmState">Separated</span></div></div>
 <div style="position:relative;z-index:6;display:flex;gap:10px;justify-content:center;margin-top:18px;flex-wrap:wrap">
 <button class="btn small" id="assembleBtn">Assemble Watch</button>
+<button class="btn small ghost" id="sequenceBtn">Assembly Sequence</button>
 <button class="btn small ghost" id="explodeBtn">Explode Parts</button></div>
+<p class="mono muted" style="position:relative;z-index:6;text-align:center;margin-top:14px">NUMBERED MARKERS INSPECT THE MOVEMENT — BALANCE, ESCAPEMENT, BARREL, GEARS, CROWN</p>
 </div>
 <aside class="panel part-panel reveal d1"><span class="eyebrow ice" id="partKicker">Component 01 / 09</span><h3 id="partName"></h3><p class="muted" id="partDesc"></p><dl class="spec-list" style="margin-top:26px"><div><dt>Function</dt><dd id="partFn"></dd></div><div><dt>Material</dt><dd id="partMat"></dd></div><div><dt>Tolerance</dt><dd id="partTol" class="gold"></dd></div></dl><div style="display:flex;gap:10px;margin-top:28px"><button class="btn small ghost" id="prevPart">← Prev</button><button class="btn small ghost" id="nextPart">Next →</button>
 <button class="btn small" id="lockPartBtn">Lock This Part</button></div>
@@ -55,7 +67,15 @@
 <p class="opt-label">Bezel</p><div class="opt-chips" id="bezelOpts"></div>
 <p class="opt-label">Strap</p><div class="opt-chips" id="strapOpts"></div>
 <p class="opt-label">Hands</p><div class="opt-chips" id="handsOpts"></div>
-<p class="muted" style="font-size:13px;margin-top:18px">Edits apply to the live 3D calibre instantly — separated or assembled. Like the result? Build it for real in the <a class="gold" href="studio.html">Custom Studio</a>.</p></div></aside></div></div></section>
+<p class="muted" style="font-size:13px;margin-top:18px">Edits apply to the live 3D calibre instantly — separated or assembled. Like the result? Build it for real in the <a class="gold" href="studio.html">Custom Studio</a>.</p></div>
+<div class="reserve-wrap"><span class="eyebrow ice">Power Reserve</span>
+<div class="reserve-track" role="img" aria-label="Power reserve bar"><div class="reserve-fill" id="reserveFill"></div></div>
+<div class="reserve-meta"><span id="reserveHours">72 hours stored</span><span id="reserveDays">3.0 days</span></div>
+<input type="range" id="reserveRange" min="0" max="72" step="1" value="72" aria-label="Hours of power reserve remaining">
+<div style="display:flex;gap:10px;margin-top:12px;flex-wrap:wrap">
+<button class="btn small ghost" id="windBtn" type="button">Wind the Crown</button>
+<button class="btn small ghost" id="drainBtn" type="button">Simulate a Day</button></div>
+<p class="muted" style="font-size:13px;margin-top:12px">The mainspring stores energy as it is wound; the escapement spends it one tick at a time. A full 72-hour reserve carries the watch through a weekend off the wrist.</p></div></aside></div></div></section>
 <section class="section alt"><div class="container"><div class="sec-head center reveal"><span class="eyebrow">The Gear Train</span><h2>Energy, handed <em>wheel to wheel.</em></h2><p class="lead">From the mainspring barrel to the escape wheel, torque falls and speed rises at every mesh — a mechanical gearbox in miniature.</p></div>
 <div class="gears reveal" id="gearRow"></div><div class="stats reveal">
 <div class="stat"><div class="num">214</div><div class="lbl">Components</div><p class="sub">In a calibre 31.8 mm across</p></div>
@@ -82,7 +102,7 @@
 var cur=4,ctrl3d=null,labelEls={},chipEls={},celebrated=false;
 var stageEl=document.getElementById("stage3d");
 var labOpts={dial:"#0B0C10",caseTone:"#C4C8D0",strap:"#101116",accent:"#D6B46A",
-  collection:"heritage",bezelStyle:"fluted",handsStyle:"baton",strapStyle:"president"};
+  collection:"heritage",bezelStyle:"fluted",handsStyle:"dauphine",strapStyle:"titanium"};
 function showPart(i){cur=(i+PARTS.length)%PARTS.length;var p=PARTS[cur];
 partKicker.textContent='Component 0'+(cur+1)+' / 09';partName.textContent=p.name;partDesc.textContent=p.desc;
 partFn.textContent=p.fn;partMat.textContent=p.mat;partTol.textContent=p.tol;
@@ -159,8 +179,8 @@ function chipEdit(el,opts,key,partId){
     var idx=PARTS.findIndex(function(m){return m.id===partId});if(idx>=0)showPart(idx);
     veraxToast("<b>"+b.textContent+"</b> fitted to the calibre.");};});}
 chipEdit(bezelOpts,[["Fluted Gold","fluted"],["Smooth Polished","smooth"],["Ceramic Insert","insert"],["Gem-Set","gem"]],"bezelStyle","bezel");
-chipEdit(strapOpts,[["President","president"],["Oyster","oyster"],["Leather","leather"],["Rubber","rubber"]],"strapStyle","strapTop");
-chipEdit(handsOpts,[["Dauphine","baton"],["Mercedes","mercedes"],["Ice Sword","sword"],["Skeleton","skeleton"]],"handsStyle","hands");
+chipEdit(strapOpts,[["Titanium","titanium"],["Ceramic","ceramic"],["Alligator","leather"],["Rubber","rubber"]],"strapStyle","strapTop");
+chipEdit(handsOpts,[["Dauphine","dauphine"],["Luminous Baton","luminous"],["Ice Sword","sword"],["Skeleton","skeleton"]],"handsStyle","hands");
 /* ---- mount the real 3D calibre ---- */
 stageEl.insertAdjacentHTML("afterbegin",veraxWatchSVG(labOpts));
 if(window.Verax3D){
@@ -172,14 +192,82 @@ if(window.Verax3D){
       labelEls[m.id].classList.toggle("hot",m.id===id||j===cur)});},
     onPartLock:function(){syncPartsUI()},
     onPartRelease:function(){syncPartsUI()},
-    onFrame:function(){layoutLabels()}
+    onFrame:function(){layoutLabels();layoutMarkers()}
   }).then(function(ctrl){
     ctrl3d=ctrl;
     PARTS.forEach(function(m){stageEl.appendChild(labelEls[m.id])});
-    syncPartsUI();layoutLabels();
+    COMPONENTS.forEach(function(m){stageEl.appendChild(markerEls[m.id])});
+    syncPartsUI();layoutLabels();layoutMarkers();
     setTimeout(function(){veraxToast("Nine real parts, floating. <b>Click one</b> — it locks itself home.");},700);
-  }).catch(function(){/* SVG fallback stays */});
+  }).catch(function(){PARTS.forEach(function(m){stageEl.appendChild(labelEls[m.id])});COMPONENTS.forEach(function(m){stageEl.appendChild(markerEls[m.id])});});
 }
+/* ---- interactive movement component markers ---- */
+var COMPONENTS=[
+{id:"balance",n:"1",name:"Balance Wheel",anchor:[-.48,.42,.18],flip:false,
+ desc:"The watch's heartbeat. The balance wheel swings back and forth, its hairspring breathing in and out; each swing lets the escapement advance by one tooth. At 28,800 vibrations per hour it completes four full oscillations every second.",
+ fn:"Regulates timekeeping",mat:"Glucydur-style alloy, gold timing screws",tol:"Amplitude ~315\u00B0"},
+{id:"escapement",n:"2",name:"Escapement",anchor:[.08,-.08,.2],flip:false,
+ desc:"The gatekeeper. A toothed escape wheel and a rocking pallet fork with two ruby stones meter out the mainspring's energy in equal ticks — and give the balance a small push each time to keep it swinging.",
+ fn:"Meters energy, tick by tick",mat:"Silicon-style wheel, ruby pallets",tol:"One tooth per beat"},
+{id:"barrel",n:"3",name:"Mainspring Barrel",anchor:[-.36,-.34,.18],flip:true,
+ desc:"The fuel tank. Inside this drum a coiled steel mainspring is wound tight by the crown or the automatic rotor. As it slowly unwinds over 72 hours, its teeth drive the whole gear train.",
+ fn:"Stores 72 hours of energy",mat:"Blued steel spring, brass drum",tol:"Torque falls as it unwinds"},
+{id:"geartrain",n:"4",name:"Gear Train",anchor:[.4,.32,.18],flip:true,
+ desc:"A mechanical gearbox. Wheel meshes with pinion again and again: torque falls, speed rises, until the slow turn of the barrel becomes the fast tick of the escape wheel and the steady sweep of the hands. Adjacent wheels always counter-rotate.",
+ fn:"Transmits & multiplies speed",mat:"Gold wheels, steel pinions",tol:"Ratios set by tooth counts"},
+{id:"crowncomp",n:"5",name:"Crown & Winding",anchor:[1.18,0,.1],flip:true,
+ desc:"Your only handle on the machine. Turning the crown winds the mainspring through the winding pinion; pulling it out engages the setting works to move the hands. Gaskets around its stem help seal the case.",
+ fn:"Winds & sets the watch",mat:"Fluted metal, sealed stem",tol:"Torque-tested rotations"}];
+var markerEls={},activeComp=null;
+COMPONENTS.forEach(function(m){
+  var b=document.createElement("button");b.type="button";
+  b.className="comp-marker"+(m.flip?" flip":"");
+  b.innerHTML=m.n+"<span>"+m.name+"</span>";
+  b.setAttribute("aria-label","Inspect "+m.name);
+  b.addEventListener("click",function(){showComponent(m);});
+  stageEl.appendChild(b);markerEls[m.id]=b;});
+function showComponent(m){
+  activeComp=m.id;
+  COMPONENTS.forEach(function(x){markerEls[x.id].classList.toggle("on",x.id===m.id);});
+  partKicker.textContent="Movement Component "+m.n+" / 05";
+  partName.textContent=m.name;partDesc.textContent=m.desc;
+  partFn.textContent=m.fn;partMat.textContent=m.mat;partTol.textContent=m.tol;
+  veraxToast("<b>"+m.name+"</b> — inspection open.");
+}
+function layoutMarkers(){
+  if(!ctrl3d)return;
+  COMPONENTS.forEach(function(m){
+    var el=markerEls[m.id];
+    var part=m.id==="crowncomp"?"crown":"movement";
+    var pos=ctrl3d.projectPart(part,m.anchor);
+    if(!pos||pos.behind){el.style.opacity="0";el.style.pointerEvents="none";return}
+    el.style.opacity="";el.style.pointerEvents="";el.style.left=pos.x+"px";el.style.top=pos.y+"px";});}
+/* ---- power reserve visualization ---- */
+var reserveH=72;
+function renderReserve(){
+  reserveFill.style.width=Math.round(reserveH/72*100)+"%";
+  reserveHours.textContent=reserveH+" hours stored";
+  reserveDays.textContent=(reserveH/24).toFixed(1)+" days"+(reserveH===0?" — stopped":"");
+  reserveRange.value=reserveH;}
+reserveRange.addEventListener("input",function(){reserveH=+reserveRange.value;renderReserve();});
+windBtn.onclick=function(){reserveH=72;renderReserve();
+  veraxToast("Crown wound — mainspring at <b>full 72 hours</b>.");};
+drainBtn.onclick=function(){reserveH=Math.max(0,reserveH-24);renderReserve();
+  veraxToast(reserveH>0?"One day passes — <b>"+reserveH+" hours</b> remain."
+    :"Reserve spent — the balance <b>stops</b>. Wind the crown.");};
+renderReserve();
+/* ---- guided assembly sequence ---- */
+var SEQ=["movement","dial","hands","bezel","crystal","case","crown","strapTop","strapBottom"];
+sequenceBtn.onclick=function(){
+  if(!ctrl3d)return;
+  ctrl3d.setAllParts(false,false);syncPartsUI();
+  veraxToast("Assembly sequence — watch each system <b>lock in order</b>.");
+  SEQ.forEach(function(id,i){
+    setTimeout(function(){
+      var idx=PARTS.findIndex(function(m){return m.id===id});
+      if(idx>=0)showPart(idx);
+      ctrl3d.setPart(id,true);
+    },650+i*850);});};
 function gearSVG(r,t,c,d,rev){var p='',i,a;for(i=0;i<t;i++){a=i/t*Math.PI*2;p+='M'+(100+Math.cos(a)*r)+' '+(100+Math.sin(a)*r)+'L'+(100+Math.cos(a)*(r+13))+' '+(100+Math.sin(a)*(r+13))+' ';}
 return '<svg class="gear-svg'+(rev?' rev':'')+'" style="--d:'+d+'s;width:'+(r*2.7)+'px" viewBox="0 0 200 200"><circle cx="100" cy="100" r="'+r+'" fill="none" stroke="'+c+'" stroke-width="9"/><path d="'+p+'" stroke="'+c+'" stroke-width="7"/><circle cx="100" cy="100" r="'+(r*.42)+'" fill="none" stroke="'+c+'" stroke-width="5"/><circle cx="100" cy="100" r="7" fill="'+c+'"/></svg>';}
 gearRow.innerHTML=gearSVG(62,16,'#D6B46A',18,0)+gearSVG(44,12,'#8CEBFF',11,1)+gearSVG(54,14,'#C4C8D0',14,0)+gearSVG(34,10,'#D6B46A',7,1)+gearSVG(26,9,'#8CEBFF',4.5,0);
