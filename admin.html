@@ -306,7 +306,7 @@ function emptyData(){
  return clone(DEFAULTS);
 }
 function setupError(dataset){
- return new Error("Setup needed: run admin-setup.sql in Supabase first ("+dataset+" table is not available yet). Nothing was saved.");
+ return new Error("Setup needed: run admin-setup.sql first ("+dataset+" table is not available yet). Nothing was saved.");
 }
 function isLive(key){return S.sources[key]==="live"}
 function anySetup(){return Object.keys(S.sources).some(function(k){return S.sources[k]==="setup"})}
@@ -506,13 +506,10 @@ function downloadCSV(name,rows){
  toast("CSV exported: <b>"+esc(name)+"</b>");
 }
 function bannerHTML(){
- if(!anySetup()){
-  return "<div class='banner live'><span>●</span><div><b>LIVE DATA.</b> "+
-   "Connected to the database — only real customers, orders and products are shown. Edits save online.</div></div>";
- }
+ if(!anySetup()){ return ""; }
  var missing=Object.keys(S.sources).filter(function(k){return S.sources[k]==="setup"});
  return "<div class='banner'><span>◆</span><div><b>SETUP NEEDED</b> for: "+esc(missing.join(", "))+
-  ". Run <b>admin-setup.sql</b> once in Supabase → SQL Editor → New query, then reload this panel. "+
+  ". Run <b>admin-setup.sql</b> once in SQL Editor → New query, then reload this panel. "+
   "No demo data is shown — those sections stay empty until the database is ready.</div></div>";
 }
 function emptyHTML(title,sub){
@@ -607,7 +604,7 @@ function periodTabs(){
 var NAV=[
  ["Overview",[["dashboard","◈","Dashboard"],["analytics","↗","Analytics"],["notifications","♪","Notifications"]]],
  ["Commerce",[["products","◇","Products"],["inventory","▦","Inventory"],["orders","▤","Orders"],
-   ["customers","◎","Customers"],["collections","❖","Collections"],["discounts","%","Discounts"],
+   ["customers","◎","CRM"],["collections","❖","Collections"],["discounts","%","Discounts"],
    ["reviews","★","Reviews"]]],
  ["Maison",[["content","✎","Website Content"],["settings","⚙","System Settings"]]],
  ["Security",[["users","♟","Admin Users"],["security","⛨","Security Center"],
@@ -615,7 +612,7 @@ var NAV=[
 ];
 var TITLES={dashboard:"Dashboard",analytics:"Analytics & Reports",notifications:"Notifications",
  products:"Products",productEdit:"Product Editor",inventory:"Inventory",orders:"Orders",
- customers:"Customers",collections:"Collections & Categories",discounts:"Discounts & Promotions",
+ customers:"Customers · CRM",collections:"Collections & Categories",discounts:"Discounts & Promotions",
  reviews:"Reviews & Feedback",content:"Website Content Manager",settings:"System Settings",
  users:"Admin Users & Permissions",security:"Security Center",activity:"Activity Logs",
  profile:"Profile & Account"};
