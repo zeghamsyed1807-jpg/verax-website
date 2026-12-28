@@ -1543,7 +1543,9 @@ function viewSecurity(){
    "<div class='list-row'><span class='mut'>Idle sign-out</span><span>60 minutes</span></div>"+
    "<div class='list-row'><span class='mut'>Two-factor authentication</span>"+
     "<span class='tag amber'>Not enabled (owner choice)</span></div>"+
-   "<div class='row' style='margin-top:18px'>"+
+   "<div id='vxCaptcha' class='vx-captcha' style='margin:0 0 14px'></div>"+
+   "<p class='dim small' id='vxCaptchaHint' style='margin:0 0 14px'>Complete the security check, then send the reset email.</p>"+
+   "<div class='row'>"+
     "<button class='btn ghost sm' data-act='reset-password' type='button'>Send Password Reset Email</button>"+
     "<button class='btn danger sm' data-act='sign-out' type='button'>Sign Out Everywhere Here</button>"+
    "</div>"+
@@ -1671,6 +1673,8 @@ function viewProfile(){
   "<div class='panel'><h3>Account security</h3>"+
    "<p class='mut' style='margin-bottom:18px'>Password changes go through the secure email reset flow. "+
    "Never share your admin password in chat or screenshots.</p>"+
+   "<div id='vxCaptcha' class='vx-captcha' style='margin:0 0 14px'></div>"+
+   "<p class='dim small' id='vxCaptchaHint' style='margin:0 0 14px'>Complete the security check, then send the reset email.</p>"+
    "<div class='row'><button class='btn ghost' data-act='reset-password' type='button'>Send Password Reset Email</button>"+
    "<button class='btn danger' data-act='sign-out' type='button'>Sign Out</button></div></div>"+
  "</div>";
@@ -1686,6 +1690,7 @@ function render(){
  var fn=VIEWS[S.view]||viewDashboard;
  $("#view").innerHTML=fn();
  bindView();
+ if(document.getElementById("vxCaptcha")&&window.VeraxAuth)window.VeraxAuth.mountCaptcha();
 }
 function bindView(){
  var pq=$("#prodQ");
@@ -1774,7 +1779,8 @@ document.addEventListener("click",function(e){
  }
  else if(act==="reset-password"){
   if(!S.user)return;
-  window.VeraxAuth.resetPassword(S.user.email).then(function(){
+  var token;try{token=window.VeraxAuth.requireCaptchaToken()}catch(err){toast(err.message,true);return}
+  window.VeraxAuth.resetPassword(S.user.email,token).then(function(){
    toast("Password reset email sent to <b>"+esc(S.user.email)+"</b>.");
   }).catch(function(){
    toast("Could not send reset email right now — the provider may be rate-limiting email. Wait and try once.");

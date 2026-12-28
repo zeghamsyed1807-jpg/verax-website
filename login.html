@@ -27,6 +27,7 @@
 <div class="field"><label>Email</label><input class="input" id="liEmail" type="email" required placeholder="you@example.com" autocomplete="email"><div class="error-msg">Please enter a valid email address.</div></div><div class="field"><label>Password</label><div class="pw-wrap"><input class="input" id="liPw" type="password" required placeholder="Your password" autocomplete="current-password"><button class="pw-toggle" type="button" data-show="#liPw">Show</button></div><div class="error-msg">This field is required.</div></div>
 <div class="auth-row"><label class="check"><input type="checkbox" id="remember" checked> Remember me</label>
 <button type="button" class="icon-btn" id="forgotBtn">Forgot password?</button></div>
+<div class="field"><label>Security Check</label><div id="vxCaptcha" class="vx-captcha"></div><div class="hint" id="vxCaptchaHint">Please complete the security check.</div></div>
 <button class="btn block" type="submit">Sign In</button>
 <p class="muted" style="font-size:12.5px;margin-top:16px">Secure sign-in powered by Supabase Auth. Your account, orders and saved configurations follow you on any device.</p>
 </form>
@@ -43,7 +44,8 @@ document.querySelectorAll("[data-show]").forEach(function(b){b.onclick=function(
 document.getElementById("forgotBtn").onclick=function(){
  var email=document.getElementById("liEmail").value.trim();
  if(!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)){veraxToast("Enter your <b>email</b> above first, then tap Forgot password.");return}
- VeraxAuth.resetPassword(email).then(function(){
+ var token;try{token=VeraxAuth.requireCaptchaToken()}catch(err){veraxToast(err.message);return}
+ VeraxAuth.resetPassword(email,token).then(function(){
   veraxToast("If an account exists for that email, a <b>password reset link</b> is on its way.");
  }).catch(function(err){veraxToast(err.message||"Could not send reset email.")});};
 document.querySelectorAll("[data-social]").forEach(function(b){b.onclick=function(){veraxToast("<b>"+b.dataset.social+" sign-in</b> is not enabled yet — please use email and password.")}});
@@ -51,8 +53,9 @@ document.getElementById("loginForm").addEventListener("submit",function(e){e.pre
  if(!veraxValidate(this)){veraxToast("Please complete the highlighted fields.");return}
  var email=document.getElementById("liEmail").value.trim();
  var pw=document.getElementById("liPw").value;
+ var token;try{token=VeraxAuth.requireCaptchaToken()}catch(err){veraxToast(err.message);return}
  var btn=this.querySelector("[type=submit]");btn.disabled=true;btn.textContent="Signing In\u2026";
- VeraxAuth.signIn(email,pw).then(function(r){
+ VeraxAuth.signIn(email,pw,token).then(function(r){
   veraxToast("Welcome back, <b>"+VeraxAuth.displayName(r.user)+"</b>.");
   setTimeout(function(){location.href=VeraxAuth.safeNext("account.html")},700);
  }).catch(function(err){
@@ -60,6 +63,7 @@ document.getElementById("loginForm").addEventListener("submit",function(e){e.pre
   veraxToast(/invalid/i.test(err.message)?"Wrong email or password. New here? <b>Create an account</b> first.":err.message);
  });});
 /* already signed in? go straight to the account */
+VeraxAuth.mountCaptcha();
 VeraxAuth.getSession().then(function(s){if(s)location.replace(VeraxAuth.safeNext("account.html"))});
 </script>
 </body></html>

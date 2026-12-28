@@ -27,6 +27,7 @@
 <div class="strength"><i id="strengthBar"></i></div><div class="hint" id="strengthHint">Use 10+ characters with upper/lowercase, a number and a symbol.</div><div class="error-msg">Password must be at least 10 characters with upper/lowercase, a number and a symbol.</div></div>
 <div class="field"><label>Confirm Password</label><input class="input" id="rgPw2" type="password" required data-match="#rgPw" placeholder="Repeat your password" autocomplete="new-password"><div class="error-msg">Passwords do not match.</div></div>
 <div class="field"><label class="check"><input type="checkbox" id="rgTerms" required> I agree to the <a class="gold" href="terms.html" target="_blank" rel="noopener">Terms of Sale</a> and <a class="gold" href="privacy.html" target="_blank" rel="noopener">Privacy Policy</a>.</label><div class="error-msg">Please accept the terms to continue.</div></div>
+<div class="field"><label>Security Check</label><div id="vxCaptcha" class="vx-captcha"></div><div class="hint" id="vxCaptchaHint">Please complete the security check.</div></div>
 <button class="btn block" type="submit">Create Account</button>
 <p class="muted" style="font-size:12.5px;margin-top:16px">Your real VÉRAX account, secured by Supabase Auth — private previews, order tracking and saved configurations on any device.</p>
 </form>
@@ -52,8 +53,9 @@ document.getElementById("registerForm").addEventListener("submit",function(e){e.
  if(!veraxValidate(this)){veraxToast("Please complete the highlighted fields.");return}
  var name=document.getElementById("rgName").value.trim(),email=document.getElementById("rgEmail").value.trim();
  var pw=document.getElementById("rgPw").value;
+ var token;try{token=VeraxAuth.requireCaptchaToken()}catch(err){veraxToast(err.message);return}
  var btn=this.querySelector("[type=submit]");btn.disabled=true;btn.textContent="Creating Account\u2026";
- VeraxAuth.signUp(name,email,pw).then(function(r){
+ VeraxAuth.signUp(name,email,pw,token).then(function(r){
   if(r.needsEmailConfirm){
    veraxToast("Account created. <b>Check your email</b> to confirm, then sign in.");
    setTimeout(function(){location.href="login.html"},1600);
@@ -65,5 +67,6 @@ document.getElementById("registerForm").addEventListener("submit",function(e){e.
   btn.disabled=false;btn.textContent="Create Account";
   veraxToast(/already|registered/i.test(err.message)?"This email already has an account \u2014 <b>sign in</b> instead.":err.message);
  });});
+VeraxAuth.mountCaptcha();
 </script>
 </body></html>

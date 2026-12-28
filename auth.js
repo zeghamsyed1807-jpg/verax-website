@@ -148,6 +148,7 @@
     if(/invalid login credentials/i.test(m)) return new Error("Wrong email or password.");
     if(/email not confirmed/i.test(m)) return new Error("Please confirm your email first — check your inbox.");
     if(/rate limit|too many/i.test(m)) return new Error("Too many attempts. Please wait and try again.");
+    if(/captcha/i.test(m)) return new Error("Security check failed. Please complete it again and retry.");
     if(/already registered|already exists/i.test(m)) return new Error("This email already has an account — sign in instead.");
     if(/password/i.test(m)) return new Error("Password does not meet the security policy (10+ characters, mixed case, number, symbol).");
     return new Error("Something went wrong. Please try again.");
@@ -167,29 +168,138 @@
      No TOTP/AAL2 gate. Other protections remain: confirmed admin email,
      strong password policy, login throttle, idle sign-out, RLS. */
 
+
+  /* ---------- Cloudflare Turnstile CAPTCHA ----------
+     Site key is public by design; the secret key lives only in the
+     Supabase dashboard (Authentication -> Bot and Abuse Protection).
+     Order matters: this widget code must be live BEFORE CAPTCHA is
+     switched on in Supabase, or every login would be refused.
+     While CAPTCHA is still off in Supabase, GoTrue ignores the token,
+     so sending it early is safe. */
+  var TURNSTILE_SITE_KEY = "0x4AAAAAAHFkDbDmWihuWXGB";
+  var CAPTCHA_HOST = "verax-website-nine.vercel.app";
+  var captchaWidgetId = null, captchaTokenValue = "", captchaScriptLoading = false;
+
+  function captchaUsableHere() {
+    var h = (location.hostname || "").toLowerCase();
+    return h === CAPTCHA_HOST || h.slice(-(CAPTCHA_HOST.length + 1)) === "." + CAPTCHA_HOST;
+  }
+  function captchaHint(text) {
+    var el = document.getElementById("vxCaptchaHint");
+    if (el) el.textContent = text;
+  }
+  function injectCaptchaStyle() {
+    if (document.getElementById("vxCaptchaStyle")) return;
+    var st = document.createElement("style");
+    st.id = "vxCaptchaStyle";
+    st.textContent =
+      ".vx-captcha{min-height:65px;max-width:100%;overflow:hidden}" +
+      ".vx-captcha iframe{max-width:100%}" +
+      ".vx-captcha-note{border:1px solid rgba(214,180,106,.45);color:#D6B46A;" +
+      "padding:12px 14px;font-size:12.5px;line-height:1.5;background:rgba(214,180,106,.06)}";
+    document.head.appendChild(st);
+  }
+  /* Render the widget into #vxCaptcha (login / register / admin profile).
+     On any other hostname (local file, localhost, preview) Turnstile would
+     refuse with a hostname error, so show a clear note instead and let the
+     form submit without a token — that works while Supabase CAPTCHA is off,
+     and the live site is where the check is enforced. */
+  function mountCaptcha() {
+    var box = document.getElementById("vxCaptcha");
+    if (!box || captchaWidgetId !== null) return;
+    injectCaptchaStyle();
+    if (!captchaUsableHere()) {
+      box.innerHTML = '<div class="vx-captcha-note">Security check runs on the live website ' +
+        '(verax-website-nine.vercel.app). On this local copy it is skipped.</div>';
+      captchaHint("");
+      return;
+    }
+    var render = function () {
+      if (!window.turnstile || captchaWidgetId !== null) return;
+      try {
+        captchaWidgetId = window.turnstile.render(box, {
+          sitekey: TURNSTILE_SITE_KEY,
+          theme: "dark",
+          size: "flexible",
+          callback: function (token) {
+            captchaTokenValue = token || "";
+            captchaHint("Security check complete.");
+          },
+          "expired-callback": function () {
+            captchaTokenValue = "";
+            captchaHint("Security check expired — please complete it again.");
+          },
+          "error-callback": function () {
+            captchaTokenValue = "";
+            captchaHint("Security check hit a problem — it will retry automatically. If it stays stuck, refresh the page.");
+            setTimeout(resetCaptcha, 1500);
+          }
+        });
+      } catch (e) {
+        captchaHint("Security check could not load. Check your internet, then try again.");
+      }
+    };
+    if (window.turnstile) { render(); return; }
+    if (captchaScriptLoading) return;
+    captchaScriptLoading = true;
+    var sc = document.createElement("script");
+    sc.src = "https://challenges.cloudflare.com/turnstile/v0/api.js?render=explicit";
+    sc.async = true; sc.defer = true;
+    sc.onload = render;
+    sc.onerror = function () {
+      captchaScriptLoading = false;
+      captchaHint("Security check could not load. Check your internet, then tap the box above to retry.");
+      box.style.cursor = "pointer";
+      box.onclick = function () { box.onclick = null; box.style.cursor = ""; mountCaptcha(); };
+    };
+    document.head.appendChild(sc);
+  }
+  function resetCaptcha() {
+    captchaTokenValue = "";
+    if (window.turnstile && captchaWidgetId !== null) {
+      try { window.turnstile.reset(captchaWidgetId); } catch (e) {}
+    }
+  }
+  /* Token for the next auth call. Returns "" where the widget cannot run
+     (local copy). Throws a friendly error when the live widget is present
+     but not completed yet, so the form stops before submitting. */
+  function requireCaptchaToken() {
+    if (!captchaUsableHere()) return "";
+    if (!captchaTokenValue) {
+      throw new Error("Please complete the security check first.");
+    }
+    return captchaTokenValue;
+  }
+  function captchaBody(body, token) {
+    if (token) body.gotrue_meta_security = { captcha_token: token };
+    return body;
+  }
+
   /* ---------- public API ---------- */
-  function signUp(name, email, password) {
+  function signUp(name, email, password, captchaToken) {
     var pwErr=validatePassword(password);
     if(pwErr) return Promise.reject(new Error(pwErr));
     try{throttleCheck("signup");}catch(e){return Promise.reject(e);}
     return api("/auth/v1/signup", {
-      body: { email: email, password: password, data: { full_name: name } }
+      body: captchaBody({ email: email, password: password, data: { full_name: name } }, captchaToken)
     }).then(function (data) {
+      resetCaptcha(); /* tokens are single-use */
       var session = storeAuthResponse(data);
       return { user: (data && data.user) || null, session: session,
                needsEmailConfirm: !session };
-    }).catch(function(err){throttleFail("signup");throw safeAuthError(err);});
+    }).catch(function(err){resetCaptcha();throttleFail("signup");throw safeAuthError(err);});
   }
 
-  function signIn(email, password) {
+  function signIn(email, password, captchaToken) {
     try{throttleCheck("login");}catch(e){return Promise.reject(e);}
     return api("/auth/v1/token?grant_type=password", {
-      body: { email: email, password: password }
+      body: captchaBody({ email: email, password: password }, captchaToken)
     }).then(function (data) {
+      resetCaptcha();
       var session = storeAuthResponse(data);
       throttleOk("login");
       return { user: session && session.user, session: session };
-    }).catch(function(err){throttleFail("login");throw safeAuthError(err);});
+    }).catch(function(err){resetCaptcha();throttleFail("login");throw safeAuthError(err);});
   }
 
   function signOut() {
@@ -198,11 +308,12 @@
       .then(done, done); // clear locally even if the network call fails
   }
 
-  function resetPassword(email) {
+  function resetPassword(email, captchaToken) {
     try{throttleCheck("reset");}catch(e){return Promise.resolve(null);}
     throttleFail("reset"); /* count every request, success or not */
-    return api("/auth/v1/recover", { body: { email: email } })
-      .then(function(){return null;},function(){return null;});
+    return api("/auth/v1/recover", { body: captchaBody({ email: email }, captchaToken) })
+      .then(function(){resetCaptcha();return null;},
+            function(){resetCaptcha();return null;});
   }
 
   function refreshSession() {
@@ -401,6 +512,9 @@
     signIn: signIn,
     signOut: signOut,
     resetPassword: resetPassword,
+    mountCaptcha: mountCaptcha,
+    resetCaptcha: resetCaptcha,
+    requireCaptchaToken: requireCaptchaToken,
     getSession: getSession,
     getUser: getUser,
     getProfile: getProfile,
