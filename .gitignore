@@ -3,3 +3,12 @@
 *.pem
 *.key
 .DS_Store
+
+# Internal files — laptop par rahen, website/GitHub par nahi
+SECURITY-AUDIT.txt
+AUDIT.txt
+NOTES.txt
+MISSING-LIST.txt
+admin-setup.sql
+security.sql
+setup.sql
