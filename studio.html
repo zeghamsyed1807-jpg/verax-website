@@ -500,7 +500,7 @@ stageEl.insertAdjacentHTML("afterbegin",window.veraxWatchSVG(colors()));
 if(window.Verax3D){
   window.Verax3D.mount(stageEl,colors(),{
     partsMode:true,pickParts:true,startSeparated:false,camZ:(window.innerWidth<700?16.5:11.2),rotY:-14,rotX:6,
-    autoRotate:false,wheelZoom:true,
+    autoRotate:false,wheelZoom:false,
     onPartClick:togglePart,
     onPartHover:function(id){PART_META.forEach(function(m){
       labelEls[m.id].classList.toggle("hot",m.id===id)});},
@@ -522,14 +522,14 @@ var explodeRange=$("#explodeRange");
 explodeRange.addEventListener("input",function(){
   var v=+explodeRange.value;
   $("#explodeVal").textContent=v+"%";
-  if(ctrl3d)ctrl3d.setExplodeAmount(v/100);
+  if(ctrl3d){ctrl3d.setExplodeAmount(v/100);ctrl3d.setZoom(1-(v/100)*.3);}
   PART_META.forEach(function(m){
     labelEls[m.id].classList.toggle("locked",v<5&&ctrl3d&&ctrl3d.partProgress().states[m.id]);});
   $("#asmState").textContent=v===0?"Assembled":v===100?"Fully exploded":"Exploding · "+v+"%";
 });
 function resetExplodeSlider(){
   explodeRange.value=0;$("#explodeVal").textContent="0%";
-  if(ctrl3d)ctrl3d.setExplodeAmount(null);
+  if(ctrl3d){ctrl3d.setExplodeAmount(null);ctrl3d.setZoom(1);}
 }
 $("#assembleAll").addEventListener("click",resetExplodeSlider);
 $("#explodeAll").addEventListener("click",function(){
@@ -627,13 +627,13 @@ window.veraxBind(document);window.veraxReveal(document);
 </script>
 <style id="vx-simple-css">
 /* ===== VÉRAX Studio — simple: words, one panel, price + buy ===== */
-body.vx-min{overflow:hidden}
+html:has(body.vx-min),body.vx-min{overflow:hidden;overscroll-behavior:none}
 body.vx-min .page-hero,body.vx-min .footer,body.vx-min .sec-head,
 body.vx-min .vx-old,body.vx-min #presetRow{display:none!important}
 body.vx-min .section.studio{padding:0!important}
 body.vx-min .section.studio>.container{width:100%;max-width:none;padding:0;margin:0}
 .vx-shell{position:relative;margin-top:92px;height:calc(100dvh - 92px);display:grid;
-  grid-template-columns:1fr 236px;grid-template-rows:1fr 78px;
+  grid-template-columns:minmax(0,1fr) 236px;grid-template-rows:minmax(0,1fr) 78px;
   grid-template-areas:"stage rail" "bar bar"}
 .vx-stage-wrap{grid-area:stage;position:relative;min-height:0}
 .vx-stage-wrap .preview-stage{height:100%;padding:6px 10px;border:0;
@@ -651,7 +651,7 @@ body.vx-min .section.studio>.container{width:100%;max-width:none;padding:0;margi
   font-size:12.5px;font-weight:600;cursor:pointer;padding:4px 2px;transition:color .25s}
 .vx-tools button:hover{color:var(--gold-bright)}
 /* side column — big word buttons */
-.vx-rail{grid-area:rail;display:flex;flex-direction:column;justify-content:center;gap:7px;
+.vx-rail{grid-area:rail;min-height:0;overflow-y:auto;overscroll-behavior:contain;scrollbar-width:thin;display:flex;flex-direction:column;justify-content:center;gap:7px;
   padding:16px 14px;border-left:1px solid var(--line2);background:rgba(8,9,12,.72);z-index:20}
 .vx-rail-head{margin:0 2px 8px}
 .vx-rail-head b{display:block;font-family:var(--serif);font-size:23px;font-weight:600;color:var(--ivory)}
@@ -669,7 +669,7 @@ body.vx-min .section.studio>.container{width:100%;max-width:none;padding:0;margi
 .vx-rail .vx-words span{display:block;font-size:11.5px;color:var(--muted);line-height:1.35;margin-top:1px}
 /* one options panel */
 .vx-panel{scrollbar-width:thin;position:absolute;top:16px;right:252px;z-index:30;width:352px;max-height:calc(100% - 110px);
-  overflow-y:auto;padding:20px 20px 16px;border:1px solid rgba(214,180,106,.3);border-radius:16px;
+  overflow-y:auto;overscroll-behavior:contain;padding:20px 20px 16px;border:1px solid rgba(214,180,106,.3);border-radius:16px;
   background:rgba(9,10,14,.94);backdrop-filter:blur(14px);box-shadow:0 30px 70px rgba(0,0,0,.55);
   opacity:0;transform:translateX(14px);pointer-events:none;transition:.32s var(--ease)}
 .vx-panel.open{opacity:1;transform:none;pointer-events:auto}
@@ -706,24 +706,36 @@ body.vx-min .section.studio>.container{width:100%;max-width:none;padding:0;margi
 .vx-panel #engraving{font-size:16px;padding:15px 16px;border-radius:12px}
 .vx-panel .char-count{text-align:left;font-size:12px}
 /* bottom bar: views · open parts · price · buy */
-.vx-bar{grid-area:bar;display:flex;align-items:center;gap:14px;padding:0 16px;
+.vx-buybar{grid-area:bar;position:relative;height:100%;min-height:0;overflow:hidden;display:flex;align-items:center;gap:14px;padding:0 16px;
   border-top:1px solid var(--line2);background:rgba(8,9,12,.88);z-index:20}
-.vx-bar .view-btns{margin:0;flex:none;flex-wrap:nowrap;gap:7px}
-.vx-bar .view-btns .chip{padding:10px 15px;font-size:12.5px;font-weight:700;letter-spacing:.02em;text-transform:none;border-radius:99px}
+.vx-buybar .view-btns{margin:0;flex:none;flex-wrap:nowrap;gap:7px}
+.vx-buybar .view-btns .chip{padding:10px 15px;font-size:12.5px;font-weight:700;letter-spacing:.02em;text-transform:none;border-radius:99px}
 .vx-open{display:flex;align-items:center;gap:11px;flex:none;padding-left:14px;border-left:1px solid var(--line2)}
 .vx-open button{padding:10px 15px;border-radius:99px;border:1px solid var(--gold-dim);background:none;
   color:var(--gold-bright);font-family:var(--sans);font-size:12.5px;font-weight:700;cursor:pointer;transition:.25s;white-space:nowrap}
 .vx-open button:hover,.vx-open button.on{background:var(--gold);color:#08090C}
-.vx-bar .explode-slider{margin:0;width:118px;flex:none}
-.vx-bar .explode-slider label{display:none}
-.vx-bar .explode-slider input{margin:0}
+.vx-buybar .explode-slider{margin:0;width:118px;flex:none}
+.vx-buybar .explode-slider label{display:none}
+.vx-buybar .explode-slider input{margin:0}
 .vx-spacer{flex:1;min-width:8px}
 .vx-price{display:flex;flex-direction:column;line-height:1.1;white-space:nowrap;text-align:right}
 .vx-price small{font-size:10.5px;letter-spacing:.14em;text-transform:uppercase;color:var(--muted)}
 .vx-price b{font-family:var(--serif);font-size:30px;font-weight:600;color:var(--gold-bright)}
-.vx-bar #addCustom{flex:none;padding:16px 30px;font-size:14px;font-weight:800;letter-spacing:.06em;border-radius:12px;white-space:nowrap}
+.vx-buybar #addCustom{flex:none;padding:16px 30px;font-size:14px;font-weight:800;letter-spacing:.06em;border-radius:12px;white-space:nowrap}
 body.vx-min #vxSound{bottom:94px;left:16px;padding:8px 12px}
 body.vx-min .toast{bottom:96px;font-size:12.5px;padding:12px 20px;max-width:88vw}
+@media(max-height:860px) and (min-width:901px){
+  .vx-shell{grid-template-rows:minmax(0,1fr) 68px}
+  .vx-rail{gap:5px;padding:10px 12px}
+  .vx-rail-head{margin-bottom:4px}
+  .vx-rail-head b{font-size:19px}
+  .vx-rail button{padding:8px 11px}
+  .vx-rail .vx-words b{font-size:14px}
+  .vx-rail .vx-words span{font-size:11px}
+  .vx-panel{max-height:calc(100% - 84px)}
+  .vx-buybar #addCustom{padding:12px 24px}
+  .vx-price b{font-size:25px}
+}
 @media(max-width:900px){
   .vx-shell{margin-top:76px;height:calc(100dvh - 76px);
     grid-template-columns:1fr;grid-template-rows:1fr 60px 122px;
@@ -737,18 +749,18 @@ body.vx-min .toast{bottom:96px;font-size:12.5px;padding:12px 20px;max-width:88vw
   .vx-rail .vx-words b{font-size:14px}
   .vx-rail .vx-num{width:22px;height:22px;font-size:11px}
   .vx-panel{left:10px;right:10px;top:auto;bottom:192px;width:auto;max-height:44dvh}
-  .vx-bar{align-self:stretch;height:100%;flex-wrap:wrap;gap:8px 10px;padding:10px 12px;align-content:center;overflow:hidden}
-  .vx-bar #tourBtn{display:none}
-  .vx-bar .explode-slider{display:none}
+  .vx-buybar{align-self:stretch;height:100%;flex-wrap:wrap;gap:8px 10px;padding:10px 12px;align-content:center;overflow:hidden}
+  .vx-buybar #tourBtn{display:none}
+  .vx-buybar .explode-slider{display:none}
   .vx-spacer{display:none}
-  .vx-bar .view-btns .chip{padding:8px 11px;font-size:11.5px}
+  .vx-buybar .view-btns .chip{padding:8px 11px;font-size:11.5px}
   .vx-open{padding-left:10px;gap:8px}
   .vx-open button{padding:8px 12px;font-size:11.5px}
-  .vx-bar .explode-slider{width:74px}
+  .vx-buybar .explode-slider{width:74px}
   .vx-price{order:3;margin-left:0;text-align:left}
-  .vx-bar #addCustom{order:4;flex:1}
+  .vx-buybar #addCustom{order:4;flex:1}
   .vx-price b{font-size:23px}
-  .vx-bar #addCustom{padding:13px 20px;font-size:13px}
+  .vx-buybar #addCustom{padding:13px 20px;font-size:13px}
   .vx-hint{font-size:11px;bottom:12px}
   .vx-tools{top:12px;left:14px;gap:12px}
   body.vx-min #vxSound{bottom:auto;top:128px;left:auto;right:12px}
@@ -780,7 +792,7 @@ shell.innerHTML='<div class="vx-stage-wrap" id="vxStage"></div>'+
  '<div id="vxGroups"></div></aside>'+
  '<nav class="vx-rail" id="vxRail" aria-label="Make your watch">'+
  '<div class="vx-rail-head"><b>Make Your Watch</b><span>Tap one thing at a time</span></div></nav>'+
- '<div class="vx-bar" id="vxBar"></div>';
+ '<div class="vx-buybar" id="vxBar"></div>';
 section.appendChild(shell);
 var stageWrap=$("#vxStage");
 stageWrap.appendChild($(".preview-stage"));
