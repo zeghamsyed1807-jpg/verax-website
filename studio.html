@@ -499,7 +499,7 @@ render();
 stageEl.insertAdjacentHTML("afterbegin",window.veraxWatchSVG(colors()));
 if(window.Verax3D){
   window.Verax3D.mount(stageEl,colors(),{
-    partsMode:true,pickParts:true,startSeparated:true,camZ:11.2,rotY:-14,rotX:6,
+    partsMode:true,pickParts:true,startSeparated:false,camZ:(window.innerWidth<700?16.5:11.2),rotY:-14,rotX:6,
     autoRotate:false,wheelZoom:true,
     onPartClick:togglePart,
     onPartHover:function(id){PART_META.forEach(function(m){
@@ -512,7 +512,7 @@ if(window.Verax3D){
     PART_META.forEach(function(m){stageEl.appendChild(labelEls[m.id])});
     HOTSPOTS.forEach(function(h){stageEl.appendChild(hotspotEls[h.key||h.id])});
     ctrl.update(colors());syncPartsUI();layoutLabels();layoutHotspots();
-    setTimeout(function(){window.veraxToast("Your watch is in <b>nine pieces</b> — click a part and watch it lock home.");},700);
+    setTimeout(function(){window.veraxToast("Tap <b>Case, Dial or Strap</b> on the side to change your watch.");},700);
   }).catch(function(){PART_META.forEach(function(m){stageEl.appendChild(labelEls[m.id])});
     HOTSPOTS.forEach(function(h){stageEl.appendChild(hotspotEls[h.key||h.id])});});
 }
@@ -625,4 +625,288 @@ $("#addCustom").addEventListener("click",function(){
 window.veraxBind(document);window.veraxReveal(document);
 })();
 </script>
+<style id="vx-simple-css">
+/* ===== VÉRAX Studio — simple: words, one panel, price + buy ===== */
+body.vx-min{overflow:hidden}
+body.vx-min .page-hero,body.vx-min .footer,body.vx-min .sec-head,
+body.vx-min .vx-old,body.vx-min #presetRow{display:none!important}
+body.vx-min .section.studio{padding:0!important}
+body.vx-min .section.studio>.container{width:100%;max-width:none;padding:0;margin:0}
+.vx-shell{position:relative;margin-top:92px;height:calc(100dvh - 92px);display:grid;
+  grid-template-columns:1fr 236px;grid-template-rows:1fr 78px;
+  grid-template-areas:"stage rail" "bar bar"}
+.vx-stage-wrap{grid-area:stage;position:relative;min-height:0}
+.vx-stage-wrap .preview-stage{height:100%;padding:6px 10px;border:0;
+  background:radial-gradient(760px 560px at 50% 44%,rgba(214,180,106,.15),transparent 68%),linear-gradient(170deg,#10121A,#07080B)}
+.vx-stage-wrap .stage3d{height:100%;margin:0}
+.vx-hint{position:absolute;left:50%;bottom:16px;transform:translateX(-50%);z-index:8;
+  font-size:12.5px;color:var(--muted);white-space:nowrap;pointer-events:none;text-align:center}
+.vx-stage-wrap .engrave-live{position:absolute;left:50%;bottom:42px;transform:translateX(-50%);
+  z-index:8;margin:0;pointer-events:none}
+/* technical clutter hidden — effects stay, words go simple */
+.vx-stage-wrap .pill,.vx-stage-wrap .asm-btns,.vx-stage-wrap .mono,.vx-stage-wrap .asm-progress,.vx-stage-wrap .part-chips,
+.vx-stage-wrap .part-label,.vx-stage-wrap .hotspot,.vx-stage-wrap .hotspot-info{display:none!important}
+.vx-tools{position:absolute;top:16px;left:20px;z-index:9;display:flex;gap:16px}
+.vx-tools button{white-space:nowrap;background:none;border:0;color:var(--muted);font-family:var(--sans);
+  font-size:12.5px;font-weight:600;cursor:pointer;padding:4px 2px;transition:color .25s}
+.vx-tools button:hover{color:var(--gold-bright)}
+/* side column — big word buttons */
+.vx-rail{grid-area:rail;display:flex;flex-direction:column;justify-content:center;gap:7px;
+  padding:16px 14px;border-left:1px solid var(--line2);background:rgba(8,9,12,.72);z-index:20}
+.vx-rail-head{margin:0 2px 8px}
+.vx-rail-head b{display:block;font-family:var(--serif);font-size:23px;font-weight:600;color:var(--ivory)}
+.vx-rail-head span{font-size:12px;color:var(--muted)}
+.vx-rail button{display:flex;align-items:center;gap:12px;width:100%;text-align:left;
+  padding:11px 13px;background:rgba(255,255,255,.02);border:1px solid var(--line2);border-radius:13px;
+  color:var(--ivory);font-family:var(--sans);cursor:pointer;transition:.25s}
+.vx-rail button:hover{border-color:var(--gold-dim);background:rgba(214,180,106,.06)}
+.vx-rail button.on{border-color:var(--gold);background:rgba(214,180,106,.12)}
+.vx-rail .vx-num{flex:none;width:26px;height:26px;border-radius:50%;border:1px solid var(--gold-dim);
+  color:var(--gold-bright);display:flex;align-items:center;justify-content:center;
+  font-size:12px;font-weight:800}
+.vx-rail button.on .vx-num{background:var(--gold);color:#08090C;border-color:var(--gold)}
+.vx-rail .vx-words b{display:block;font-size:15.5px;font-weight:700;line-height:1.2}
+.vx-rail .vx-words span{display:block;font-size:11.5px;color:var(--muted);line-height:1.35;margin-top:1px}
+/* one options panel */
+.vx-panel{scrollbar-width:thin;position:absolute;top:16px;right:252px;z-index:30;width:352px;max-height:calc(100% - 110px);
+  overflow-y:auto;padding:20px 20px 16px;border:1px solid rgba(214,180,106,.3);border-radius:16px;
+  background:rgba(9,10,14,.94);backdrop-filter:blur(14px);box-shadow:0 30px 70px rgba(0,0,0,.55);
+  opacity:0;transform:translateX(14px);pointer-events:none;transition:.32s var(--ease)}
+.vx-panel.open{opacity:1;transform:none;pointer-events:auto}
+.vx-panel .reveal{opacity:1!important;transform:none!important}
+.vx-panel-head{display:flex;align-items:flex-start;justify-content:space-between;gap:12px}
+.vx-panel-title{font-family:var(--serif);font-size:27px;color:var(--ivory);line-height:1.1}
+.vx-panel-title em{color:var(--gold-bright);font-style:normal}
+.vx-panel-sub{font-size:13px;color:var(--muted);line-height:1.55;margin:6px 0 4px}
+.vx-panel-close{flex:none;width:30px;height:30px;border-radius:50%;border:1px solid var(--line2);background:none;
+  color:var(--muted);font-size:15px;cursor:pointer;transition:.3s}
+.vx-panel-close:hover{color:var(--ivory);border-color:var(--gold-dim)}
+.vx-group{display:none}
+.vx-group.on{display:block;animation:vxFade .35s var(--ease)}
+@keyframes vxFade{from{opacity:0;transform:translateY(8px)}to{opacity:1;transform:none}}
+.vx-panel .opt-label{margin:18px 0 10px;font-size:12px;letter-spacing:.04em;text-transform:none;color:var(--ivory);font-weight:700}
+.vx-panel .opt-label b{font-size:12.5px}
+/* big clear option rows: name left, price right */
+.vx-panel .opt-chips{flex-direction:column;gap:8px}
+.vx-panel .opt-chips .chip{display:flex;align-items:center;justify-content:space-between;gap:14px;
+  width:100%;padding:14px 16px;border-radius:12px;font-size:14.5px;font-weight:600;
+  letter-spacing:.01em;text-transform:none;text-align:left}
+.vx-panel .opt-chips .chip small{margin:0;font-size:12.5px;font-weight:700;white-space:nowrap}
+.vx-panel .swatches{flex-direction:column;gap:8px}
+.vx-panel .swatch{display:flex;align-items:center;gap:13px;width:100%;height:auto;padding:11px 16px;
+  border-radius:12px;border:1px solid var(--line2);background:rgba(255,255,255,.02);
+  color:var(--ivory);font-family:var(--sans);font-size:14.5px;font-weight:600;text-align:left;transition:.25s}
+.vx-panel .swatch i{flex:none;width:30px;height:30px}
+.vx-panel .swatch:hover{border-color:var(--gold-dim);transform:none}
+.vx-panel .swatch.on{border-color:var(--gold);background:rgba(214,180,106,.12);box-shadow:none}
+.vx-panel .swatch .vx-sw-price{margin-left:auto;font-size:12.5px;font-weight:700;color:var(--gold)}
+.vx-panel .mat-note{margin-top:16px;padding-top:12px;border-top:1px solid var(--line2);
+  min-height:20px;font-size:12.5px}
+.vx-panel .caseback-preview{width:150px;height:150px;margin-top:18px}
+.vx-panel #engraving{font-size:16px;padding:15px 16px;border-radius:12px}
+.vx-panel .char-count{text-align:left;font-size:12px}
+/* bottom bar: views · open parts · price · buy */
+.vx-bar{grid-area:bar;display:flex;align-items:center;gap:14px;padding:0 16px;
+  border-top:1px solid var(--line2);background:rgba(8,9,12,.88);z-index:20}
+.vx-bar .view-btns{margin:0;flex:none;flex-wrap:nowrap;gap:7px}
+.vx-bar .view-btns .chip{padding:10px 15px;font-size:12.5px;font-weight:700;letter-spacing:.02em;text-transform:none;border-radius:99px}
+.vx-open{display:flex;align-items:center;gap:11px;flex:none;padding-left:14px;border-left:1px solid var(--line2)}
+.vx-open button{padding:10px 15px;border-radius:99px;border:1px solid var(--gold-dim);background:none;
+  color:var(--gold-bright);font-family:var(--sans);font-size:12.5px;font-weight:700;cursor:pointer;transition:.25s;white-space:nowrap}
+.vx-open button:hover,.vx-open button.on{background:var(--gold);color:#08090C}
+.vx-bar .explode-slider{margin:0;width:118px;flex:none}
+.vx-bar .explode-slider label{display:none}
+.vx-bar .explode-slider input{margin:0}
+.vx-spacer{flex:1;min-width:8px}
+.vx-price{display:flex;flex-direction:column;line-height:1.1;white-space:nowrap;text-align:right}
+.vx-price small{font-size:10.5px;letter-spacing:.14em;text-transform:uppercase;color:var(--muted)}
+.vx-price b{font-family:var(--serif);font-size:30px;font-weight:600;color:var(--gold-bright)}
+.vx-bar #addCustom{flex:none;padding:16px 30px;font-size:14px;font-weight:800;letter-spacing:.06em;border-radius:12px;white-space:nowrap}
+body.vx-min #vxSound{bottom:94px;left:16px;padding:8px 12px}
+body.vx-min .toast{bottom:96px;font-size:12.5px;padding:12px 20px;max-width:88vw}
+@media(max-width:900px){
+  .vx-shell{margin-top:76px;height:calc(100dvh - 76px);
+    grid-template-columns:1fr;grid-template-rows:1fr 60px 122px;
+    grid-template-areas:"stage" "rail" "bar"}
+  .vx-rail{flex-direction:row;justify-content:flex-start;align-items:center;overflow-x:auto;overflow-y:hidden;
+    border-left:0;border-top:1px solid var(--line2);padding:8px 10px;gap:8px;scrollbar-width:none}
+  .vx-rail::-webkit-scrollbar{display:none}
+  .vx-rail-head{display:none}
+  .vx-rail button{flex:none;width:auto;padding:9px 14px 9px 9px;border-radius:99px}
+  .vx-rail .vx-words span{display:none}
+  .vx-rail .vx-words b{font-size:14px}
+  .vx-rail .vx-num{width:22px;height:22px;font-size:11px}
+  .vx-panel{left:10px;right:10px;top:auto;bottom:192px;width:auto;max-height:44dvh}
+  .vx-bar{align-self:stretch;height:100%;flex-wrap:wrap;gap:8px 10px;padding:10px 12px;align-content:center;overflow:hidden}
+  .vx-bar #tourBtn{display:none}
+  .vx-bar .explode-slider{display:none}
+  .vx-spacer{display:none}
+  .vx-bar .view-btns .chip{padding:8px 11px;font-size:11.5px}
+  .vx-open{padding-left:10px;gap:8px}
+  .vx-open button{padding:8px 12px;font-size:11.5px}
+  .vx-bar .explode-slider{width:74px}
+  .vx-price{order:3;margin-left:0;text-align:left}
+  .vx-bar #addCustom{order:4;flex:1}
+  .vx-price b{font-size:23px}
+  .vx-bar #addCustom{padding:13px 20px;font-size:13px}
+  .vx-hint{font-size:11px;bottom:12px}
+  .vx-tools{top:12px;left:14px;gap:12px}
+  body.vx-min #vxSound{bottom:auto;top:128px;left:auto;right:12px}
+  body.vx-min .toast{bottom:192px}
+}
+</style>
+<script>
+(function(){
+"use strict";
+var $=function(s){return document.querySelector(s)};
+document.body.classList.add("vx-min");
+var GROUPS=[
+ {key:"case",label:"Case",desc:"Body metal & colour",sub:"Choose the body metal. Pick Gold and the real case becomes gold."},
+ {key:"dial",label:"Dial",desc:"Face colour",sub:"Choose the colour of the watch face."},
+ {key:"strap",label:"Strap",desc:"Leather or bracelet",sub:"The real strap changes — leather with stitching and buckle, or metal bracelet links."},
+ {key:"bezel",label:"Bezel",desc:"Ring around the face",sub:"The ring around the face: smooth, fluted, ceramic or diamonds."},
+ {key:"hands",label:"Hands",desc:"Time hands style",sub:"The hands that show the time, in four shapes."},
+ {key:"markers",label:"Markers",desc:"Numbers on the face",sub:"Diamonds, simple bars, or numbers on the face."},
+ {key:"caseback",label:"Back",desc:"See inside the watch",sub:"Plain back, or glass back so you can see the moving parts inside."},
+ {key:"engraving",label:"Your Name",desc:"Write on the back",sub:"Write your name or your words on the back of the watch. +$450"}
+];
+var section=$(".section.studio .container");
+var shell=document.createElement("div");shell.className="vx-shell";
+shell.innerHTML='<div class="vx-stage-wrap" id="vxStage"></div>'+
+ '<aside class="vx-panel" id="vxPanel" aria-label="Options">'+
+ '<div class="vx-panel-head"><span class="vx-panel-title" id="vxPanelTitle"></span>'+
+ '<button class="vx-panel-close" id="vxPanelClose" type="button" aria-label="Close options">×</button></div>'+
+ '<p class="vx-panel-sub" id="vxPanelSub"></p>'+
+ '<div id="vxGroups"></div></aside>'+
+ '<nav class="vx-rail" id="vxRail" aria-label="Make your watch">'+
+ '<div class="vx-rail-head"><b>Make Your Watch</b><span>Tap one thing at a time</span></div></nav>'+
+ '<div class="vx-bar" id="vxBar"></div>';
+section.appendChild(shell);
+var stageWrap=$("#vxStage");
+stageWrap.appendChild($(".preview-stage"));
+["#engraveLive"].forEach(function(s){var el=stageWrap.querySelector(s);if(el)stageWrap.appendChild(el)});
+var hint=document.createElement("p");hint.className="vx-hint";
+hint.textContent="Drag the watch to turn it around";
+stageWrap.appendChild(hint);
+/* save / share / start again — small, top corner */
+var tools=document.createElement("div");tools.className="vx-tools";
+[["#saveBtn","Save"],["#copyLinkBtn","Share"],["#resetBtn","Start Again"]].forEach(function(pair){
+  var b=$(pair[0]);if(b){b.textContent=pair[1];b.className="";tools.appendChild(b)}
+});
+stageWrap.appendChild(tools);
+function optBlock(optsId,simpleLabel){
+  var opts=$(optsId);if(!opts)return[];
+  var label=opts.previousElementSibling;
+  if(label&&label.classList.contains("opt-label")){
+    var name=label.querySelector("span");if(name)name.textContent=simpleLabel;
+    return[label,opts];
+  }
+  return[opts];
+}
+var engLabel=$("#engraving").previousElementSibling;
+if(engLabel){var es=engLabel.querySelector("span");if(es)es.textContent="Your words";
+  var eb=engLabel.querySelector("b");if(eb)eb.textContent="+ $450";}
+var cc=$(".char-count");if(cc)cc.innerHTML='<span id="charCount">0</span> / 18 letters';
+var GROUP_NODES={
+ case:optBlock("#caseOpts","Case metal"),
+ dial:optBlock("#dialOpts","Face colour"),
+ strap:optBlock("#strapMatOpts","Strap type").concat(optBlock("#strapColOpts","Strap colour")),
+ bezel:optBlock("#bezelOpts","Ring style"),
+ hands:optBlock("#handsOpts","Hands style"),
+ markers:optBlock("#markerOpts","Face markers"),
+ caseback:optBlock("#casebackOpts","Watch back"),
+ engraving:[engLabel,$("#engraving"),cc,$(".caseback-preview")].filter(Boolean)
+};
+/* colour dots get their name + price written next to them */
+document.querySelectorAll(".vx-panel .swatch, #dialOpts .swatch, #strapColOpts .swatch").forEach(function(b){
+  var label=(b.getAttribute("aria-label")||"").replace(/\s+plus\s+/i,"|");
+  var parts=label.split("|");
+  var name=document.createElement("span");name.textContent=parts[0];
+  b.appendChild(name);
+  var price=document.createElement("span");price.className="vx-sw-price";
+  price.textContent=parts[1]?("+"+parts[1]):"Included";
+  b.appendChild(price);
+});
+var groupsEl=$("#vxGroups"),groupEls={};
+GROUPS.forEach(function(g){
+  var d=document.createElement("div");d.className="vx-group";d.dataset.group=g.key;
+  (GROUP_NODES[g.key]||[]).forEach(function(n){d.appendChild(n)});
+  groupsEl.appendChild(d);groupEls[g.key]=d;
+});
+var matNote=$("#matNote");if(matNote)$("#vxPanel").appendChild(matNote);
+var rail=$("#vxRail"),panel=$("#vxPanel"),pinned=null;
+GROUPS.forEach(function(g,i){
+  var b=document.createElement("button");b.type="button";b.dataset.group=g.key;
+  b.setAttribute("aria-label",g.label+" — "+g.desc);
+  b.innerHTML='<span class="vx-num">'+(i+1)+'</span><span class="vx-words"><b>'+g.label+'</b><span>'+g.desc+'</span></span>';
+  b.addEventListener("click",function(){
+    if(pinned===g.key&&panel.classList.contains("open")){closePanel();pinned=null}
+    else{openGroup(g.key)}
+  });
+  rail.appendChild(b);
+});
+function openGroup(key){
+  pinned=key;
+  GROUPS.forEach(function(g){
+    groupEls[g.key].classList.toggle("on",g.key===key);
+    rail.querySelector('[data-group="'+g.key+'"]').classList.toggle("on",g.key===key);
+  });
+  var g=GROUPS.filter(function(x){return x.key===key})[0];
+  var idx=GROUPS.indexOf(g)+1;
+  $("#vxPanelTitle").innerHTML=idx+" · <em>"+g.label+"</em>";
+  $("#vxPanelSub").textContent=g.sub;
+  panel.classList.add("open");
+  panel.scrollTop=0;
+}
+function closePanel(){
+  panel.classList.remove("open");
+  rail.querySelectorAll("button").forEach(function(b){b.classList.remove("on")});
+}
+$("#vxPanelClose").addEventListener("click",function(){pinned=null;closePanel()});
+document.addEventListener("keydown",function(e){if(e.key==="Escape"){pinned=null;closePanel()}});
+/* bottom bar: see it · open parts · price · buy */
+var bar=$("#vxBar");
+var viewBtns=$(".view-btns");
+viewBtns.querySelectorAll("[data-view]").forEach(function(b){
+  b.textContent={front:"Front",side:"Side",back:"Back"}[b.dataset.view]||b.textContent;});
+var tourB=viewBtns.querySelector("#tourBtn");if(tourB)tourB.textContent="Close-Up Tour";
+bar.appendChild(viewBtns);
+var openWrap=document.createElement("div");openWrap.className="vx-open";
+var openBtn=document.createElement("button");openBtn.type="button";openBtn.id="vxOpenParts";
+openBtn.textContent="Open Parts";
+openWrap.appendChild(openBtn);
+openWrap.appendChild($(".explode-slider"));
+bar.appendChild(openWrap);
+var range=$("#explodeRange");
+function syncOpenBtn(){
+  var v=+range.value;
+  openBtn.textContent=v>0?"Close Parts":"Open Parts";
+  openBtn.classList.toggle("on",v>0);
+}
+openBtn.addEventListener("click",function(){
+  var target=+range.value>0?0:100;
+  var from=+range.value,t0=performance.now();
+  (function step(t){
+    var p=Math.min(1,(t-t0)/900),e=1-Math.pow(1-p,3);
+    range.value=Math.round(from+(target-from)*e);
+    range.dispatchEvent(new Event("input",{bubbles:true}));
+    if(p<1)requestAnimationFrame(step);
+  })(t0);
+});
+range.addEventListener("input",syncOpenBtn);syncOpenBtn();
+var spacer=document.createElement("div");spacer.className="vx-spacer";bar.appendChild(spacer);
+var price=document.createElement("div");price.className="vx-price";
+price.innerHTML="<small>Your price</small>";price.appendChild($("#totalPrice"));
+bar.appendChild(price);
+var addBtn=$("#addCustom");addBtn.textContent="Add to Cart";addBtn.classList.remove("block");
+bar.appendChild(addBtn);
+/* old long layout hidden; assemble/explode buttons live on via Open Parts */
+document.querySelectorAll(".grid-2,#controls,.preview,.price-panel").forEach(function(el){
+  el.classList.add("vx-old")});
+window.vxOpenGroup=openGroup;window.vxClosePanel=closePanel;
+/* start simple: Case options open, watch whole */
+if(window.innerWidth>900)openGroup("case");
+})();
+</script>
+
 </body></html>
